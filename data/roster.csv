@@ -63,7 +63,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10759,"Juan Nation UndeGrom 🫡",34788,22542,sa3006873,"Lawrence Butler",ATH,OF,$9
 10759,"Juan Nation UndeGrom 🫡",37480,26151,sa1115829,"Kyle Stowers",MIA,1B/OF,$7
 10759,"Juan Nation UndeGrom 🫡",39288,28824,sa3015716,"Samuel Basallo",BAL,C/1B,$6
-10759,"Juan Nation UndeGrom 🫡",23672,20039,sa969093,"Adrian Morejon",FA,RP,$6
+10759,"Juan Nation UndeGrom 🫡",23672,20039,sa969093,"Adrian Morejon",TOR,RP,$6
 10759,"Juan Nation UndeGrom 🫡",33672,23550,sa3007225,"Aaron Ashby",MIL,RP,$6
 10759,"Juan Nation UndeGrom 🫡",35874,24586,sa3008605,"Kyle Bradish",BAL,SP,$5
 10759,"Juan Nation UndeGrom 🫡",44057,33321,sa3022614,"Luke Keaschall",MIN,2B/OF,$5
@@ -289,7 +289,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10897,"Five-cent head",41180,30384,sa3018429,"Michael Arroyo",SEA,2B/OF,$4
 10897,"Five-cent head",45770,,sa3025414,"Seaver King","WSN AAA",SS,$3
 10897,"Five-cent head",45950,,sa3025607,"Cam Caminiti","ATL AA",SP,$3
-10897,"Five-cent head",19422,16358,sa737914,"Tyler Mahle",FA,SP,$3
+10897,"Five-cent head",19422,16358,sa737914,"Tyler Mahle",ATL,SP,$3
 10897,"Five-cent head",44083,33361,sa3022672,"Yohandy Morales",WSN,1B/3B,$3
 10897,"Five-cent head",13335,13164,sa548722,"Eduardo Rodriguez",ARI,SP,$3
 10897,"Five-cent head",41926,31204,sa3019501,"Justin Wrobleski",LAD,SP/RP,$3
@@ -424,7 +424,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10925,"Bryce Krispies👨‍🍳",47657,,sa3031366,"Andrew Fischer","MIL AA",1B/3B,$4
 10925,"Bryce Krispies👨‍🍳",47920,,sa3045536,"Gage Wood","PHI AA",SP,$4
 10925,"Bryce Krispies👨‍🍳",38325,27555,sa3014438,"Garrett Mitchell",MIL,OF,$3
-10925,"Bryce Krispies👨‍🍳",18449,12730,sa599574,"Nick Martinez",FA,SP,$3
+10925,"Bryce Krispies👨‍🍳",18449,12730,sa599574,"Nick Martinez",CHW,SP,$3
 10925,"Bryce Krispies👨‍🍳",44052,,sa3022609,"Aidan Miller","PHI AA",Util,$3
 10925,"Bryce Krispies👨‍🍳",37536,26438,sa1115890,"Dominic Canzone",SEA,OF,$3
 10925,"Bryce Krispies👨‍🍳",48019,,sa3069080,"Dax Kilby","NYY A",SS,$2

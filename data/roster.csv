@@ -6,7 +6,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10758,"Misiorowski Index",33682,22250,sa3008598,"Logan Gilbert",SEA,SP,$24
 10758,"Misiorowski Index",5918,5417,sa455591,"Jose Altuve",HOU,2B,$20
 10758,"Misiorowski Index",8626,7304,sa392995,"Salvador Perez",KCR,C/1B,$15
-10758,"Misiorowski Index",23814,19427,sa873698,"Shane Bieber",FA,SP,$12
+10758,"Misiorowski Index",23814,19427,sa873698,"Shane Bieber",SDP,SP,$12
 10758,"Misiorowski Index",33907,24262,sa3005581,"Ceddanne Rafaela",BOS,OF,$11
 10758,"Misiorowski Index",23792,20220,sa3004837,"Jo Adell",CLE,OF,$11
 10758,"Misiorowski Index",37216,26323,sa3010586,"Spencer Steer",CIN,1B/2B/OF,$11
@@ -183,7 +183,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10818,"Bureau of Gleyber Statistics",44336,33703,sa3023053,"Nolan McLean",NYM,SP,$14
 10818,"Bureau of Gleyber Statistics",18113,12768,sa455516,"Sonny Gray",MIN,SP,$12
 10818,"Bureau of Gleyber Statistics",42765,31986,sa3020748,"Parker Messick",CLE,SP,$11
-10818,"Bureau of Gleyber Statistics",20545,18568,sa828153,"Luis Arraez",FA,2B,$11
+10818,"Bureau of Gleyber Statistics",20545,18568,sa828153,"Luis Arraez",NYY,2B,$11
 10818,"Bureau of Gleyber Statistics",42176,32127,sa3021053,"Chase DeLauter",CLE,OF,$9
 10818,"Bureau of Gleyber Statistics",33685,24617,sa3006786,"Jarren Duran",BOS,OF,$8
 10818,"Bureau of Gleyber Statistics",33548,20391,sa962605,"Luis García Jr.",NYY,1B,$6
@@ -192,7 +192,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10818,"Bureau of Gleyber Statistics",40972,30182,sa3018149,"Will Warren",NYY,SP,$5
 10818,"Bureau of Gleyber Statistics",37797,26368,sa3011642,"JJ Bleday",CIN,OF,$5
 10818,"Bureau of Gleyber Statistics",12379,9777,sa500816,"Nolan Arenado",ARI,3B,$5
-10818,"Bureau of Gleyber Statistics",23201,17982,sa876140,"Ty France",FA,1B,$5
+10818,"Bureau of Gleyber Statistics",23201,17982,sa876140,"Ty France",SDP,1B,$5
 10818,"Bureau of Gleyber Statistics",31958,20352,sa915732,"Ernie Clement",TOR,2B/SS/3B,$5
 10818,"Bureau of Gleyber Statistics",26134,22664,sa3003226,"Gabriel Moreno",ARI,C,$5
 10818,"Bureau of Gleyber Statistics",33954,24878,sa3005630,"Heriberto Hernandez",MIA,OF,$4
@@ -215,7 +215,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10881,"Look Out Bello",18479,17919,sa827194,"Ian Happ",FA,OF,$19
 10881,"Look Out Bello",38559,27768,sa3014807,"Eury Perez",MIA,SP,$19
 10881,"Look Out Bello",23741,19959,sa917981,"Jesus Luzardo",PHI,SP,$18
-10881,"Look Out Bello",44526,33829,sa3023346,"Shota Imanaga",FA,SP,$17
+10881,"Look Out Bello",44526,33829,sa3023346,"Shota Imanaga",TEX,SP,$17
 10881,"Look Out Bello",18359,16137,sa598286,"Carlos Rodon",NYY,SP,$16
 10881,"Look Out Bello",19168,18679,sa737343,"Freddy Peralta",BAL,SP,$16
 10881,"Look Out Bello",18126,12927,sa597760,"Brandon Nimmo",TEX,OF,$16
@@ -233,7 +233,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10881,"Look Out Bello",23809,22275,sa915698,"Jake Burger",TEX,1B,$7
 10881,"Look Out Bello",40675,29958,sa3017627,"Harry Ford",WSN,C,$7
 10881,"Look Out Bello",44039,33253,sa3022596,"Cole Carrigg",COL,SS/OF,$6
-10881,"Look Out Bello",20900,16609,sa828588,"Bryan Abreu",FA,RP,$6
+10881,"Look Out Bello",20900,16609,sa828588,"Bryan Abreu",SDP,RP,$6
 10881,"Look Out Bello",32009,22100,sa916702,"Jose Soriano",TOR,SP,$6
 10881,"Look Out Bello",27185,20191,sa3005306,"Garrett Whitlock",BOS,RP,$6
 10881,"Look Out Bello",23639,19956,sa917920,"Mickey Moniak",COL,OF,$5
@@ -258,11 +258,11 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10897,"Five-cent head",33625,23697,sa3005720,"Julio Rodriguez",SEA,OF,$54
 10897,"Five-cent head",36338,26668,sa3009289,"Elly De La Cruz",CIN,SS,$51
 10897,"Five-cent head",23654,19197,sa873265,"Will Smith",LAD,C,$35
-10897,"Five-cent head",40927,30116,sa3018052,"Seiya Suzuki",FA,OF,$34
+10897,"Five-cent head",40927,30116,sa3018052,"Seiya Suzuki",SDP,OF,$34
 10897,"Five-cent head",18386,14344,sa657863,"Matt Olson",ATL,1B,$33
 10897,"Five-cent head",18480,17678,sa659419,"Alex Bregman",CHC,3B,$28
 10897,"Five-cent head",38312,27463,,"Garrett Crochet",BOS,SP,$23
-10897,"Five-cent head",31751,19853,sa874220,"Michael King",FA,SP,$19
+10897,"Five-cent head",31751,19853,sa874220,"Michael King",SDP,SP,$19
 10897,"Five-cent head",23651,13066,sa596861,"Teoscar Hernandez",LAD,OF,$18
 10897,"Five-cent head",40862,31757,sa3017934,"Mason Miller",SDP,RP,$17
 10897,"Five-cent head",18397,16556,sa830219,"Ozzie Albies",ATL,2B,$12
@@ -325,7 +325,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10899,"Prospects R Us",45064,,sa3024108,"Jesus Made","MIL AA",SS,$4
 10899,"Prospects R Us",33607,22286,sa3005423,"Trevor Rogers",CHC,SP,$4
 10899,"Prospects R Us",33609,21618,sa3007284,"Alec Bohm",KCR,1B/3B,$4
-10899,"Prospects R Us",32655,19354,sa918048,"Luke Raley",FA,OF,$4
+10899,"Prospects R Us",32655,19354,sa918048,"Luke Raley",TEX,OF,$4
 10899,"Prospects R Us",34817,24598,sa3006910,"Addison Barger",TOR,OF,$4
 10899,"Prospects R Us",27162,23733,sa3005271,"Ezequiel Duran",TEX,2B/SS/3B/OF,$4
 10899,"Prospects R Us",22654,17988,sa874242,"Tyler Stephenson",CIN,C,$4

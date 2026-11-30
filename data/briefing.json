@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-11-29T10:09:01.405Z",
- "dateLabel": "Sunday, November 29",
+ "generatedAt": "2026-11-30T10:09:01.190Z",
+ "dateLabel": "Monday, November 30",
  "teamId": "10759",
  "yesterday": {
   "note": "No games yesterday.",
@@ -8,15 +8,43 @@
   "pitchers": []
  },
  "news": {
-  "transactions": [],
+  "transactions": [
+   "11/29 — Toronto Blue Jays signed free agent LHP Adrian Morejon."
+  ],
   "flagged": [
+   {
+    "name": "Adrian Morejon",
+    "reason": "transaction",
+    "items": [
+     {
+      "title": "Blue Jays continue spree, add Morejon on 5-year, $115 million deal - MLB.com",
+      "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTFByWHd6LVFKOEJvRXJkdEIxT3QtSUZhWmpuRjZiV3lJeGhiZzE4Q2k2TEJMRWFVdkZfZXQ3SGM1R2tlZWJqN0pqMzVpdzBRSTJDSE4wN3VMVVI0dkczLXVwXy1pWDlxZW95R1E?oc=5"
+     },
+     {
+      "title": "Blue Jays Sign Adrian Morejon - MLB Trade Rumors",
+      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPTVZSSklIeVJDMDNtbkk0bXozWkc4S2RLZ0FZNlVmZ1hZR1ByU2tudmtjTTkwaEEzOU0xenp0OHhYTjQ4V0xnTGdkUUlUN0JxRnJQWHJvQjc5OHBVVkdjWUVzVEdWcjN1UElWQU1TZ1REdGFvM1pWRUVndXBQMmR0cTFB?oc=5"
+     },
+     {
+      "title": "MLB rumors: Yankees miss out on Adrian Morejon, plus latest on Mets, White Sox, Cardinals, D-backs, Orioles - CBS Sports",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQRWk1UlVmZjJxbXJPcndHUUg3QTBCLVpDM1QxczdOM0FucWVQeUNsZ0NNdXI2TVhESEtLRnF4a0tkWXlnQnNLM2R3SG5tU0ptSXBlbzRGTEtGd3JqaDlnSENkMDI5b1VrZERkZDNsdU9xbWZYSXVLd2NMTGU1TnFRdWxzdEt5MnZ6ZVVzT3JCZHBfcEI4U05VbHBYbkt3aFR1RXZmOG1haTFENWdrNEJlVW9rVlZMZw?oc=5"
+     },
+     {
+      "title": "Sources - Adrian Morejon, Blue Jays reach $115M contract - ESPN",
+      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOSlFBUTJfR09HeVRIMVpDSGxENDh5MmlLRUFKbmNVOWd6bUxxQk1CWDhpalpxbmtReUc0MDNaSFdqbEs3VVZMbDNCWnZqNjhCbmthbEFwZXduY045azBQWTdxUC0wQnhjb2d4aXQxelZpbGhOelJSVkZEcUljNFhpaThGWnZ0VHcwbU5OeWswaTA5eGhBbW1XNFd1eGdhdw?oc=5"
+     }
+    ]
+   },
    {
     "name": "Juan Soto",
     "reason": "",
     "items": [
      {
-      "title": "Juan Soto Urges Mets to Reunite With Former Pitcher After $450 Million Tarik Skubal Splash - NewsBreak: Local News & Alerts",
-      "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxQcVJ4SWtQU2JxV2RKWEhLemxOQTFDdHM0aUhkaXB2dnZtV0l5RHNhTjdlLWRJUi1SR0ZmcU1tZjBvUGMyQVJFcjhtNjFFTW9WMU5MTVFMMGJ6WUFBelN1QlBISldOdDZ3Q1NZZ2hKMXk3YVpZd2RZSnZ6aXFUZndhZlJTU3c5YVJXTWlQWFh3U0JQMXN4NnBkb1JUZTVRTWpCMHQ2bTdveTVqNnlyam1qRnlLcWo2ZlpjSkw2M2w5b2lZUVBJY24tOTRzOGV1eXAxU1o0VDdvNlkzY0pwSEtucUpyUkxXMWhfTG9zQnFhMA?oc=5"
+      "title": "From record deals to endorsements: Juan Soto vs Aaron Judge's MLB salaries, career earnings, sponsorship - The Times of India",
+      "link": "https://news.google.com/rss/articles/CBMi6wJBVV95cUxPMkNCWl84MDRVbGh2TUNJZkIwQktVNUp2V0lTSzVBWS1DYnJzVVB0dEdVOVE2anU0dURNdmlrWHEzcnV1N1lQNEtRQkZjNzBkMlNmSlRNLUJFTGZnek9mblRyam5ySExualhGNjhJV0s1amtSb21nLTc3WWFoTFdrSVlCMnB4YTh6dXZfbkpiTjFQbG5CYk8xLXVYek1tMGFRcHRIRDdBQjA5dWhMc0lpWHg2U1JZc1BTTXZKU1FSS2ZHaDg3M09yUmhYODZ2c1o4RDY5X0pmR216RFA5anR3QXhEOHN1QVlOblN5OXl4WnV4T0VjbXZfVy13anlUcE9PNTRYTXRvU3lyTEgtZGljb1NXS0hwdExhYkY0dnlDVFJOcVU1TmlNR3c1WWxoWFdnZWRoWE9TUTlwSVQySnBRUXFweURYU3AwWWQ3MzVsZWhFVjN5YVFmbHFuY0NZdm5oMl9ob0dXbmlNa3PSAfACQVVfeXFMT2Uyai15ZlhHSWl3TXRBMzhMS1M0ZjFxTlU1LWRDWFlERzNKb3UySnlWWG1tVld5akdDWFB6R0JhLV9lYS1PTkgxLVJ5b0Y3MVd2MFl0TWF5V1VBeHVhbFBBTktXQzFKUzlsSFk4a2ZBdFJNNlNvWE9MdXYteHJUSUFpc2pIWnZzdXZkOFRrVWNvZ3VtZXFadC1maXBvWGlDcEdudnE2Wmo2Q2R2UVNBX0k5ZU0zdnYtTm9lb3NJVERqNGZuclVCbnRWdzlQUjJ0emFIVm5NaEpqZm5BR1lqMW9mNzJ3aDVNVVNDejF6Z1EzbnhOd2ZxbTNBMFpHX212MUxVVU9OOUU3T2VWMUFBQkdXMndDR0VGMzJteTY4ZzI1Mm82aGN5d1ZKY2RmdkZVQTZPMFBoMnl1TGZFQ2ZwcTBtR0FiYUYyU0RCSjRfbmhEcjFPeml3dWNkaU05cmY4c3Nuekpmcm1qaVdkaDh2Y1Y?oc=5"
+     },
+     {
+      "title": "MLB: Fired Up! Juan Soto Welcomes Tarik Skubal to the Mets with Instagram Hype - Al Bat",
+      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPM1VySGt0QnhhNFREMV8wOGRPNFR5bjZfU0NXX2kzcFcwM1psLTZ4YkdUTHVjZlp5T0g2ekNfekM2VGN1S09TVUhDdFhtZ1NxOUZBcEtSU0t3bVpTbnVGYmFkeFhkNTFPQzZGRHRkMWl1bFp4b0QtZWVOZXQzektpOHpyUGFZenFIMGJnNTA3dUlRYzJfbGFFS2FOTHNyNnkyRXljRUgyb05ZSHNVWkVDak9MeGlWVTE4aWZfOGl2OVFud9IBxwFBVV95cUxOajR6NUJ0U1RWOUhrUEFEMnlyYjJEaERWUnB3ejlFR1VIWTZTQm12NTBrc0xydXVtRzFmSHlqV1FUS05pcnVIcDF4Y0FJb3RhNHU3amlzTldoYURDSlhUSHZaZE9oU041eEFOX3JBVUdINFhCY08yUElmbDZMUkFHZXJaVXVEbWYwcGdjSU55QXVMM0Q3MlpWa0VaV3NrMnRjUUYwMndVVXdjeklOaVhQcjBxc0Z0ekxZaDBzUHFVNHU1WTFYU0Zj?oc=5"
      }
     ]
    },
@@ -29,8 +57,8 @@
       "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPRXM3bE9GdGtNUEFPUlZSS3pXbHd4ZE1qTmR5cXI4aFFzUGJYRWtMcWZIZE8xZXFQNURiZFd6VXB4UzhfYkEtWGpZbXNha3ZzcGpETXc2YUR1TjVCalFBMFBHaWEySjN6bkRhX1pmNVdzWlYydWVkUURvR1VtZVh3aE9GYXdlVHJ3OWxjdA?oc=5"
      },
      {
-      "title": "Freddie Freeman's children: Meet the Los Angeles Dodgers star's three sons and a daughter, their family j - The Times of India",
-      "link": "https://news.google.com/rss/articles/CBMi-AJBVV95cUxNam4yS01va3I4VGJkUUg0ZEtFVXhxOWZvVDFZb2I0U3R4dkxMeFBONEtpQ1ZULXdGZmg3bzlQV0VRbHNveDU2RlRSYVJtSXNLSGxoSWw4LWQ0UTFWRkt0SW5oOHlUSWVRdkFtSG5OcE9CR0NrOTVrSUtMYk5tWnBiano0OGJtd3JUdXRqTXhYNlhsUzF1S01oaThmU0NoRFFwOHpnemdyM2Q5a3N3MmEwc05ka0dZcndDZElXSDJFMkV1aVRRaHZleVlabVdSMDFuQV9CYVJTQW5WUXczanRpSXdvUktkbC1kNWRTTnRhYzNVeVNYRmd6OXBfUHY4TFptbWdVQ2RZbmVVY3JRSlRMWTNTRnNxNlRTQ1ZHanVaemlrSVRJRTBmMktpYS1rU0tsalRMVUVDVVNBTU1rTk5HUmdRUUpEazJVaXpxbm92bXc3dHFEcjV5RGNEZ0U0blFIX0JzV3E4SFFuZG9Ybnh5RF96YTVVWmpn0gH-AkFVX3lxTFBIeFNLMC1YT1FyajFTLVFnRXoxalBEVjFfYm1hU2VCaG5MWThId3RzQ1V1WVNRU0tUNzJiR2ljYnNwVW16bGJLdElndlRZWHBnTjFjUFdvR0JXM3ZiM1ZqSUp2NTkxNjlFMk1aWDI5T1pSSkk3TmU0Q19wUllqVjkxZU1YaEQzZmlxWmVkRzNBRTlHOHpNcXl2THpOSHFoeC1ybzVEd1dkMjdnZldiejBQY2I2YlNRNWJCeFlydy12SFVpWGR5UktMNDA2TVo4cWhMZTNXN2xmMmM2SHVWcU9ZcXBCMlhITTlKYkNHcHR5YmRIOE9EdjkyNWtWWjFCZmxGWnZlUkdaaHFpbzJpM1gzYkhlak9KcmlKWG5yZ2l3NEZfcmRNTzIzZDgzRlVsSDZ1NHJZMUU3R1p6MHRkdmVyMWhaQmFjamYwcjlibzZkTFBCVC1zdFBtbU1jZUJEeFBzWHZJcE5xdmlwWml6YzNkbnAwekpTOHFnbzloMXc?oc=5"
+      "title": "How Freddie Freeman's luxury lifestyle reflects the Los Angeles Dodgers MLB star's success: From his stun - The Times of India",
+      "link": "https://news.google.com/rss/articles/CBMi-wJBVV95cUxONXpobFc4NjM3LWhWWERHY2VQTkY5TVB4UHF3WC13Sk1LS1RnbUktOFExMVd2MWx2bmZCcVhtNTJxeTVSSUd3amhXSjNoVl9QZmR5MHRBUXJtdXQ2S2RscUZHNmpkUDRnT2g5c2tpWEcxUUhRNkI0WFRSZ3NZTkRVTkNWUlFud280eWp5REJ4WUVpUFhoakJGamlZRTZsOFFmNjVQZDlhb0hycmlsMzJFbm1jQ2tQYzNnclprVE5QYnJTcjJvU2JlamFRaFNtNXhUcHl3X2RDdlpCNWJ3RDVuUnZaenVuUU9qWHVjRWQ5TjZWcGpidTdxa2syMUQ4NUdaWmFSdU9ZN0ktNHVKQWxXWG90TFlKNm1IellRMXRibWNWZmFvaFRvYXp6ajNyNjU1d1dGVlpoOUVtQ1pEVHUtUnFld3pPNjhsTmJoUTVPVDRWc3FLS3ZEZlpvaklBSUxJZ2pUZjlOVUFEZ19WSmpiUndPN0VGRjJLTUNr0gGAA0FVX3lxTE1iQVhWdUlEam5WUEM1VzBZMXBDU0Q0VFFpUmtuWnl0R1hSZXlVT2xtOHhIdUszV29CODc4VkpRR1VhYkR5SEdUUndZeWpldDk3SkVIMXJiekU5aE9FNXdtVWljWlNIOGtqc2NBeTVXMWZhc3J2dksySnh0TEoyNThnNy1MSzB4aGRsVEYwcWZadDNlZmVSN0JBOUNadEp5VEUyTHVqdm5pc0RsRTA5QXZ4Y3oyQ09vbUtFWGNXTFhFMkJ4T0dIOXc1WU5KQmhiNFJTRGY4M0ZmYTd4LTJxdEdBYThsUmNFZlprZHhFVHVzZ3p6dGczdXhlZ25MNWc2U0lTZEd0ZUF6cFdLemNjX1ItMHJIRktJcXlUQnJ5X2N4em05Q0d6Z3pTU3ltMTFyN2VnbmtlVEVFb3BaY3NkazRCTjRWNGkyLUxHUkRpRWNHSFBXcEVtWmJJRW4zdHJyUEdBWmNLWG4zQkhJejVqQlZJNk1QTkNzQUpmWmZYS1JCZQ?oc=5"
      }
     ]
    },
@@ -45,9 +73,23 @@
     ]
    },
    {
+    "name": "George Springer",
+    "reason": "",
+    "items": [
+     {
+      "title": "Springer Can Help Rockies' Outfield Get Better - Yahoo Sports",
+      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOV0tHWkxvRVVuNWVUc3Qxb2FRMlh2REExcml3TnJxMDlsSGt3b3Uwb3pUVlBWY3R0cklNVndGZXNSVHh3WmVNZ1BCa2kxX3R5c3J0SlllaDNOaXpsRmdSbC1JRG9ZcWdKYm15YWxDc0gtd3FzcEdQYXVCQmt1OTVQSVV6WGwwNFVaaHlhQmJPQ3VhVkYz?oc=5"
+     }
+    ]
+   },
+   {
     "name": "Riley Greene",
     "reason": "",
     "items": [
+     {
+      "title": "Tigers Should Give Riley Greene a New Assignment Against Lefties - Yahoo Sports",
+      "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQWUR0a2h3bVJaeERlcFhsa1lxNUNsbFdqWHpRdERaTF9LcmNHeUt3QzVkVjM0WXc1TmU0MnE0ZkZPSDBScnUzdS1TOTRQcjJ4WDQ0eDZQUmV2ZUt1RGJ4UVlQbm1BT1VYNTdGdlF0NlZidjBPSG0xSVJ0Qm4xa1YxY21DOVpGTkZnekZpbzM3Y0w4WG52TFE?oc=5"
+     },
      {
       "title": "Four-Player Trade Proposal Sends Riley Greene to Toronto Blue Jays - Yahoo Sports",
       "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPWC1LRFNzd3VldHEzaC1GNkdZMzVDeFh2Q25ORE5IV3BXdjlIdFlCRFR1MDRCUXBlajZLYzVBMUFuY05MNWlXaHZha2dscWczRmg3cFpEM18tUFJ0b1d5d1Y3QmdKS1RwLWNnWkt3TEY5bExOQVFJUWZaUnd5Z0JwczJka2V4al84dWVRaDVn?oc=5"
@@ -59,12 +101,12 @@
     "reason": "",
     "items": [
      {
-      "title": "Corey Seager willing to waive no-trade clause for Phillies as MLB hot stove picks up - New York Post",
-      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQbG1WNE9mZ1RaNmlmRU5ic0V5ZXFaTXc3QU9XZXN0cW82Y18yYmZudzlGMEYwVHQ2eGtzUEJWcUhfSkhQUGF6ejVweXUwUjZVWWtzYzNKMGNZNnYwS1F1OG1KQ3V3bGVqWW9WaThfa3FkX1AtaWMyX1dXMmw5US1DbUtjbGlnTm9GVGt3UmIzRGJ6RG1sYk8zR3V0VmZRcTRoY2JIRGFHOUEteG9TQmpCTlo0bGpBa0tqS3dJX2F5UQ?oc=5"
-     },
-     {
       "title": "This Phillies trade package for Corey Seager would help the Rangers rebuild on the fly - FanSided",
       "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQYXlGYUxDaUYwSDcybXRWTWFJZlUxV0QtcC14ZHBudTE0UTVVWmFZX2NkR0xvTkpzRHlueWZYdjRmcFl4WnE4RXR4TzVtTGs3T2V1cUZWeUFqRUNld0VDcUF1a2ZlZFE4MVJfT1ZzOTFjT3p0MVBqZkRUQ1kxUExYekV5dGNEZE10Rk1zRUhmU1JnT3J1Z1R4ZGpEOFlzMk9Cd1NqQ3Q4VVJ4TWNBeHI5LQ?oc=5"
+     },
+     {
+      "title": "What Does Corey Seager’s Future Hold? - Yahoo Sports",
+      "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOMTdKZzA2aGtiQW5ldm5YOHF6R0dnSnlINFFJYlJWelppYVl0dElzSHo2TlhuVXpRZVN6MHdyNkpQR1kzbHQ5S2lPOUotd2dqVWZ0VjZSbGpTY2JEY0VRbVZuUXZLQ0w5bTV0TVc0Q3hkRVBCZnEzSUxxU1RncWFqVmFYeF9Dd0plWFE?oc=5"
      }
     ]
    },
@@ -72,10 +114,6 @@
     "name": "Hunter Brown",
     "reason": "",
     "items": [
-     {
-      "title": "Astros Are in a Powerful Position With Hunter Brown - Sports Illustrated",
-      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNVEV2c1ZsLWQyV2RZQll5MEhXUHFEQjBOQ25qUS1QWXppNWh1YXVHOVYzSzZHVFNVU0VYc2M1SktUYlh2QUt4eHlHU0xjNmgwQ1gwaFIxcEdvakx2VW9FeDVnNTdXZUlkRnpaaWZmQVdKYmt4R2RuQmZEUFdTczJoUHd3?oc=5"
-     },
      {
       "title": "Andrew Benintendi or Hunter Brown: Who Should I Start? Fantasy Baseball (2026) - RotoBaller",
       "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNSE9hVGNYTGc2UEIxT2pWV1paajl4d3lLVEh6aTJWcU9GN1daeEFqbEUtOTlhVzFYcGZvbncyT1FSR0NtRDR1QS1od0VJTnVGWUIyQVMtNHdySnBzd1ZobTVEVVlvUk5uSlN0QWNjd1huNnF0U3Ftc3JsQkdoUXcyYVhYb1BJSWc4RzBuN1B0d3B2YUppVHdadkkyYTBLRURXcGFDSQ?oc=5"
@@ -87,12 +125,8 @@
     "reason": "",
     "items": [
      {
-      "title": "Zach Neto Was A One-Man Offense In Angels’ Biggest Highlight Game - Yahoo Sports",
-      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOcmVLX3M2MzJWRnA2REVoZk5LeHFvNlFxZ29QTEtpbU1UeGV0cEl1RFVIT1RQYTM4NV9hNDR3aXB6ZVFUYktBcnR0NmI5WEhVRV9GQlNjN045TERhNUthcUZ1SldIcTlpZm1pYzJ1bktmeGFCRm8tcHo3UmVSS2JyT1JDSEU?oc=5"
-     },
-     {
-      "title": "One trade ESPN experts would make before MLB lockout - ESPN",
-      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQcDgwX1pmcVJmbllZWFh2bHJpdUJwekhETFllekJuMVJGOWhfMEg0MUhobWR0a3QzcGtqSDhSZXNWMWtPZEFxeG41bkU3aGVINzRIT1cxOWhHanlDNEw1cWNrdWRMbkVyd19BdzBOZkstNV9fbW0yNDJIUHN0UzZxQ2NyRnFqRndVcHRzVlFn?oc=5"
+      "title": "Why Trading Zach Neto and Ben Joyce to the Braves for Eric Hartman and Cam Caminiti Accelerates the Angels Rebuild - Sports Illustrated",
+      "link": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxPNDNGdzJOcnZLRW9DbmxfZF9obDBWYW5oaFhXdVNybmhYY1pfdDFhbkozM25VeDZZMW54ODAtWFg4RG5yeWcwWFlac2lyWjd2MGd3anYyQnBCZl9qc0VNekVZUkVJamtMa0hxdWJ4MnZRUFBER3lNc1A3MzI2TkdMOEh1dDhOT253WmhyTXRYY0hwbXBPVE1KYi10SWNTYml0NmtWd2JqUTlrSFpNZ0NoaFhfVVRkdGl0MmU1dk11UmJFRGZCdDhDRnVCcmR5a1ZHQ2FubUdOZzROMnpwaTdsN0toa2RGM0tnOHh4dFYwV0gyUTV1?oc=5"
      }
     ]
    },
@@ -103,10 +137,6 @@
      {
       "title": "Drake Baldwin 2027 Outlook: Top Catcher on the Board - MLB News | Fantasy Baseball - RotoBaller",
       "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNeFZKdzZRU2ZKVFF4ZlZoV1cxZ1d6WVVRY2VldFRHUzc5Si1PUGJadlBfZDhOMmQ3MTQ0RThYN3hGUDl4SDNGMC02dENvT3FWSWE2QXR4azctdWNCUnpyakpDN2xvZkZyTXVvMnJNY3kxWmpKdDN2S3RKYUdlb3lfTFJ6VGJFaTZZWjd6YXRUX3U2bWh6SjJWVWtOYkFhT3M?oc=5"
-     },
-     {
-      "title": "Drake Baldwin on All-Awardless Team - Battery Power",
-      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1VekJ2WFdUUl8xTzJ3dWt5UTJpUkh0Q0NtbXdtbXJ5NW1nTk9hNU5wT0cySHF5dkRtc0lGWTFldGpmcnB4RmVLRHJ5UmJwRlFNdnJMc2pOS2xDUQ?oc=5"
      }
     ]
    },
@@ -115,26 +145,8 @@
     "reason": "",
     "items": [
      {
-      "title": "Marlins Receiving Trade Interest In Kyle Stowers - MLB Trade Rumors",
-      "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPR3VFWkIyNDBjWWdXTGlVYkltaTU1QUpWemJyRlB0TmFtYUZ2M29Scmw5YXBKVU1WZTZoSWJZR1ZndEdaYnZZOEE3WUJoRWE4dnRlSzYxckZsVDhnd2k0bkk0c2wxOTJSQVRyZjBvNXdyNE02TDNmWWpfbjl2anJmbWh1OTBkQ2FyZGpiSlo1cG1YbmF5a0lF?oc=5"
-     },
-     {
-      "title": "Marlins Prospects Show Promise While Stowers Trade Looms - Yahoo Sports",
-      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQNUNLdlMtQ2Y5a3RUS2NEWWlfLVoxVzA2LXhLR3RJYjJET2N5UG8xR1Y5WWc3d0QxUkg2QnlncnJCaUJNa243SkpHcGpYMDVxaHRiT0E3MTgwRk4xV3VuaW1DejMzdS03cHZiQVB1RllqZERzcWR1QVJjbnRnZmFva1pTOG9ub1Jadm1hNGF3U1oxeEk?oc=5"
-     }
-    ]
-   },
-   {
-    "name": "Adrian Morejon",
-    "reason": "",
-    "items": [
-     {
-      "title": "How will Yankees pivot after losing out on pair of free-agent lefty relievers? - MLB.com",
-      "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNTHc3SFFabHVCeWRvYkhvMm9BWl9vMTFGSkd0M3ZTR0FVU0tVdWFyb3Q5WHdQRFRFUjlxQXppZmp4dkw3emNQVHAzYzJmSVZTQ1FRX3JTc1FPVFVvanBRLUlMeVZwT2JoWG9JQ3VnRXJmSU0wVGQ0T2dETjBHSXZIOWEyONIBjwFBVV95cUxNaUpPb18zVVJFTGYxMWZnaWtEQlJUWGhJRlowVVVjdUhXXzNQRDctU1VzQmg5QmNHRmRKb3kzSjFqRDdYT2NjX0ZyQjFRRGl4NFdVdUp5anQya0RJdUJUT2pPOU51blRrUHJvbTJiZFhsTEtWTHBWYTR3Wi1qdXlxYlJEYVdlbHhCUXluV2pkdw?oc=5"
-     },
-     {
-      "title": "Adrian Morejon Signs Historic Contract with Blue Jays, Latest MLB Rumors on Guaranteed Money - Bleacher Report",
-      "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQTFNVRGZzN2RON19Fc0J3c0lBckZqQTdScVFUVlZ1RFB4SDhpenQxYlJNNExGM2Nadk5ObEVTREhET0tlUGR6MjZBSnNFUVQtNlF6WE5XWUhnckpnZzVWS0d6bXE2SUNBV0NNZEtmTkQxNGZLeTN5U3lxMnNVSE5neTFvUEd3WFVHT2wxZTJfT2hkRjRRcmtkeWg3VEllWHhacXp3eGM3aVNETmxmQ0RYWC1acEtRQVUzNVpoNzhSaFYyWnZ5bENV?oc=5"
+      "title": "Report: Marlins’ Stowers generating trade interest - TSN",
+      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQUUluRkJCZ2ZlX1l5WG9FZDdDUWRkbDZINmlyNEhmOUZiTnZ2NTAxbTZKT3VMbjBObldscFZaMUpla0plNFkzTlB4MHlXS3hlX2RybUZpdExsVVI0RWF3MGRBUzRPYXpnYWpHVG5NeHNaOHZENDhYTDg4SEJyU25mTVNkWmpNc1k?oc=5"
      }
     ]
    },
@@ -157,8 +169,8 @@
       "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQT2hzbTFQa1draGViUmxsSkxwWjI1T21yYkU0c1BVOG9adFhHdDc1OHBXUmp3ZFVCdE5DVDhhcWNGc0lKQlNwOE1fSldXRWh3eXJQLXlJOGlGYTdBay1GRFA3ZTFtMTQ4ak93bTExNUJuTE5hTXlraXJwODFfa2ZXZG5CblBseHFfc0l1V0lYNjB5dERDa003OHpFRlhPSGJKRVlSUElwcmdTcXF6ZGZ1eWd1c05Oc0RzbGU2VFpTMjlnUUE?oc=5"
      },
      {
-      "title": "Luke Keaschall could follow Brooks Lee’s path to a Twins breakout in 2027 - Puckett's Pond",
-      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNSmt2NGN5ZDdYcDhRd3pMVG9aTjF2NV9vTmZmcHNWaElKdFZZU2xTT2NFZHBnemVVSnB4X1g5cGZicktWZU5HUVZUbDZLNGRpNENjVHQ2VnhUU3p6QTZ4bWV1M2U4S3NxSy1JOWhwcngtbmdVQlp3ZnZWM2pQMTBsUWo3Y1FmeFBmYTVsRG1pdk51YzJZQ0VLYjFrMHpucWc?oc=5"
+      "title": "Luke Keaschall - Twins Daily",
+      "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBOcHBWb2l2SmxKdnM5aENBcGZhaDBLOGh4Zm4yUDdWZS1oTU5COFdkNWE2cVlTT2pRcUIxZkJfcmRHM21fY2dLMVRpMGJrWU4xOTlsZjNmYTlxQUJwN0RsUjdxbzkzaHZM?oc=5"
      }
     ]
    },
@@ -166,10 +178,6 @@
     "name": "Theo Gillen",
     "reason": "",
     "items": [
-     {
-      "title": "2027 Tampa Bay Rays Top 10 MLB Prospects - Baseball America",
-      "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQZUtuZDZQOHgxWm0xdGFNeG1pbk51VXVHZjVmV183WjBYcEdrVzVhejJkMmwya3h3UzczSmFWSWpNc0dvMkI3SVdPMHVUVk1MVVBFdG5sZUVXUlJrT21kcWtueTQ0Nk5FUHNrYUxndHNlWm54c3VXNkV1cEhUakgzTzlXWlpVRGhP?oc=5"
-     },
      {
       "title": "Theo Gillen Could Force Tampa Bay Rays to Make Difficult Outfield Decisions in 2027 - roundtable.io",
       "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNS2NlX1ExWGxlRF9ESjJ6T3hIUFA3azRrU0FLMEJZOUpEd3pwcExCbHZaTy1OLTZQRFU3bXBjTmFNRzRQVWdtYnFHREhpSE9NQ19iODlGUzJEcW55NXktekxCTC12R3pWQ0xncjE4dkxIZHBnQUVjMWwzTjRQMmx3aDBnVmdSMnJ3ZEFPY2p5b0lMT1JHb2xCZ2RRTGZzeFhfaHllNnd1WmtKZzdDREl0bWhmMjhWYkJKbzJIaGlDYjVvTzV0T2RHTA?oc=5"
@@ -187,16 +195,6 @@
      {
       "title": "How the Tyler Stephenson signing affects Reds catching prospect Alfredo Duno - roundtable.io",
       "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPTnFtWm16MVpVMERDU0lfR3F5dEhfZW5oVHVDVGYyQ3VkUFZReGQ4MXNjcFZxSkduUTNDZkEwa0VZVjVoTHhGUUJ0djUycXRYdkxqeGNla24ybVdTWHk2UjJnUWxkSWYwRkpiS25XVU9QRXdlZ0ZDOEdBMzBhdXFTTkctY1pDYWs3M0thWDhMeWFiV2JhZXBlSFp6a0ZNQXJqUERMcWI5eHVjVFluZ3dnMWJmTXkwUkFWeEdr?oc=5"
-     }
-    ]
-   },
-   {
-    "name": "Reid Detmers",
-    "reason": "",
-    "items": [
-     {
-      "title": "This Cardinals-Angels trade package would finally get St. Louis’ offseason in gear - FanSided",
-      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNdnhGSjZvWFg5emRmUng2VnlFZjNtaHZIQ2VhNnNITzVHRXdQcWw2MmFFS2YtQ2ZiU3ZXb2hwOWdGa1ZkTU1RVWQ5V01vWVYzUHZSbXhFVVcyUnpXMHJQSWVaajVmUS1GVy1ybGlCbVlEVkx3cnBUcTRJWnJ2cEtMdGxTMkNIYnpTVnI0NXpSM3ZHV0VxOGw5ajl3bHZjNzJLZzNSQkdDN1N5dG44bjNqN1JpekgydmlRVnc?oc=5"
      }
     ]
    }

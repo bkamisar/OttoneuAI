@@ -95,7 +95,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10761,"Meet The Pressmerlyn",31741,18882,sa874181,"Brandon Lowe",FA,2B,$16
 10761,"Meet The Pressmerlyn",45720,35041,sa3025245,"Jac Caglianone",KCR,1B/OF,$12
 10761,"Meet The Pressmerlyn",40505,29478,sa3017339,"Carter Jensen",KCR,C,$11
-10761,"Meet The Pressmerlyn",23790,13649,sa598167,"Clay Holmes",FA,SP,$9
+10761,"Meet The Pressmerlyn",23790,13649,sa598167,"Clay Holmes",LAD,SP,$9
 10761,"Meet The Pressmerlyn",38388,27467,sa3014489,"Tyler Soderstrom",ATH,OF,$8
 10761,"Meet The Pressmerlyn",14941,11486,sa549085,"Robbie Ray",FA,SP,$7
 10761,"Meet The Pressmerlyn",18116,13125,sa454389,"Gerrit Cole",NYY,SP,$7
@@ -157,7 +157,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10764,"Wrecking Crews",42206,31765,sa3019905,"Nacho Alvarez Jr.","LAA ST",3B,$5
 10764,"Wrecking Crews",33147,19392,sa918920,"Zach McKinstry",DET,2B/SS/OF,$5
 10764,"Wrecking Crews",40707,29960,sa3017690,"AJ Smith-Shawver",ATL,SP,$5
-10764,"Wrecking Crews",22725,20070,sa875033,"Bailey Falter","ATL AAA",SP/RP,$5
+10764,"Wrecking Crews",22725,20070,sa875033,"Bailey Falter","LAA AAA",SP/RP,$5
 10764,"Wrecking Crews",25806,23395,sa3002875,"Eric Wagaman","LAD AAA",1B,$5
 10764,"Wrecking Crews",35618,21504,sa3008223,"Jake Irvin",WSN,SP,$5
 10764,"Wrecking Crews",35548,21267,sa3008097,"Jake Bird","WSN ST",RP,$5
@@ -178,7 +178,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10818,"Bureau of Gleyber Statistics",14393,10603,sa392121,"Chris Sale",ATL,SP,$25
 10818,"Bureau of Gleyber Statistics",48239,37123,sa3063134,"Kazuma Okamoto",TOR,1B/3B,$24
 10818,"Bureau of Gleyber Statistics",33654,21534,sa3008377,"Cal Raleigh",SEA,C,$22
-10818,"Bureau of Gleyber Statistics",18487,16997,sa830372,"Gleyber Torres",FA,2B,$19
+10818,"Bureau of Gleyber Statistics",18487,16997,sa830372,"Gleyber Torres",PHI,2B,$19
 10818,"Bureau of Gleyber Statistics",18517,16578,sa823741,"Yandy Diaz",TBR,Util,$15
 10818,"Bureau of Gleyber Statistics",44336,33703,sa3023053,"Nolan McLean",NYM,SP,$14
 10818,"Bureau of Gleyber Statistics",18113,12768,sa455516,"Sonny Gray",MIN,SP,$12
@@ -366,7 +366,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10908,"South Side Shitshow",42737,31846,sa3020703,"Spencer Schwellenbach",ATL,RP,$7
 10908,"South Side Shitshow",43949,33549,sa3022886,"Kyle Teel",CHW,C,$7
 10908,"South Side Shitshow",40714,29995,sa3017698,"Daylen Lile",WSN,OF,$6
-10908,"South Side Shitshow",18465,15440,sa621603,"Matthew Boyd",FA,SP,$5
+10908,"South Side Shitshow",18465,15440,sa621603,"Matthew Boyd",TBR,SP,$5
 10908,"South Side Shitshow",44630,33891,sa3023505,"Zach Thornton",NYM,SP,$5
 10908,"South Side Shitshow",40181,29514,sa3016863,"River Ryan",DET,SP/RP,$5
 10908,"South Side Shitshow",42310,31461,sa3020078,"Ben Joyce",LAA,RP,$4
@@ -528,6 +528,6 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10974,"Ketel Corn",41160,30361,sa3018409,"Lazaro Montes",SEA,OF,$3
 10974,"Ketel Corn",38412,27779,sa3014515,"Bryce Elder",ATL,SP,$3
 10974,"Ketel Corn",31488,19804,sa739000,"Bryan Baker",TBR,RP,$3
-10974,"Ketel Corn",26915,23401,sa3004817,"Jose Caballero",NYY,2B/SS/3B/OF,$3
+10974,"Ketel Corn",26915,23401,sa3004817,"Jose Caballero",SEA,2B/SS/3B/OF,$3
 10974,"Ketel Corn",42653,31827,sa3020570,"Zebby Matthews",MIN,SP,$3
 10974,"Ketel Corn",41865,,sa3019390,"Carlos Lagrange","NYY ST",SP/RP,$2

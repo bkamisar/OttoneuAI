@@ -23,7 +23,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10758,"Misiorowski Index",23834,22515,sa3004693,"Heliot Ramos",NYY,OF,$7
 10758,"Misiorowski Index",23693,16162,sa597893,"Brandon Woodruff",FA,SP,$7
 10758,"Misiorowski Index",42666,31776,sa3020593,"Orion Kerkering",PHI,RP,$6
-10758,"Misiorowski Index",20435,17998,sa827454,"Pete Fairbanks",FA,RP,$6
+10758,"Misiorowski Index",20435,17998,sa827454,"Pete Fairbanks",STL,RP,$6
 10758,"Misiorowski Index",42266,31532,sa3019969,"Spencer Jones",NYY,OF,$5
 10758,"Misiorowski Index",44539,,sa3023363,"Leo De Vries","ATH AA",SS,$5
 10758,"Misiorowski Index",44534,33850,sa3023499,"Brandon Sproat","MIL ST",SP/RP,$5
@@ -185,7 +185,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10818,"Bureau of Gleyber Statistics",42765,31986,sa3020748,"Parker Messick",CLE,SP,$11
 10818,"Bureau of Gleyber Statistics",20545,18568,sa828153,"Luis Arraez",NYY,2B,$11
 10818,"Bureau of Gleyber Statistics",42176,32127,sa3021053,"Chase DeLauter",CLE,OF,$9
-10818,"Bureau of Gleyber Statistics",33685,24617,sa3006786,"Jarren Duran",BOS,OF,$8
+10818,"Bureau of Gleyber Statistics",33685,24617,sa3006786,"Jarren Duran",SDP,OF,$8
 10818,"Bureau of Gleyber Statistics",33548,20391,sa962605,"Luis García Jr.",NYY,1B,$6
 10818,"Bureau of Gleyber Statistics",35487,20572,sa3008002,"Kody Clemens",MIN,1B/2B/OF,$6
 10818,"Bureau of Gleyber Statistics",40552,29839,sa3017416,"Emmet Sheehan",LAD,SP,$6
@@ -221,7 +221,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10881,"Look Out Bello",18126,12927,sa597760,"Brandon Nimmo",TEX,OF,$16
 10881,"Look Out Bello",23613,14542,sa598491,"Carlos Estevez","KCR AAA",RP,$11
 10881,"Look Out Bello",18378,16505,sa828672,"Matt Chapman",SFG,3B,$11
-10881,"Look Out Bello",19398,15454,sa737889,"Nick Pivetta",FA,SP,$10
+10881,"Look Out Bello",19398,15454,sa737889,"Nick Pivetta",WSN,SP,$10
 10881,"Look Out Bello",33767,23920,sa3005436,"Brayan Bello",BOS,SP/RP,$10
 10881,"Look Out Bello",40389,29715,sa3017173,"Hunter Goodman",COL,C,$9
 10881,"Look Out Bello",18506,18314,sa659260,"Dansby Swanson",CHC,SS,$9
@@ -279,7 +279,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10897,"Five-cent head",38456,28084,sa3014693,"Emmanuel Rodriguez",MIN,OF,$6
 10897,"Five-cent head",18547,18564,sa874246,"Trent Grisham",FA,OF,$6
 10897,"Five-cent head",26531,20348,sa3004210,"Riley O'Brien",STL,RP,$5
-10897,"Five-cent head",22668,18383,sa874715,"Michael Soroka",FA,SP,$5
+10897,"Five-cent head",22668,18383,sa874715,"Michael Soroka",MIL,SP,$5
 10897,"Five-cent head",38315,27470,sa3014456,"Emerson Hancock",SEA,SP,$5
 10897,"Five-cent head",34583,24574,sa3006622,"Eduardo Valencia",DET,C/1B,$4
 10897,"Five-cent head",44554,33851,sa3023407,"Quinn Mathews",STL,SP,$4

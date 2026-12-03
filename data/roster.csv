@@ -157,7 +157,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10764,"Wrecking Crews",42206,31765,sa3019905,"Nacho Alvarez Jr.","LAA ST",3B,$5
 10764,"Wrecking Crews",33147,19392,sa918920,"Zach McKinstry",DET,2B/SS/OF,$5
 10764,"Wrecking Crews",40707,29960,sa3017690,"AJ Smith-Shawver",ATL,SP,$5
-10764,"Wrecking Crews",22725,20070,sa875033,"Bailey Falter","LAA AAA",SP/RP,$5
+10764,"Wrecking Crews",22725,20070,sa875033,"Bailey Falter","LAA ST",SP/RP,$5
 10764,"Wrecking Crews",25806,23395,sa3002875,"Eric Wagaman","LAD AAA",1B,$5
 10764,"Wrecking Crews",35618,21504,sa3008223,"Jake Irvin",WSN,SP,$5
 10764,"Wrecking Crews",35548,21267,sa3008097,"Jake Bird","WSN ST",RP,$5
@@ -219,7 +219,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10881,"Look Out Bello",18359,16137,sa598286,"Carlos Rodon",NYY,SP,$16
 10881,"Look Out Bello",19168,18679,sa737343,"Freddy Peralta",BAL,SP,$16
 10881,"Look Out Bello",18126,12927,sa597760,"Brandon Nimmo",TEX,OF,$16
-10881,"Look Out Bello",23613,14542,sa598491,"Carlos Estevez","KCR AAA",RP,$11
+10881,"Look Out Bello",23613,14542,sa598491,"Carlos Estevez","SFG ST",RP,$11
 10881,"Look Out Bello",18378,16505,sa828672,"Matt Chapman",SFG,3B,$11
 10881,"Look Out Bello",19398,15454,sa737889,"Nick Pivetta",WSN,SP,$10
 10881,"Look Out Bello",33767,23920,sa3005436,"Brayan Bello",BOS,SP/RP,$10
@@ -332,7 +332,7 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10899,"Prospects R Us",35725,23986,sa3008392,"Curtis Mead",BOS,1B/3B,$4
 10899,"Prospects R Us",14895,11899,sa549081,"Joc Pederson",FA,1B,$4
 10899,"Prospects R Us",36539,26944,sa3009613,"Edgardo Henriquez",LAD,RP,$4
-10899,"Prospects R Us",20291,19858,sa826671,"Luis Rengifo",FA,3B/OF,$4
+10899,"Prospects R Us",20291,19858,sa826671,"Luis Rengifo",SDP,3B/OF,$4
 10899,"Prospects R Us",18462,12970,sa597766,"Joe Musgrove","SDP ST",RP,$4
 10899,"Prospects R Us",45884,35101,sa3025363,"Sam Antonacci",CHW,2B/OF,$3
 10899,"Prospects R Us",32492,21924,sa917772,"Juan Morillo",ARI,RP,$3

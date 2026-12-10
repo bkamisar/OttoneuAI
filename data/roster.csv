@@ -172,13 +172,13 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10818,"Bureau of Gleyber Statistics",36668,25764,sa3011225,"Bobby Witt Jr.",KCR,SS,$75
 10818,"Bureau of Gleyber Statistics",18347,16478,sa709545,"Kyle Schwarber",PHI,1B,$58
 10818,"Bureau of Gleyber Statistics",18344,17350,sa828312,"Rafael Devers",SFG,1B,$33
-10818,"Bureau of Gleyber Statistics",21015,17995,sa828873,"Logan Webb",SFG,SP,$33
 10818,"Bureau of Gleyber Statistics",19328,15998,sa737794,"Cody Bellinger",NYY,OF,$27
 10818,"Bureau of Gleyber Statistics",23840,19290,sa914549,"Randy Arozarena",FA,OF,$26
 10818,"Bureau of Gleyber Statistics",14393,10603,sa392121,"Chris Sale",ATL,SP,$25
 10818,"Bureau of Gleyber Statistics",48239,37123,sa3063134,"Kazuma Okamoto",TOR,1B/3B,$24
 10818,"Bureau of Gleyber Statistics",33654,21534,sa3008377,"Cal Raleigh",SEA,C,$22
 10818,"Bureau of Gleyber Statistics",18487,16997,sa830372,"Gleyber Torres",PHI,2B,$19
+10818,"Bureau of Gleyber Statistics",23831,20036,sa920275,"Isaac Paredes",HOU,1B/3B,$19
 10818,"Bureau of Gleyber Statistics",18517,16578,sa823741,"Yandy Diaz",TBR,Util,$15
 10818,"Bureau of Gleyber Statistics",44336,33703,sa3023053,"Nolan McLean",NYM,SP,$14
 10818,"Bureau of Gleyber Statistics",18113,12768,sa455516,"Sonny Gray",MIN,SP,$12
@@ -186,26 +186,27 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10818,"Bureau of Gleyber Statistics",20545,18568,sa828153,"Luis Arraez",NYY,2B,$11
 10818,"Bureau of Gleyber Statistics",42176,32127,sa3021053,"Chase DeLauter",CLE,OF,$9
 10818,"Bureau of Gleyber Statistics",33685,24617,sa3006786,"Jarren Duran",SDP,OF,$8
-10818,"Bureau of Gleyber Statistics",33548,20391,sa962605,"Luis García Jr.",NYY,1B,$6
-10818,"Bureau of Gleyber Statistics",35487,20572,sa3008002,"Kody Clemens",MIN,1B/2B/OF,$6
 10818,"Bureau of Gleyber Statistics",40552,29839,sa3017416,"Emmet Sheehan",LAD,SP,$6
-10818,"Bureau of Gleyber Statistics",40972,30182,sa3018149,"Will Warren",NYY,SP,$5
-10818,"Bureau of Gleyber Statistics",37797,26368,sa3011642,"JJ Bleday",CIN,OF,$5
+10818,"Bureau of Gleyber Statistics",35487,20572,sa3008002,"Kody Clemens",MIN,1B/2B/OF,$6
+10818,"Bureau of Gleyber Statistics",33548,20391,sa962605,"Luis García Jr.",NYY,1B,$6
 10818,"Bureau of Gleyber Statistics",12379,9777,sa500816,"Nolan Arenado",ARI,3B,$5
 10818,"Bureau of Gleyber Statistics",23201,17982,sa876140,"Ty France",SDP,1B,$5
-10818,"Bureau of Gleyber Statistics",31958,20352,sa915732,"Ernie Clement",TOR,2B/SS/3B,$5
 10818,"Bureau of Gleyber Statistics",26134,22664,sa3003226,"Gabriel Moreno",ARI,C,$5
+10818,"Bureau of Gleyber Statistics",37797,26368,sa3011642,"JJ Bleday",CIN,OF,$5
+10818,"Bureau of Gleyber Statistics",40972,30182,sa3018149,"Will Warren",NYY,SP,$5
+10818,"Bureau of Gleyber Statistics",31958,20352,sa915732,"Ernie Clement",TOR,2B/SS/3B,$5
+10818,"Bureau of Gleyber Statistics",44046,33312,sa3022603,"Brett Bateman",TOR,OF,$4
 10818,"Bureau of Gleyber Statistics",33954,24878,sa3005630,"Heriberto Hernandez",MIA,OF,$4
 10818,"Bureau of Gleyber Statistics",38780,24978,sa3015121,"Erik Sabrowski",CLE,RP,$4
-10818,"Bureau of Gleyber Statistics",44046,33312,sa3022603,"Brett Bateman",TOR,OF,$4
+10818,"Bureau of Gleyber Statistics",38313,27770,sa3014516,"Zac Veen",COL,OF,$4
+10818,"Bureau of Gleyber Statistics",40214,29539,sa3016926,"Abimelec Ortiz",WSN,1B,$3
 10818,"Bureau of Gleyber Statistics",19197,19753,sa737372,"Jonathan Loaisiga",NYY,RP,$3
 10818,"Bureau of Gleyber Statistics",44274,33568,sa3022951,"Brandyn Garcia",ARI,RP,$3
+10818,"Bureau of Gleyber Statistics",36046,26540,sa3008762,"Angel Martinez",CLE,OF,$3
+10818,"Bureau of Gleyber Statistics",33485,21649,sa928510,"Luis Medina",ATH,RP,$3
+10818,"Bureau of Gleyber Statistics",37202,27691,sa3010572,"Louis Varland",TOR,RP,$3
 10818,"Bureau of Gleyber Statistics",41478,,sa3018867,"Christian Zazueta","LAD ST",SP,$3
 10818,"Bureau of Gleyber Statistics",40817,30080,sa3017863,"Hao-Yu  Lee",DET,2B/3B,$3
-10818,"Bureau of Gleyber Statistics",33485,21649,sa928510,"Luis Medina",ATH,RP,$3
-10818,"Bureau of Gleyber Statistics",40214,29539,sa3016926,"Abimelec Ortiz",WSN,1B,$3
-10818,"Bureau of Gleyber Statistics",37202,27691,sa3010572,"Louis Varland",TOR,RP,$3
-10818,"Bureau of Gleyber Statistics",36046,26540,sa3008762,"Angel Martinez",CLE,OF,$3
 10818,"Bureau of Gleyber Statistics",44804,,sa3023757,"Justin Gonzales","BOS AA",OF,$2
 10818,"Bureau of Gleyber Statistics",47578,,sa3027305,"Caden Bodine","TBR AAA",C,$2
 10881,"Look Out Bello",18163,14161,sa657851,"Byron Buxton",MIN,OF,$28
@@ -440,9 +441,9 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10925,"Bryce Krispies👨‍🍳",44918,,sa3023887,"Emil Morales","LAD A+",SS,$2
 10925,"Bryce Krispies👨‍🍳",44421,,sa3023168,"Josh Adamczewski","MIL AA",OF,$2
 10925,"Bryce Krispies👨‍🍳",48245,,sa3069440,"Francisco Renteria","PHI DSL",OF,$2
+10944,"Si Se Fuentes",21015,17995,sa828873,"Logan Webb",SFG,SP,$33
 10944,"Si Se Fuentes",23625,21846,sa917938,"Cole Ragans","KCR ST",SP,$24
 10944,"Si Se Fuentes",37257,26288,sa3011643,"Adley Rutschman",BOS,C,$19
-10944,"Si Se Fuentes",23831,20036,sa920275,"Isaac Paredes",HOU,1B/3B,$19
 10944,"Si Se Fuentes",37094,27676,sa1115762,"Vinnie Pasquantino",KCR,1B,$18
 10944,"Si Se Fuentes",21039,17312,sa828960,"Justin Steele","CHC ST",RP,$14
 10944,"Si Se Fuentes",40255,29576,sa3016974,"Ben Rice",NYY,1B,$14
@@ -459,29 +460,28 @@ TeamID,"Team Name","ottoneu ID","FG MajorLeagueID","FG MinorLeagueID",Name,"MLB 
 10944,"Si Se Fuentes",33645,22266,sa3007018,"Xavier Edwards",MIA,2B,$7
 10944,"Si Se Fuentes",27148,23335,sa3005246,"Joey Cantillo",CLE,SP,$6
 10944,"Si Se Fuentes",40937,30184,sa3018097,"Noah Cameron",KCR,SP,$6
-10944,"Si Se Fuentes",42193,31382,sa3019892,"Dalton Rushing",LAD,C,$6
 10944,"Si Se Fuentes",35367,22543,sa3007839,"Taj Bradley",MIN,SP,$6
 10944,"Si Se Fuentes",18357,16149,sa599230,"Aaron Nola",PHI,SP,$6
-10944,"Si Se Fuentes",44147,33390,sa3022757,"Bryce Eldridge",SFG,1B,$5
+10944,"Si Se Fuentes",42193,31382,sa3019892,"Dalton Rushing",LAD,C,$6
 10944,"Si Se Fuentes",48241,37124,sa3062955,"Tatsuya Imai",HOU,SP/RP,$5
+10944,"Si Se Fuentes",44147,33390,sa3022757,"Bryce Eldridge",SFG,1B,$5
+10944,"Si Se Fuentes",38409,27932,sa3014512,"Ian Seymour",TBR,SP/RP,$5
 10944,"Si Se Fuentes",43988,33571,sa3022894,"Walker Jenkins",MIN,OF,$5
 10944,"Si Se Fuentes",38366,27475,sa3014464,"Jordan Walker",STL,OF,$5
-10944,"Si Se Fuentes",38409,27932,sa3014512,"Ian Seymour",TBR,SP/RP,$5
 10944,"Si Se Fuentes",44286,33656,sa3022963,"A.J. Ewing",NYM,OF,$4
 10944,"Si Se Fuentes",45739,35423,sa3038253,"Braden Montgomery",CHW,OF,$4
-10944,"Si Se Fuentes",38313,27770,sa3014516,"Zac Veen",COL,OF,$4
 10944,"Si Se Fuentes",41342,30871,sa3018591,"Josue De Paula",LAD,OF,$4
 10944,"Si Se Fuentes",45018,,sa3023987,"Rainiel Rodriguez","STL AA",C/1B,$4
+10944,"Si Se Fuentes",40097,30203,sa3018054,"Jackson Jobe",DET,SP,$3
 10944,"Si Se Fuentes",45090,,sa3024134,"Luis Pena","MIL AA",SS,$3
 10944,"Si Se Fuentes",44528,33826,sa3023348,"Yuki Matsui",SDP,RP,$3
 10944,"Si Se Fuentes",44512,33482,sa3023361,"Chase Dollander",COL,RP,$3
-10944,"Si Se Fuentes",22676,17969,sa874771,"Peter Lambert",HOU,SP,$3
-10944,"Si Se Fuentes",26800,22872,sa3004650,"Yoendrys Gomez",MIN,RP,$3
+10944,"Si Se Fuentes",40806,30061,sa3017850,"Will Dion",WSN,RP,$3
 10944,"Si Se Fuentes",39400,29189,sa3015828,"Hector Rodriguez",CIN,OF,$3
 10944,"Si Se Fuentes",42741,31893,sa3020707,"Robby Snelling",MIA,SP/RP,$3
-10944,"Si Se Fuentes",40806,30061,sa3017850,"Will Dion",WSN,RP,$3
 10944,"Si Se Fuentes",44114,,sa3022703,"Zyhir Hope","DET AA",OF,$3
-10944,"Si Se Fuentes",40097,30203,sa3018054,"Jackson Jobe",DET,SP,$3
+10944,"Si Se Fuentes",22676,17969,sa874771,"Peter Lambert",HOU,SP,$3
+10944,"Si Se Fuentes",26800,22872,sa3004650,"Yoendrys Gomez",MIN,RP,$3
 10944,"Si Se Fuentes",41452,30661,sa3018841,"Didier Fuentes",ATL,SP/RP,$3
 10944,"Si Se Fuentes",41419,30375,sa3018808,"Jarlin Susana","WSN ST",SP,$2
 10944,"Si Se Fuentes",46358,,sa3067131,"Ryan Sloan","SEA AA",SP,$2

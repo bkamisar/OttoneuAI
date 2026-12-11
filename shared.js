@@ -146,8 +146,10 @@ const REPO_FILES = [
   { file: 'proj_fills_pitching.csv', key: 'ottoneu_proj_fills_pitching', parse: parsePitchingProjections },
   { file: 'market_2026.csv',         key: 'ottoneu_market_2026',         parse: parseCSV },
   // ZiPS for the same season as proj_*.csv, blended into it in the offseason (blendProjections).
-  { file: 'proj_zips_hitting.csv',   key: 'ottoneu_proj_zips_hitting',   parse: parseHittingProjections },
-  { file: 'proj_zips_pitching.csv',  key: 'ottoneu_proj_zips_pitching',  parse: parsePitchingProjections },
+  // memoryOnly: used once during the load, never written to localStorage. Phone browsers cap
+  // a site near 5 MB and these two add ~0.7M characters; storing them made the mobile load hang.
+  { file: 'proj_zips_hitting.csv',   key: 'ottoneu_proj_zips_hitting',   parse: parseHittingProjections, memoryOnly: true },
+  { file: 'proj_zips_pitching.csv',  key: 'ottoneu_proj_zips_pitching',  parse: parsePitchingProjections, memoryOnly: true },
   // FV+ "soon" tiers from prospects-model/ (only the tier map is kept, not the 600 KB file).
   { file: 'prospect_model.json',     key: 'ottoneu_prospect_soon',       parse: parseProspectSoon },
   // Birth dates for the dynasty aging curve (tools/build_ages.js).
@@ -223,7 +225,12 @@ async function fetchLastCommitTs(path, key) {
 async function autoLoadFromRepo() {
   if (window.location.protocol === 'file:') return {};
   const status = {};
-  async function loadOne({ file, key, parse }) {
+  const mem = {};            // memoryOnly datasets, by key
+  // Free the space older versions used for memoryOnly files.
+  REPO_FILES.forEach(function(f) {
+    if (f.memoryOnly) ['', '_ts', '_src'].forEach(function(s) { try { localStorage.removeItem(f.key + s); } catch (e) {} });
+  });
+  async function loadOne({ file, key, parse, memoryOnly }) {
     try {
       const res = await fetchWithRetry('./data/' + file);
       if (!res.ok) { console.warn('[autoLoad] 404:', file); status[file] = false; return; }
@@ -241,7 +248,8 @@ async function autoLoadFromRepo() {
         status[file] = false;
         return;
       }
-      saveData(key, parsed);
+      if (memoryOnly) { mem[key] = parsed; status[file] = true; return; }
+      if (!saveData(key, parsed)) { status[file] = false; return; }
       // Provisional freshness from the fetch (Last-Modified ≈ deploy time, else now).
       // For stamped files this is refined below to the real commit time.
       const lastMod = res.headers.get('Last-Modified');
@@ -268,15 +276,19 @@ async function autoLoadFromRepo() {
   [['ottoneu_proj_hitting', 'ottoneu_proj_fills_hitting', 'H'], ['ottoneu_proj_pitching', 'ottoneu_proj_fills_pitching', 'P']]
     .forEach(function(x) {
       const proj = loadData(x[0]), fills = loadData(x[1]);
-      if (Array.isArray(proj) && Array.isArray(fills) && fills.length) saveData(x[0], applyProjectionFills(proj, fills, x[2]));
+      if (Array.isArray(proj) && Array.isArray(fills) && fills.length) {
+        try { saveData(x[0], applyProjectionFills(proj, fills, x[2])); } catch (e) { console.error('[autoLoad] fills failed:', x[0], e); }
+      }
     });
 
   // Offseason: "this season" = Steamer blended 50/50 with ZiPS for the same season.
   if (isOffseason()) {
     [['ottoneu_proj_hitting', 'ottoneu_proj_zips_hitting', 'H'], ['ottoneu_proj_pitching', 'ottoneu_proj_zips_pitching', 'P']]
       .forEach(function(x) {
-        const proj = loadData(x[0]), alt = loadData(x[1]);
-        if (Array.isArray(proj) && Array.isArray(alt) && alt.length) saveData(x[0], blendProjections(proj, alt, x[2]));
+        const proj = loadData(x[0]), alt = mem[x[1]];
+        if (Array.isArray(proj) && Array.isArray(alt) && alt.length) {
+          try { saveData(x[0], blendProjections(proj, alt, x[2])); } catch (e) { console.error('[autoLoad] blend failed:', x[0], e); }
+        }
       });
   }
 
@@ -530,8 +542,18 @@ function esc(str) {
 }
 
 // ── LOCAL STORAGE ────────────────────────────────────────────────────────────
+// Returns false (and logs) instead of throwing when the browser refuses the write,
+// usually because the site's storage quota is full (phones cap near 5 MB). A thrown
+// error here used to abort autoLoadFromRepo and leave pages stuck on "Loading…".
 function saveData(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
+  const text = JSON.stringify(value);
+  try {
+    localStorage.setItem(key, text);
+    return true;
+  } catch (e) {
+    console.error('[saveData] could not store', key, '(' + Math.round(text.length / 1000) + 'K chars):', e && e.name);
+    return false;
+  }
 }
 
 function loadData(key) {

@@ -72,24 +72,25 @@ function loadCurrStandings() {
 // Between seasons every team must be under the $400 cap by the January cut
 // deadline, and cuts before then are free. Two consequences for trades:
 //   1. A bad contract is worth $0 to its owner, never less: he can cut it free.
-//   2. Cap room is money. A dollar freed buys value at the March auction, and
-//      league history says that auction is cheap for real players: the 2026
-//      auction cleared $15+ players at 0.64–0.92x model value (109 buys
-//      matched to May-2026 values; Yordan $51 vs $67, Harper $30 vs $44).
-//      At AUCTION_PRICE_RATIO 0.8, $1 of room buys $1.25 of value = $0.25 surplus.
-//      A team that must cut players with positive surplus to get legal values a
-//      dollar more: its marginal cut's surplus per dollar is added on top.
+//   2. Cap room is money, but less than we thought. March 2025-26 auctions, scored on the
+//      season each buy then had: $11+ players returned $0.82-0.94 per dollar (66 buys).
+// So there are two rates, and they answer different questions:
+//   CAP_DOLLAR_VALUE  what a salary dollar really costs you: the value it would have bought at
+//                     the auction. Used for YOUR side and for the net result of a trade.
+//   CAP_DOLLAR_BASE   how much salary PARTNERS act as if it matters. They keep paying for
+//                     expensive stars (Soto at $65, Lindor at $43, Riley at $32), so their
+//                     view charges little. Used only to guess what they will accept.
+// A team that must cut players with positive surplus to get legal values a dollar more:
+// its marginal cut's surplus per dollar is added on top.
 const SALARY_CAP_LIMIT    = 400;
-const AUCTION_PRICE_RATIO = 0.8;
-const CAP_DOLLAR_BASE     = 1 / AUCTION_PRICE_RATIO - 1;
+const CAP_DOLLAR_VALUE    = 0.9;
+const CAP_DOLLAR_BASE     = 0.25;
 
 function offseasonValue(surplus) { return Math.max(0, surplus || 0); }
 
-// Offseason trade value: gross value minus the salary charged ONCE at the cap
-// rate c (a dollar of salary costs what a dollar of cap room is worth, $0.25 --
-// charging the full dollar assumes freed cap always rebuys equal value, which
-// the thin market for elite bats does not guarantee: Judge $59 at $62 is not
-// worth $0). Floored at $0: a bad contract is cut free.
+// Offseason trade value: gross value minus the salary charged ONCE at the rate c (see the
+// two rates above; default = the partners' rate, i.e. what he would fetch). Floored at $0:
+// a bad contract is cut free.
 //   value  = gross value in the lens (Y0 $ or dynasty $)
 //   cost   = salary cost over the same horizon (value - surplus)
 //   market = optional { actual: 2026 $ (rates at 2027 playing time), sample: 0-1,
@@ -106,7 +107,8 @@ function offseasonTradeValue(value, cost, c, market) {
 // Returns { payroll, over, keptPay, need, cuts, rate }:
 //   keptPay = salary of the players worth keeping (surplus > 0)
 //   need    = $ of positive-surplus players that still must go to reach $400
-//   rate    = what one dollar of cap room is worth to this team, in surplus $
+//   rate    = the salary charge in this team's own eyes as a trade PARTNER
+//   ownRate = what a dollar of cap room is really worth to it (your side, net results)
 function teamCapPlan(players, cap) {
   cap = cap || SALARY_CAP_LIMIT;
   const sal = p => Math.max(0, p.salary || 0);
@@ -124,7 +126,8 @@ function teamCapPlan(players, cap) {
       cuts.push(p); freed += sal(p); lambda = p.surplus / Math.max(1, sal(p));
     }
   }
-  return { payroll, over: Math.max(0, payroll - cap), keptPay, need, cuts, rate: CAP_DOLLAR_BASE + lambda };
+  return { payroll, over: Math.max(0, payroll - cap), keptPay, need, cuts, rate: CAP_DOLLAR_BASE + lambda,
+    ownRate: lambda > 0 ? Math.max(CAP_DOLLAR_VALUE, 1 + lambda) : CAP_DOLLAR_VALUE };
 }
 
 // ── REPO AUTO-LOAD ───────────────────────────────────────────────────────────
@@ -287,7 +290,12 @@ async function autoLoadFromRepo() {
       .forEach(function(x) {
         const proj = loadData(x[0]), alt = mem[x[1]];
         if (Array.isArray(proj) && Array.isArray(alt) && alt.length) {
-          try { saveData(x[0], blendProjections(proj, alt, x[2])); } catch (e) { console.error('[autoLoad] blend failed:', x[0], e); }
+          try {
+            const now = blendProjections(proj, alt, x[2]);
+            saveData(x[0], now);
+            const next = loadData(x[0] + '_y1');
+            if (Array.isArray(next)) saveData(x[0] + '_y1', carryForwardYear(next, now, alt, x[2]));
+          } catch (e) { console.error('[autoLoad] blend failed:', x[0], e); }
         }
       });
   }
@@ -339,6 +347,11 @@ function applyProjectionFills(proj, fills, type) {
 // that appears twice in either file is left alone rather than risk blending two
 // different players. Steamer placeholders and ZiPS-filled rows are left alone.
 // Idempotent: blended rows carry blended:true.
+// PITCHER RATES: ZiPS's year-ahead files never change during a season, so until the new
+// preseason ZiPS lands they know nothing about the season just played. Scored against real
+// 2026 results that still earned about half the weight for hitters, and none for pitchers.
+// While the ZiPS file is the frozen one, pitchers keep Steamer's rates and blend innings
+// only (Steamer's workloads run high; ZiPS's are about right). See MODEL.md "Wholesale review".
 function blendProjections(proj, alt, type) {
   if (!Array.isArray(proj) || !Array.isArray(alt) || !alt.length) return proj;
   const count = function(rows) { const c = {}; rows.forEach(function(p) { c[p.name] = (c[p.name] || 0) + 1; }); return c; };
@@ -348,6 +361,7 @@ function blendProjections(proj, alt, type) {
   const minVol = type === 'P' ? 5 : 10;
   const counting = type === 'P' ? ['hr', 'h', 'bb', 'so'] : ['ab', 'h', 'bb', 'hbp', 'hr', 'r'];
   const rates = type === 'P' ? ['era', 'whip', 'hr9'] : ['obp', 'slg'];
+  const wz = type === 'P' && isFrozenZips(alt, 'P0') ? 0 : 0.5;   // ZiPS weight on rates
   return proj.map(function(p) {
     const s = p.proj, z = byName[p.name];
     if (!s || !z || p.blended || p.filled || nProj[p.name] > 1 || nAlt[p.name] > 1) return p;
@@ -355,10 +369,54 @@ function blendProjections(proj, alt, type) {
     const v = (s[vol] + z[vol]) / 2;
     const b = Object.assign({}, s);
     b[vol] = v;
-    counting.forEach(function(k) { b[k] = ((s[k] || 0) / s[vol] + (z[k] || 0) / z[vol]) / 2 * v; });
-    rates.forEach(function(k) { b[k] = ((s[k] || 0) + (z[k] || 0)) / 2; });
+    counting.forEach(function(k) { b[k] = ((s[k] || 0) / s[vol] * (1 - wz) + (z[k] || 0) / z[vol] * wz) * v; });
+    rates.forEach(function(k) { b[k] = (s[k] || 0) * (1 - wz) + (z[k] || 0) * wz; });
     if (type === 'P') b.er = b.era * v / 9;
     return Object.assign({}, p, { proj: b, blended: true });
+  });
+}
+
+// The frozen ZiPS files (last pulled 2026-10-28, unchanged since at least 2026-05-24),
+// recognized by content: 'row count|total playing time'. The moment a new ZiPS release
+// replaces a file its fingerprint stops matching, and the normal 50/50 blend (and no
+// carry-forward) returns by itself. H0/P0 = this season, H1/P1 = the year after.
+const FROZEN_ZIPS = { H0: '1900|767623', P0: '1838|130231', H1: '1899|765395', P1: '1824|129727' };
+function zipsFingerprint(rows, type) {
+  const vol = type === 'P' ? 'ip' : 'pa';
+  return rows.length + '|' + Math.round(rows.reduce(function(s, p) { return s + ((p.proj && p.proj[vol]) || 0); }, 0));
+}
+function isFrozenZips(rows, slot) {
+  return Array.isArray(rows) && zipsFingerprint(rows, slot[0]) === FROZEN_ZIPS[slot];
+}
+
+// ── NEXT-YEAR CARRY-FORWARD ──────────────────────────────────────────────────
+// The frozen year-after file ignores the season just played. Keep what it is good for --
+// how ZiPS expects a player to change from one year to the next -- and start from our
+// CURRENT read of him: next = ZiPS next + (our this-season line - ZiPS this season), on
+// rates; playing time stays ZiPS's. Hitters move halfway (their this-season line is half
+// ZiPS), pitchers all the way. now = the blended this-season rows. Idempotent (carried:true).
+function carryForwardYear(next, now, zipsNow, type) {
+  if (!isFrozenZips(next, type + '1') || !isFrozenZips(zipsNow, type + '0') || !Array.isArray(now)) return next;
+  const vol = type === 'P' ? 'ip' : 'pa';
+  const rates = type === 'P' ? ['era', 'whip', 'hr9'] : ['obp', 'slg'];
+  const counting = type === 'P' ? ['so', 'hr'] : ['hr', 'r'];
+  const uniq = function(rows) {
+    const m = {}, dup = {};
+    rows.forEach(function(p) { if (m[p.name]) dup[p.name] = true; m[p.name] = p; });
+    Object.keys(dup).forEach(function(k) { delete m[k]; });
+    return m;
+  };
+  const N = uniq(now), Z = uniq(zipsNow), X = uniq(next);
+  return next.map(function(p) {
+    const n = N[p.name], z = Z[p.name], y = p.proj;
+    if (p.carried || !X[p.name] || !n || !n.blended || !z || !y || !(y[vol] > 0) || !(z.proj[vol] > 0)) return p;
+    const b = Object.assign({}, y);
+    rates.forEach(function(k) { b[k] = Math.max(0, (y[k] || 0) + (n.proj[k] || 0) - (z.proj[k] || 0)); });
+    counting.forEach(function(k) {
+      b[k] = Math.max(0, (y[k] || 0) / y[vol] + (n.proj[k] || 0) / n.proj[vol] - (z.proj[k] || 0) / z.proj[vol]) * y[vol];
+    });
+    if (type === 'P') b.er = b.era * b.ip / 9;
+    return Object.assign({}, p, { proj: b, carried: true });
   });
 }
 
@@ -836,11 +894,32 @@ function getFreeAgents(hittingProj, pitchingProj, rosterPlayers) {
 // players with a real projected MLB role). Stored per projection year
 // ('proj', 'proj_y1', 'proj_y2') so dynasty valuations use that year's FA pool.
 const FA_COHORT_H = 8;    // hitters averaged into the baseline
+const FA_COHORT_H_FUTURE = 24;   // future years: 8 names at the boundary is noise (one carry-forward
+                          // moved it .014 of OBP); 24 sits nearest real $1-2 pickups (.311/.381)
 const FA_COHORT_P = 10;   // pitchers averaged into the baseline
 const FA_MIN_PA   = 100;  // role floors: excludes stashed prospects / injured
 const FA_MIN_IP   = 30;   // players with elite rates but no MLB playing time
 
-let FA_BASELINES = {};    // { proj: {H,P}, proj_y1: {H,P}, proj_y2: {H,P} }
+let FA_BASELINES = {};    // { proj: {H,P}, proj_y1: {H,P}, proj_y2: {H,P} }; P.rp = the reliever line
+
+// RELIEVER replacement: a reliever fills one of 60 league reliever spots (12 teams x 5), so he
+// is measured against the next relievers, ranked per inning: #61-75. Matches what real $1-2
+// reliever pickups produced here in 2024-26 (9.9 K/9, 3.75 ERA, 1.22 WHIP, 1.03 HR/9).
+const RP_REPL_RANK = [60, 75];
+const RP_MIN_IP    = 35;    // full-season role floor; prorated in season
+const RP_RATE_IP   = 1450;  // a typical team's innings, for the per-inning ranking only
+function relieverRate(b) {
+  const d = SGP_DENOMS;
+  return (b.so || 0) / b.ip / d.SO - ((b.era || 0) / d.ERA + (b.whip || 0) / d.WHIP + (b.hr9 || 0) / d.HR9) / RP_RATE_IP;
+}
+function relieverBaseline(pitchingProj, yearKey) {
+  const future = yearKey && yearKey !== 'proj';
+  const minIP = RP_MIN_IP * (future ? 1 : Math.max(rosProrationFactor(), 0.1));
+  const pool = (pitchingProj || []).filter(p => p.proj && p.proj.role === 'RP' && (p.proj.ip || 0) >= minIP)
+    .sort((a, b) => relieverRate(b.proj) - relieverRate(a.proj));
+  if (pool.length < RP_REPL_RANK[1]) return null;
+  return avgCohortStats(pool.slice(RP_REPL_RANK[0], RP_REPL_RANK[1]).map(p => p.proj), ['ip', 'so', 'era', 'whip', 'hr9']);
+}
 
 // Rostered-identity snapshot, captured ONCE by matchPlayers. Baselines must
 // always be computed against the league's actual rosters — NOT against
@@ -898,7 +977,7 @@ function computeFABaselines(hittingProj, pitchingProj, rosterPlayers, yearKey) {
       H: rosterPlayers.filter(p => p.type === 'H').length,
       P: rosterPlayers.filter(p => p.type === 'P').length,
     };
-    faH = hPool.slice(counts.H, counts.H + FA_COHORT_H);
+    faH = hPool.slice(counts.H, counts.H + FA_COHORT_H_FUTURE);
     faP = pPool.slice(counts.P, counts.P + FA_COHORT_P);
   } else {
     // Y0: today's rosters ARE current reality — the best actual free agents are
@@ -907,9 +986,19 @@ function computeFABaselines(hittingProj, pitchingProj, rosterPlayers, yearKey) {
     faP = pPool.filter(isFA).slice(0, FA_COHORT_P);
   }
 
+  const rp = relieverBaseline(pitchingProj, yearKey);
+  // With relievers measured on their own line, this season's free-agent cohort is the
+  // STARTER bar. (Future years keep the mixed boundary cohort: its 4.30 ERA matches real
+  // starter pickups, 4.40; the starters-only boundary reads 4.06, far too good.)
+  if (rp && !future) {
+    const sp = pPool.filter(p => isFA(p) && p.proj.role !== 'RP').slice(0, FA_COHORT_P);
+    if (sp.length >= 3) faP = sp;
+  }
+  const basP = avgCohortStats(faP.map(p => p.proj), ['ip', 'so', 'era', 'whip', 'hr9']);
+  if (basP && rp) basP.rp = rp;
   FA_BASELINES[yearKey] = {
     H: avgCohortStats(faH.map(p => p.proj), ['pa', 'hr', 'r', 'obp', 'slg']),
-    P: avgCohortStats(faP.map(p => p.proj), ['ip', 'so', 'era', 'whip', 'hr9']),
+    P: basP,
   };
 }
 
@@ -1182,15 +1271,20 @@ function calculateDynastyValues(allRosters, weights, extraPlayers) {
 // Expected dynasty $ for a prospect from scouting data, used as a floor under
 // the projection-based model. Shape follows public surplus-value research
 // (FanGraphs): Top-100 rank is the best granular signal (it already encodes
-// proximity, upside, and risk beyond the coarse FV bucket); same-FV pitching
-// prospects return ~30% less than hitters; the Risk grade tweaks expected value.
+// proximity, upside, and risk beyond the coarse FV bucket).
 // All anchors tunable. Treat output as EV for trade math, not precision.
 
-// Top-100 rank → $ anchors, interpolated. (#1 elite ≈ what a top rebuilder
-// return actually costs; tail of the 100 ≈ solid-prospect price.)
-const PROSPECT_RANK_CURVE = [[1, 62], [5, 50], [10, 44], [25, 33], [50, 24], [100, 15]];
+// LEVEL (2026-12-14): every hitter and pitcher on FanGraphs' 2017-21 lists, followed six
+// seasons, busts included, production converted at the rate veterans' dollars convert. The old
+// curve (#1 $62, #10 $44, #50 $24) ran ~1.7x high, the same gap this league's trades showed.
+// Amounts are for a prospect ARRIVING NOW: the measured averages x1.12, because the timing
+// discount below takes the average listed prospect down by that much.
+const PROSPECT_RANK_CURVE = [[1, 37], [10, 32.5], [25, 27], [50, 21], [100, 14.5]];
 // Unranked prospects fall back to their FV grade.
-const FV_DYNASTY_FLOORS = [[45, 4], [50, 8], [55, 14], [60, 22], [65, 32], [70, 42], [80, 55]];
+const FV_DYNASTY_FLOORS = [[45, 6.7], [50, 13.4], [55, 20], [60, 30], [65, 35]];
+// Pitchers returned far less than same-ranked hitters near the top; below the Top 100 the
+// gap nearly closes.
+const PROSPECT_PITCHER_MULT = { ranked: 0.6, unranked: 0.9 };
 
 // TIMING. The curve above prices a prospect's long-run worth, but dynasty value counts
 // only three seasons, so a prospect who is years away is worth less TODAY than the same
@@ -1249,19 +1343,9 @@ function fvDynastyFloor(fv) {
 // soonTier: FV+ soon tier (5/10/25/0) or undefined when the model has no read.
 function prospectDynastyValue(pr, soonTier) {
   if (!pr || !pr.fv) return 0;
-  // Base: Top-100 rank curve when ranked, FV grade otherwise. A ranked prospect
-  // never values below his FV floor (guards against a stale rank column).
-  let base = pr.rank
-    ? Math.max(interpAnchors(pr.rank, PROSPECT_RANK_CURVE), fvDynastyFloor(pr.fv) * 0.85)
-    : fvDynastyFloor(pr.fv);
-  // Pitching prospects bust more often (TINSTAAPP): same-FV arms return less.
+  let base = pr.rank ? interpAnchors(pr.rank, PROSPECT_RANK_CURVE) : fvDynastyFloor(pr.fv);
   // Every pitcher tag (SP, RP, SIRP, MIRP, LHP, RHP) contains 'P'; no hitter tag does.
-  const pos = String(pr.pos || '').toUpperCase();
-  if (pos.indexOf('P') !== -1) base *= 0.72;
-  // Scout-assigned variance: high risk trims EV, low risk firms it up.
-  const risk = String(pr.risk || '').toLowerCase();
-  if (risk === 'high' || risk === 'extreme') base *= 0.85;
-  else if (risk === 'low') base *= 1.12;
+  if (String(pr.pos || '').toUpperCase().indexOf('P') !== -1) base *= pr.rank ? PROSPECT_PITCHER_MULT.ranked : PROSPECT_PITCHER_MULT.unranked;
   return base * Math.pow(PROSPECT_YEAR_DISCOUNT, prospectYearsAway(pr, soonTier));
 }
 
@@ -1896,6 +1980,22 @@ function calcPlayerSGP(player, b, repl, sgpDenom, avgPA, avgIP) {
     sgp += ((b.slg || 0) - (repl.slg || 0)) * pa / (avgPA || 1) / (sgpDenom['SLG'] || 1);
   } else {
     const ip = b.ip || 0;
+    // ROLE-AWARE (the tool pages): repl.rp is the reliever line, so every pitcher is compared
+    // inning for inning with a replacement in his own role. Under the innings cap that is the
+    // real alternative, and it replaces the clamp below, whose bar had drifted to 148 IP / 128 K
+    // and billed a 65-inning reliever for twice his workload (2026-12-14).
+    if (repl.rp) {
+      const r = b.role === 'RP' ? repl.rp : repl;
+      const f = ip / (avgIP || 1);
+      sgp += ((b.so || 0) - (r.so || 0) * ip / (r.ip || 1)) / (sgpDenom['SO'] || 1);
+      sgp += ((r.era  || 0) - (b.era  || 0)) * f / (sgpDenom['ERA']  || 1);
+      sgp += ((r.whip || 0) - (b.whip || 0)) * f / (sgpDenom['WHIP'] || 1);
+      sgp += ((r.hr9  || 0) - (b.hr9  || 0)) * f / (sgpDenom['HR9']  || 1);
+      return sgp;
+    }
+    // NO RELIEVER LINE (decision audit, prospects-model labels, thin pools): one bar for both
+    // roles, so the one-directional clamp stays. Per-inning WITHOUT the role split puts
+    // relievers at 31% of pitching dollars.
     // Innings-cap awareness. A pitcher who throws MORE innings than replacement
     // does not get those extra strikeouts for free: under the league IP cap they
     // displace another arm who would have produced K of his own. Charge him by

@@ -94,6 +94,10 @@ test('offseason economics: bad contracts are $0, cap room is worth the auction r
   assert.strictEqual(b.need, 50);
   assert.strictEqual(b.cuts.length, 1);
   assert.ok(Math.abs(b.rate - (base + 0.1)) < 1e-9);
+  // Your own side pays what a cap dollar really buys; a forced good cut makes it dearer.
+  assert.strictEqual(a.ownRate, e.get('CAP_DOLLAR_VALUE'));
+  assert.ok(Math.abs(b.ownRate - 1.1) < 1e-9);
+  assert.ok(e.get('CAP_DOLLAR_VALUE') > base);
 });
 
 test('offseason trade value charges salary once at the cap rate, floors at $0, and blends 25% of 2026 for partners', () => {
@@ -145,6 +149,74 @@ test('blendProjections: 50/50 playing time and rates, skips placeholders, fills,
   assert.strictEqual(h.pa, 500);
   assert.ok(Math.abs(h.hr - (30 / 600 + 16 / 400) / 2 * 500) < 1e-9);
   assert.ok(Math.abs(h.obp - 0.35) < 1e-9);
+});
+
+// Rows whose content matches a FROZEN_ZIPS fingerprint: named players first, one filler for the rest.
+function frozenRows(e, slot, players) {
+  const [n, tot] = e.get('FROZEN_ZIPS')[slot].split('|').map(Number);
+  const vol = slot[0] === 'P' ? 'ip' : 'pa';
+  const used = players.reduce((s, p) => s + p.proj[vol], 0), rest = n - players.length;
+  const fill = Array.from({ length: rest }, (_, i) => ({ name: 'filler ' + i, proj: { [vol]: (tot - used) / rest } }));
+  return players.concat(fill);
+}
+const pit = (name, ip, era, so) => ({ name, type: 'P', proj: { ip, so, hr: ip / 9, hr9: 1, era, whip: 1.2, er: era * ip / 9, role: 'SP' } });
+const bat = (name, pa, obp, hr) => ({ name, type: 'H', proj: { pa, hr, r: pa / 8, obp, slg: 0.45 } });
+
+test('frozen ZiPS: pitchers keep Steamer rates over blended innings; hitters stay 50/50; a new file restores the blend', () => {
+  const e = loadEngine();
+  const z = frozenRows(e, 'P0', [pit('ace', 120, 4.0, 100)]);
+  assert.ok(e.call('isFrozenZips', z, 'P0'));
+  const a = e.call('blendProjections', [pit('ace', 180, 3.0, 200)], z, 'P')[0].proj;
+  assert.strictEqual(a.ip, 150);
+  assert.strictEqual(a.era, 3);
+  assert.ok(Math.abs(a.so - 200 / 180 * 150) < 1e-9);
+  const fresh = e.call('blendProjections', [pit('ace', 180, 3.0, 200)], [pit('ace', 120, 4.0, 100)], 'P')[0].proj;
+  assert.strictEqual(fresh.era, 3.5);
+  const h = e.call('blendProjections', [bat('b', 600, 0.36, 30)], frozenRows(e, 'H0', [bat('b', 400, 0.34, 16)]), 'H')[0].proj;
+  assert.ok(Math.abs(h.obp - 0.35) < 1e-9);
+});
+
+test('carryForwardYear: next year starts from the current read plus ZiPS change; once; only while both files are frozen', () => {
+  const e = loadEngine();
+  const zNow = frozenRows(e, 'P0', [pit('ace', 120, 4.0, 100), pit('unblended', 100, 4, 90)]);
+  const next = frozenRows(e, 'P1', [pit('ace', 100, 4.2, 80), pit('unblended', 100, 4.1, 90)]);
+  const now = [{ ...pit('ace', 150, 3.0, 160), blended: true }, pit('unblended', 1, 9, 1)];
+  const out = e.call('carryForwardYear', next, now, zNow, 'P');
+  assert.ok(Math.abs(out[0].proj.era - 3.2) < 1e-9);                                    // 3.0 now + 0.2 ZiPS aging
+  assert.ok(Math.abs(out[0].proj.so - (0.8 + 160 / 150 - 100 / 120) * 100) < 1e-9);
+  assert.strictEqual(out[0].proj.ip, 100);                                              // playing time stays ZiPS's
+  assert.strictEqual(out[1], next[1]);
+  assert.strictEqual(e.call('carryForwardYear', out, now, zNow, 'P')[0], out[0]);
+  const released = [pit('ace', 170, 3.1, 190)];
+  assert.strictEqual(e.call('carryForwardYear', released, now, zNow, 'P'), released);
+});
+
+test('relievers are measured per inning against relievers #61-75, starters against free-agent starters', () => {
+  const e = loadEngine(); e.setDate('2026-11-15');
+  const rp = Array.from({ length: 90 }, (_, i) => ({ ...pit('r' + i, 60, 2 + i * 0.03, 70), type: 'P' })); rp.forEach(p => { p.proj.role = 'RP'; });
+  const sp = Array.from({ length: 20 }, (_, i) => pit('s' + i, 150, 3.5 + i * 0.05, 130));
+  const line = e.call('relieverBaseline', sp.concat(rp), 'proj');
+  assert.ok(Math.abs(line.era - rp.slice(60, 75).reduce((s, p) => s + p.proj.era, 0) / 15) < 1e-9);
+  assert.strictEqual(e.call('relieverBaseline', rp.slice(0, 40), 'proj'), null);        // thin pool: old rule
+  e.call('matchPlayers', [], [], sp.concat(rp));
+  const base = e.get('FA_BASELINES').proj.P;
+  assert.ok(base.rp && Math.abs(base.ip - 150) < 1e-9);
+  const D = { SO: 100, ERA: 0.3, WHIP: 0.05, HR9: 0.1 };
+  const sgp = (b, r) => e.call('calcPlayerSGP', { type: 'P' }, b, r, D, 6000, 1400);
+  assert.ok(Math.abs(sgp({ ...base.rp, role: 'RP' }, base)) < 1e-9);                    // a replacement reliever is worth 0
+  const half = { ...base, rp: undefined, role: 'SP', ip: base.ip / 2, so: base.so / 2 };
+  assert.ok(Math.abs(sgp(half, base)) < 1e-9);                                          // half a replacement starter too
+  assert.ok(sgp(half, { ...base, rp: undefined }) < -0.1);                              // without the reliever line, the clamp stays
+});
+
+test('prospect level: measured curve, pitchers below hitters, risk grade ignored', () => {
+  const e = loadEngine(); e.setDate('2026-11-17');
+  const v = pr => e.call('prospectDynastyValue', { eta: '2027', ...pr }, undefined);
+  assert.strictEqual(v({ fv: 65, rank: 1, pos: 'SS' }), 37);
+  assert.ok(Math.abs(v({ fv: 65, rank: 1, pos: 'SP' }) - 37 * 0.6) < 1e-9);
+  assert.ok(Math.abs(v({ fv: 45, pos: 'RHP' }) - 6.7 * 0.9) < 1e-9);
+  assert.strictEqual(v({ fv: 40, pos: 'SS' }), 0);
+  assert.strictEqual(v({ fv: 50, rank: 50, pos: 'CF', risk: 'High' }), v({ fv: 50, rank: 50, pos: 'CF', risk: 'Low' }));
 });
 
 test('offseason: hitter replacement is the post-auction boundary, not a cut star waiting for the auction', () => {

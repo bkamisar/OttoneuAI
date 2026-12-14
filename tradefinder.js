@@ -478,19 +478,23 @@ var TF_DUMP_ASKS = 2;                 // stretch pieces per dumped player per pa
 // Which players a team keeps under the cap: greedy by value per salary dollar
 // (dynasty value, so a contender does not dump its future to keep a rental),
 // keeping a player whenever he still fits. Players with no value are cut.
+// League rule: a roster must leave $1 of room for every open spot up to 40, so each spot
+// costs at least $1 whether or not it is filled. room = money left after that reserve.
 // Returns { payroll, keptPay, room, cut: { key: true } }.
+var TF_ROSTER_SIZE = 40;
 function tfCapPlan(roster, dynastyMap, cap) {
   cap = cap || 400;
   var sal = function (p) { return Math.max(0, p.salary || 0); };
   var val = function (p) { var d = dynastyMap[tfKey(p)]; return d ? Math.max(0, d.dynastyValue || 0) : 0; };
   var payroll = roster.reduce(function (s, p) { return s + sal(p); }, 0);
   var order = roster.slice().sort(function (a, b) { return val(b) / Math.max(1, sal(b)) - val(a) / Math.max(1, sal(a)); });
-  var kept = 0, cut = {};
+  var kept = 0, n = 0, cut = {};
+  var reserve = function (count) { return Math.max(0, TF_ROSTER_SIZE - count); };
   order.forEach(function (p) {
-    if (val(p) > 0 && kept + sal(p) <= cap) kept += sal(p);
+    if (val(p) > 0 && n < TF_ROSTER_SIZE && kept + sal(p) + reserve(n + 1) <= cap) { kept += sal(p); n++; }
     else cut[tfKey(p)] = true;
   });
-  return { payroll: payroll, keptPay: kept, room: cap - kept, cut: cut };
+  return { payroll: payroll, keptPay: kept, room: cap - kept - reserve(n), cut: cut };
 }
 
 function tfDumpCandidates(ctx, myTeam, theirTeam, myStatus, theirStatus) {

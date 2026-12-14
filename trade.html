@@ -559,7 +559,7 @@
 
     // Offseason: cuts are free until the January deadline, so a player is worth
     // what he beats his salary by (never below $0), and cap room is money at the
-    // March auction (teamCapPlan / CAP_DOLLAR_BASE in shared.js).
+    // March auction (teamCapPlan / CAP_DOLLAR_VALUE in shared.js).
     function buildOffseasonBox(teamA, teamB) {
       var surpOf = function (p) {
         var vm = valueMap[p.fgId || p.name] || {};
@@ -570,7 +570,7 @@
       var offVal = function (p) {
         var vm = valueMap[p.fgId || p.name] || {};
         var val = hasDynasty ? (vm.dynastyValue || 0) : (vm.projectedValue || 0);
-        return offseasonTradeValue(val, val - surpOf(p), CAP_DOLLAR_BASE);
+        return offseasonTradeValue(val, val - surpOf(p), CAP_DOLLAR_VALUE);
       };
       var sumOff = function (arr) { return arr.reduce(function (s, p) { return s + offVal(p); }, 0); };
       var planOf = function (name) {
@@ -589,7 +589,7 @@
         var name = row[0], inP = row[1], outP = row[2];
         var plan = planOf(name);
         var freed = sumSal(outP) - sumSal(inP);
-        var capVal = freed * plan.rate;
+        var capVal = freed * plan.ownRate;
         var net = sumOff(inP) - sumOff(outP);   // salary already charged inside each value
         var after = plan.payroll - freed;
         var tr = el('tr');
@@ -598,7 +598,7 @@
           '$' + Math.round(sumOff(inP)),
           '$' + Math.round(sumOff(outP)),
           (freed >= 0 ? '+$' : '-$') + Math.abs(Math.round(freed)),
-          (capVal >= 0 ? '+$' : '-$') + Math.abs(Math.round(capVal)) + ' (@' + plan.rate.toFixed(2) + ')',
+          (capVal >= 0 ? '+$' : '-$') + Math.abs(Math.round(capVal)) + ' (@' + plan.ownRate.toFixed(2) + ')',
           (net >= 0 ? '+$' : '-$') + Math.abs(Math.round(net)),
           '$' + Math.round(after) + (after > SALARY_CAP_LIMIT ? ' (cut $' + Math.round(after - SALARY_CAP_LIMIT) + ' by Jan)' : ''),
         ];
@@ -611,8 +611,8 @@
       });
       box.appendChild(tbl);
       var note = el('p'); note.style.fontSize = '12px'; note.style.color = '#666';
-      note.textContent = 'Value = ' + (hasDynasty ? 'dynasty' : 'projected') + ' value minus salary charged at $' + CAP_DOLLAR_BASE.toFixed(2)
-        + ' per dollar (what a dollar of cap room buys at the March auction, where real players sell at ~0.8x value), floored at $0 because offseason cuts are free.'
+      note.textContent = 'Value = ' + (hasDynasty ? 'dynasty' : 'projected') + ' value minus salary charged at $' + CAP_DOLLAR_VALUE.toFixed(2)
+        + ' per dollar (what a dollar of cap room has really bought at the March auction), floored at $0 because offseason cuts are free.'
         + ' Cap room shows salary moved and what it is worth; it is already inside Net.';
       box.appendChild(note);
       return box;

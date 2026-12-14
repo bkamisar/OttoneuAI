@@ -831,7 +831,7 @@
         var val  = dyn ? (p.dynValue || 0) : (p.projValue || 0);
         var cost = val - (dyn ? (p.dynastySurplus || 0) : (p.surplus || 0));
         var mv   = partner ? marketValueFor(p) : null;
-        return offseasonTradeValue(val, cost, capRateFor(team), mv == null ? null : { actual: mv.actual, sample: mv.sample, proj: p.projValue || 0 });
+        return offseasonTradeValue(val, cost, capRateFor(team, partner), mv == null ? null : { actual: mv.actual, sample: mv.sample, proj: p.projValue || 0 });
       }
       return Math.max(0, lens === 'dynasty' ? (p.dynValue || 0) : (p.projValue || 0));
     }
@@ -961,10 +961,11 @@
     // Future-value gain measured in dynasty SURPLUS (value minus escalating
     // keeper cost), not gross value — a rebuilder acquiring an expensive aging
     // star with high gross value but negative surplus is making a bad trade.
-    function dynastyDelta(received, given) {
+    // partner = true prices it the way partners do (CAP_DOLLAR_BASE); default = real cost.
+    function dynastyDelta(received, given, partner) {
       var v = function(p) {
         if (!OFFSEASON) return p.dynastySurplus || 0;
-        return offseasonTradeValue(p.dynValue || 0, (p.dynValue || 0) - (p.dynastySurplus || 0), CAP_DOLLAR_BASE);
+        return offseasonTradeValue(p.dynValue || 0, (p.dynValue || 0) - (p.dynastySurplus || 0), partner ? CAP_DOLLAR_BASE : CAP_DOLLAR_VALUE);
       };
       return received.reduce(function(s, p) { return s + v(p); }, 0)
            - given.reduce(function(s, p) { return s + v(p); }, 0);
@@ -1154,9 +1155,10 @@
 
     // Dollars of cap room a team gains (negative = takes on salary), priced at
     // that team's rate (teamCapPlan in shared.js). Offseason only.
-    function capRateFor(team) {
+    function capRateFor(team, partner) {
       var plan = teamCapPlans[team];
-      return plan ? plan.rate : CAP_DOLLAR_BASE;
+      if (partner) return plan ? plan.rate : CAP_DOLLAR_BASE;
+      return plan ? plan.ownRate : CAP_DOLLAR_VALUE;
     }
     function capValueFor(team, freed) {
       return OFFSEASON ? freed * capRateFor(team) : 0;
@@ -1182,13 +1184,13 @@
           if (!fairEnough(mine, theirs, theirTeam)) continue;
           sims++;
           var sim = simulateTrade(myTeamName, mine, theirTeam, theirs);
-          var myDyn = dynastyDelta(theirs, mine);
+          var myDyn = dynastyDelta(theirs, mine), thDyn = dynastyDelta(mine, theirs, true);
           var salOut = mine.reduce(function(s, p) { return s + (p.salary || 0); }, 0);
           var salIn  = theirs.reduce(function(s, p) { return s + (p.salary || 0); }, 0);
           var myCap = capValueFor(myTeamName, salOut - salIn);
           var thCap = capValueFor(theirTeam,  salIn - salOut);
           var myB   = benefitFor(myStatus, sim.aPts, sim.aZ, myDyn, myCap);
-          var thB   = benefitFor(thStatus, sim.bPts, sim.bZ, -myDyn, thCap);
+          var thB   = benefitFor(thStatus, sim.bPts, sim.bZ, thDyn, thCap);
           if (!myB.ok || !thB.ok) continue;
           // Cap feasibility: does either side end up over the $400 cap?
           var myNewSal = (teamSalaries[myTeamName] || 0) - salOut + salIn;
@@ -1202,7 +1204,7 @@
             myPlayers:  mine,
             myScore:    myB.util,
             myLine:     fmtBenefit(myStatus, sim.aPts, sim.aZ, myDyn, myCap),
-            theirLine:  fmtBenefit(thStatus, sim.bPts, sim.bZ, -myDyn, thCap),
+            theirLine:  fmtBenefit(thStatus, sim.bPts, sim.bZ, thDyn, thCap),
             capNote:    capNote,
           });
         }
@@ -1241,7 +1243,7 @@
       var salOut = mine.reduce(function(s, p) { return s + (p.salary || 0); }, 0);
       var salIn  = theirs.reduce(function(s, p) { return s + (p.salary || 0); }, 0);
       var myCap = capValueFor(myTeamName, salOut - salIn), thCap = capValueFor(theirTeam, salIn - salOut);
-      var thDyn = -dynastyDelta(theirs, mine);
+      var thDyn = dynastyDelta(mine, theirs, true);
       var myB = benefitFor(myStatus, myPts, myZ, myDyn, myCap);
       var thB = benefitFor(thStatus, sim.bPts, sim.bZ, thDyn, thCap);
       if (!myB.ok || (!ask && !thB.ok)) return [];
@@ -1259,7 +1261,7 @@
     // Candidate package combos from a pool, sized 1-3, best-first by lens value
     function candidatePkgs(pool, lens) {
       var sorted = pool.slice()
-        .sort(function(a, b) { return lensValue(b, lens) - lensValue(a, lens); })
+        .sort(function(a, b) { return lensValue(b, lens, null, true) - lensValue(a, lens, null, true); })
         .slice(0, 15);
       var pkgs = [];
       [1, 2, 3].forEach(function(k) {
@@ -1320,7 +1322,7 @@
       teamCards.forEach(function(tc) {
         if (partner && tc.name !== partner) return;
         var thLens = lensFor('their', tc.name);
-        var pool = tc.theirChipsRaw.filter(function(p) { return p.proj && lensValue(p, thLens) > 1; });
+        var pool = tc.theirChipsRaw.filter(function(p) { return p.proj && lensValue(p, thLens, null, true) > 1; });
         var options = partner
           ? evaluateCandidates(tc.name, [myPackage], candidatePkgs(pool, thLens), PARTNER_OPTIONS, PARTNER_SIMS)
           : evaluateCandidates(tc.name, [myPackage], candidatePkgs(pool, thLens));
@@ -1348,7 +1350,7 @@
       }
       var theirTeam = teamList[0];
       var thLens = lensFor('their', theirTeam);
-      var myPool = myRoster.filter(function(p) { return p.hasProj && lensValue(p, thLens) > 1; });
+      var myPool = myRoster.filter(function(p) { return p.hasProj && lensValue(p, thLens, null, true) > 1; });
       var options = evaluateCandidates(theirTeam, candidatePkgs(myPool, thLens), [targetPackage]);
 
       if (!options.length) {

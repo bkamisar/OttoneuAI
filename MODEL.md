@@ -161,6 +161,44 @@ players worth $15+ cleared at 0.71x (hitters 0.76, n=14; pitchers 0.56, n=4); pl
 aging; season 2 is now aged from season 1 (see "Six seasons with aging" in §4). Ohtani's pitching innings do not count
 against his team's innings budget (a few dollars).
 
+### Wholesale review (2026-12-14) — five changes, each tested on real results first
+
+**This section supersedes older text where they differ** (pitcher rates in the blend, the K clamp on tool
+pages, prospect levels, the 0.8 auction ratio). Evidence: Steamer snapshots 2026-05-24..08-01 scored on what
+followed; MLB season totals 2013-26; this league's counted stats and transactions 2024-26; FanGraphs lists
+2017-21 followed six seasons.
+
+1. **Pitcher rates = Steamer only while ZiPS is frozen.** ZiPS year-ahead files never change during a season
+   (identical 2026-05-24 to 2026-10-28), so they ignore the season just played. Best ZiPS weight on real 2026
+   results: hitters 0.5-0.65 from mid-June on (50/50 KEPT, ages 25 and under included), pitchers ~0. Innings
+   stay 50/50 for both (180+ IP starters average 144 the next year; Steamer said 186, ZiPS 136).
+2. **2028 carried forward** (`carryForwardYear`): ZiPS 2028 + (our 2027 line - ZiPS 2027), on rates.
+   1 and 2 switch on only while the files match `FROZEN_ZIPS` (row count | total playing time). A new ZiPS
+   release stops matching and the plain 50/50 returns by itself. **Each fall, if the frozen in-season files
+   are reused, update the four fingerprints.**
+3. **Pitchers compared per inning within their role** (`relieverBaseline`, `P.rp`): relievers vs relievers
+   #61-75 by rate, starters vs free-agent starters. The K clamp's bar had drifted from ~105 to 148 IP / 128 K.
+   RP share of pitching dollars 3% -> 10%; Mason Miller $12 -> $18 (salary $17). Per-inning WITHOUT the role split
+   gives relievers 31%: do not. With no reliever line (audit, prospects-model labels, thin pools) the clamp
+   remains, so parity and the audit's grading formula are unchanged.
+   Future-year hitter replacement now averages 24 bats, not 8 (8 moved .014 of OBP on one change).
+4. **Prospect curve cut ~1.7x for ranked prospects.** Six-year real value: hitters #1-5 $27, #11-25 $31,
+   #26-50 $15, #76+ $13. This league's trades paid 55-60% of the old curve, the same answer. Ranked pitchers
+   x0.6, unranked x0.9. Risk-grade multipliers and the FV guard under ranks are gone (untested). Levels are
+   x1.12 so the per-year timing discount is not charged twice. Top-25 pitchers are a small sample (n=25).
+5. **Two salary rates.** `CAP_DOLLAR_VALUE` 0.9 = what a salary dollar really costs (your side, trade.html net);
+   `CAP_DOLLAR_BASE` 0.25 = how partners behave (what they accept, Player Board trade value). March 2025-26
+   auction buys of $11+ returned $0.82-0.94 per dollar. `tfCapPlan` also keeps $1 free per open spot up to 40.
+
+**Passed, left alone:** hitter and starter replacement level (real $1-2 pickups: .311 OBP / .381 SLG / 15.3 HR and
+68.3 R per 600; SP 4.40 ERA, 8.1 K/9; RP 3.75 ERA, 9.9 K/9); value linear in production; the aging curve (only
+33+ hitters fall faster, moves almost nothing). Real hitting share ~66% of value; model 71% -> 67%.
+**Known, not changed:** $8-18 hitters add ~55-60% of listed value in a real lineup vs ~80% for stars.
+**Context:** players kept at $21+ returned $0.64 per dollar; winter cuts of $12+ resold at ~55% of salary
+(104 of 111 resold, 2025-26).
+**Interactions checked together:** pool $4,800; reliever rule x prospect curve at most $6 surplus for anyone.
+`data/market_2026.csv` is valued by this engine: rebuild it (`node tools/build_market_2026.js`) after any change.
+
 ### Foundation backtest (2026-11-16) — formula checked against real outcomes, no change made
 
 - **Formula vs real standings points** (every counted line 2024-26 on competitive teams, player swapped for a
@@ -479,8 +517,11 @@ Odds panel on standings.html. Spec:
 | Knob | Where | Current | Meaning |
 |---|---|---|---|
 | dynasty weights | Data Hub UI | 0.90 / 0.81 | future-year discounts |
-| `PROSPECT_RANK_CURVE`, `FV_DYNASTY_FLOORS` | shared.js | see §4 | prospect market anchors |
-| pitcher/risk multipliers | `prospectDynastyValue` | 0.72 / 0.85 / 1.12 | prospect adjustments |
+| `PROSPECT_RANK_CURVE`, `FV_DYNASTY_FLOORS` | shared.js | §2 Wholesale review | measured prospect values, arriving now |
+| `PROSPECT_PITCHER_MULT` | shared.js | 0.6 ranked / 0.9 unranked | pitching prospects vs hitters |
+| `CAP_DOLLAR_VALUE`, `CAP_DOLLAR_BASE` | shared.js | 0.9 / 0.25 | salary charge: your side / partners' view |
+| `RP_REPL_RANK`, `FA_COHORT_H_FUTURE` | shared.js | 61-75 / 24 | reliever line / future-year hitter cohort |
+| `FROZEN_ZIPS` | shared.js | 4 fingerprints | stale in-season ZiPS files; update each fall |
 | `PTS_DOLLARS`, `PTS_WEIGHT`, `FUTURE_WEIGHT`, `MIN_UTILITY` | targets.html | 15 / table / table / 1 | trade acceptance |
 | `tradeTol`, `CONSOL_PREM` | targets.html | 30% / 15% | fairness window |
 | `FA_COHORT_H/P`, `FA_MIN_PA/IP` | shared.js | 8/10, 100/30 | replacement baseline |
@@ -506,7 +547,9 @@ Odds panel on standings.html. Spec:
    respect which one it's handling (`yearKey`).
 2. The 1,500 IP cap must be honored anywhere team pitching totals are
    aggregated (valuation budget AND standings blend — two separate sites).
-3. Counting-stat handling in `calcPlayerSGP` is asymmetric ON PURPOSE:
+3. **Tool pages: superseded 2026-12-14** by per-inning comparison within role (§2 "Wholesale review").
+   What follows governs the fallback with no reliever line (`repl.rp` absent: audit, prospects-model).
+   Counting-stat handling in `calcPlayerSGP` is asymmetric ON PURPOSE:
    HITTER HR/R pro-rate the replacement to the player's PA (part-time bats are
    a fixed role; don't penalize them vs a full-time total — the Will Smith fix).
    PITCHER strikeouts scale the replacement **one-directionally**:

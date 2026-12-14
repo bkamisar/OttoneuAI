@@ -17,10 +17,15 @@ test('tfCapPlan keeps the best value per salary dollar under the cap and cuts th
   const dm = {}; roster.forEach(p => { dm[p.fgId] = { dynastyValue: p._d }; });
   const plan = e.call('tfCapPlan', roster, dm, 150);
   assert.strictEqual(plan.payroll, 200);
-  // order by value/$: bargain 15.6, cheap 4, star 1.04, mid 0.77, pricey 0.75 -> keep bargain, cheap, star (89); mid fits (133)
-  assert.deepStrictEqual(Object.keys(plan.cut).sort(), ['dead', 'pricey']);
-  assert.strictEqual(plan.keptPay, 133);
-  assert.strictEqual(plan.room, 17);
+  // order by value/$: bargain 15.6, cheap 4, star 1.04, mid 0.77, pricey 0.75 -> keep bargain, cheap, star (89).
+  // $1 must stay free per open spot up to 40: 89 + 37 = 126 is legal, adding mid (133 + 36) is not.
+  assert.deepStrictEqual(Object.keys(plan.cut).sort(), ['dead', 'mid', 'pricey']);
+  assert.strictEqual(plan.keptPay, 89);
+  assert.strictEqual(plan.room, 150 - 89 - 37);
+  // A full roster needs no reserve.
+  const full = Array.from({ length: 40 }, (_, i) => P('f' + i, 10, 20)); full.forEach(p => { dm[p.fgId] = { dynastyValue: p._d }; });
+  const fp = e.call('tfCapPlan', full, dm, 400);
+  assert.deepStrictEqual([fp.keptPay, fp.room, Object.keys(fp.cut).length], [400, 0, 0]);
 });
 
 test('salary dumps are offseason-only', () => {

@@ -44,7 +44,7 @@ const snaps2 = { roster: snap('2026-06-01'), hit: snap('2026-06-01'), pit: snap(
 
 test('future value: a ranked prospect carries dynasty value; nobody is below $0', () => {
   const e = loadEngine(); const v = makeValuer(e, snaps2).valuesAsOf('2026-06-10');
-  assert.ok(v.future('9001', 'Kid Prospect') > 25, `prospect future ${v.future('9001', 'Kid Prospect')}`);
+  assert.ok(v.future('9001', 'Kid Prospect') > 15, `prospect future ${v.future('9001', 'Kid Prospect')}`);
   for (const id of ['10', '11', '500', '511']) assert.ok(v.future(id, '') >= 0, id);
 });
 
@@ -52,6 +52,6 @@ test('moveFuture: trading a veteran for a top prospect gains future value; outsi
   const e = loadEngine(); const v = makeValuer(e, snaps2);
   const move = { kind: 'trade', date: '2026-06-10', teamId: '101', counterTeamId: '100',
     in: [{ ottoneuId: '9001', player: 'Kid Prospect', salary: 2 }], out: [{ ottoneuId: '10', player: 'H1_0', salary: 5 }] };
-  assert.ok(moveFuture(e, v, move) > 20);
+  assert.ok(moveFuture(e, v, move) > 10);
   assert.strictEqual(moveFuture(e, v, { ...move, date: '2026-04-01' }), null);
 });

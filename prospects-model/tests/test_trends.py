@@ -82,6 +82,14 @@ class DayRecords(unittest.TestCase):
         self.assertEqual(p(r, 9, "whiffs"), 1)
         self.assertEqual(p(r, 9, "chases"), 1)
 
+    def test_foul_tip_is_whiff(self):
+        g = game()
+        g["liveData"]["plays"]["allPlays"].append(play(3, 9, [pitch("T", 5)]))
+        r = trends.day_records(g)
+        self.assertEqual(h(r, 3, "whiffs"), 1)
+        self.assertEqual(h(r, 3, "zcontact"), 0)
+        self.assertEqual(p(r, 9, "whiffs"), 2)
+
     def test_box_outcomes(self):
         r = trends.day_records(game())
         self.assertEqual(h(r, 1, "hr"), 1)
@@ -100,6 +108,17 @@ class DayRecords(unittest.TestCase):
         self.assertEqual(m["pitchers"]["9"]["fb"]["FF"][0], 6)
         self.assertEqual(p(m, 9, "er"), 2)
         self.assertEqual(h(r, 1, "bbe"), 1)   # inputs not mutated
+
+
+class SeasonDays(unittest.TestCase):
+    def test_season_days_merges_by_date(self):
+        from unittest import mock
+        g = game()
+        with mock.patch.object(trends.tracking, "season_games", return_value=[1, 2]), \
+             mock.patch.object(trends.pbp, "load_game", return_value=g):
+            days = trends.season_days(2025)
+        self.assertEqual(list(days), ["2025-06-01"])
+        self.assertEqual(h(days["2025-06-01"], 1, "bbe"), 2)
 
 
 if __name__ == "__main__":

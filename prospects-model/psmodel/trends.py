@@ -7,7 +7,7 @@ the three together. Player ids are strings (JSON object keys).
 """
 import copy
 
-from . import metrics, spray
+from . import metrics, pbp, spray, tracking
 
 H_FIELDS = ["pa", "ab", "h", "d2", "d3", "hr", "bb", "hbp", "sf",
             "pitches", "swings", "whiffs", "zone", "zswings", "zcontact", "ooz", "chases",
@@ -51,7 +51,7 @@ def _add_pitch(rec, batter, pitcher, side, e):
     in_zone = zone is not None and 1 <= zone <= 9
     out_zone = zone is not None and zone >= 11
     swing = code in metrics.WHIFF_CODES or code in metrics.CONTACT_CODES
-    whiff = code in metrics.WHIFF_CODES
+    whiff = code in metrics.WHIFF_CODES or code == "T"   # Savant counts foul tips as whiffs
     ptype = (det.get("type") or {}).get("code")
 
     if batter is not None:
@@ -161,3 +161,18 @@ def merge_day(a, b):
         for t, n in pb["mix"].items():
             pa["mix"][t] = pa["mix"].get(t, 0) + n
     return out
+
+
+def season_days(season):
+    """{date: day record} for one MLB regular season from the game-feed cache;
+    games on the same date (doubleheaders, a full slate) are merged."""
+    days = {}
+    for pk in tracking.season_games(season, 1):
+        g = pbp.load_game(season, 1, pk)
+        if not g:
+            continue
+        r = day_records(g)
+        if not r["date"]:
+            continue
+        days[r["date"]] = merge_day(days[r["date"]], r) if r["date"] in days else r
+    return dict(sorted(days.items()))

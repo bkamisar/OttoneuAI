@@ -221,6 +221,7 @@
             <th data-col="salary">Salary</th>
             <th data-col="surplus" id="thSurplus">Surplus</th>
             <th>Helps Your</th>
+            <th title="Average salary in ~24 similar 4x4 leagues, and how far it is from what a player with our values usually costs">Other leagues</th>
           </tr>
         </thead>
         <tbody id="targetBody"></tbody>
@@ -551,6 +552,7 @@
         });
         if (!row.helped.length) { catTd.textContent = '—'; catTd.className = 'dim'; }
         tr.appendChild(catTd);
+        tr.appendChild(leaguePriceCell(row.hasProj ? leaguePriceFor(row, row.projValue, row.dynValue, row.role) : null, true));
 
         tbody.appendChild(tr);
       });
@@ -1704,6 +1706,7 @@
             fit:            fit,
             helped:         helped,
             fv:             pr ? pr.fv : null,
+            role:           lineupRole(p),
           };
         });
 

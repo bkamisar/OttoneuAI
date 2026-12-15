@@ -371,6 +371,17 @@ test('fieldedRoster: cuts players worth nothing to the roster one at a time, kee
   assert.strictEqual(kept2.filter(n => n === 'c' || n === 'cB').length, 1);
 });
 
+test('other leagues\' prices: parsed from the average-salary file, gap = price minus what our values usually cost', () => {
+  const e = loadEngine();
+  const rows = e.call('parseAvgSalaries', '# note\n# id|name\n44525|Yoshinobu Yamamoto|SP|44.04|44|37.4|95.833\n18216|Corey Seager|SS|35.81|35|25.3|87.5\n');
+  assert.strictEqual(rows.length, 2);
+  e.localStorage.setItem('ottoneu_avg_salaries', JSON.stringify(rows));
+  const lp = e.call('leaguePriceFor', { name: e.call('normalizeName', 'Yoshinobu Yamamoto') }, 28, 28, 'SP');
+  assert.ok(Math.abs(lp.expected - (5.24 + 0.88 * 28 - 0.21 * 28)) < 1e-9);
+  assert.ok(Math.abs(lp.gap - (44.04 - lp.expected)) < 1e-9);
+  assert.strictEqual(e.call('leaguePriceFor', { name: 'nobody' }, 10, 10, 'H'), null);
+});
+
 test('your keep/cut plan: stored per team; fieldedRoster never re-adds your cuts or drops your keeps', () => {
   const e = loadEngine(); setLineupEnv(e);
   e.call('saveRosterPlanChoice', 'Mine', 'c', 'cut');

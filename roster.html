@@ -357,8 +357,8 @@
       var head = document.getElementById('tableHead');
       while (head.firstChild) head.removeChild(head.firstChild);
       var headers = isDynasty
-        ? ['Name','Pos','Type','Salary','Dynasty $','Dyn. Surplus']
-        : ['Name','Pos','Type','Salary','Proj $','Surplus'];
+        ? ['Name','Pos','Type','Salary','Dynasty $','Dyn. Surplus','Other leagues']
+        : ['Name','Pos','Type','Salary','Proj $','Surplus','Other leagues'];
       var showPlan = isOffseason() && !!planTeam;
       if (showPlan) headers = headers.concat(['Plan']);
       var plan = showPlan ? loadRosterPlan(planTeam) : {};
@@ -424,6 +424,8 @@
           tr.appendChild(td(row.noProj ? 'No proj' : surplusTxt,
             row.noProj ? '' : (row.surplus >= 0 ? 'surplus-pos' : 'surplus-neg')));
         }
+
+        tr.appendChild(leaguePriceCell(row.noProj ? null : leaguePriceFor(p, row.value, row.dynastyValue || row.value, lineupRole(p)), false));
 
         if (showPlan) {
           // Your keep / cut decision. The trade finder and trade page use it instead of guessing

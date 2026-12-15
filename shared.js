@@ -280,6 +280,8 @@ const REPO_FILES = [
   { file: 'proj_fills_hitting.csv',  key: 'ottoneu_proj_fills_hitting',  parse: parseHittingProjections },
   { file: 'proj_fills_pitching.csv', key: 'ottoneu_proj_fills_pitching', parse: parsePitchingProjections },
   { file: 'market_2026.csv',         key: 'ottoneu_market_2026',         parse: parseCSV },
+  // What ~24 similar 4x4 leagues pay each player (Ottoneu average salaries; leaguePriceFor).
+  { file: 'avg_salaries.csv',        key: 'ottoneu_avg_salaries',        parse: parseAvgSalaries },
   // ZiPS for the same season as proj_*.csv, blended into it in the offseason (blendProjections).
   // memoryOnly: used once during the load, never written to localStorage. Phone browsers cap
   // a site near 5 MB and these two add ~0.7M characters; storing them made the mobile load hang.
@@ -580,6 +582,55 @@ function marketValueFor(p) {
   }
   const key = (p.name || normalizeName(p.rawName || '')) + '|' + (p.type || 'H');
   return key in _marketMap ? _marketMap[key] : null;
+}
+
+// ── OTHER LEAGUES' PRICES ────────────────────────────────────────────────────
+// data/avg_salaries.csv: Ottoneu's average salary for each player across ~24 similar 12-team 4x4
+// leagues (id|name|pos|avg|median|last10|roster%). Average salary mixes old contracts with recent
+// auctions, so it is compared with what a player with OUR values usually costs, not with our values:
+// fit on players rostered in half the leagues or more (2026-12-15), avg ~= a + b*next-season value
+// + c*long-term value, typical miss $4. The gap = what other managers pay beyond that. Checked on
+// 31 real 2026 trades: the side that overpaid by our values usually got players with a positive gap
+// (correlation 0.36). Blending it into the trade finder did not help, so it is shown, not used.
+const LEAGUE_PRICE_FIT = { H: [4.98, 1.08, -0.15], SP: [5.24, 0.88, -0.21], RP: [4.5, 0.46, -0.04] };
+const LEAGUE_PRICE_GAP_MIN = 5;   // $ before a gap is worth acting on
+function parseAvgSalaries(text) {
+  return String(text || '').split(/\r?\n/).filter(l => l && l[0] !== '#').map(l => {
+    const f = l.split('|');
+    return { id: f[0], name: f[1], pos: f[2], avg: +f[3], med: +f[4], ros: +f[6] };
+  }).filter(r => r.name && isFinite(r.avg));
+}
+let _avgRaw = null, _avgMap = null;
+// { avg, expected, gap, ros } or null. nextValue / longValue: listed next-season and long-term $;
+// role 'H' | 'SP' | 'RP'.
+function leaguePriceFor(p, nextValue, longValue, role) {
+  const raw = (typeof localStorage !== 'undefined') ? localStorage.getItem('ottoneu_avg_salaries') : null;
+  if (!raw || !p) return null;
+  if (raw !== _avgRaw) {
+    _avgRaw = raw; _avgMap = {};
+    (JSON.parse(raw) || []).forEach(function(r) { if (r && r.name) _avgMap[normalizeName(r.name)] = r; });
+  }
+  const r = _avgMap[p.name || normalizeName(p.rawName || '')];
+  if (!r) return null;
+  const b = LEAGUE_PRICE_FIT[role] || LEAGUE_PRICE_FIT.H;
+  const expected = b[0] + b[1] * Math.max(0, nextValue || 0) + b[2] * Math.max(0, longValue == null ? (nextValue || 0) : longValue);
+  return { avg: r.avg, expected: expected, gap: r.avg - expected, ros: r.ros };
+}
+// Table cell for the "Other leagues" column. buying: true on other teams' players (a low price is good).
+function leaguePriceCell(lp, buying) {
+  const td = document.createElement('td');
+  if (!lp) { td.textContent = '—'; td.className = 'dim'; return td; }
+  const g = Math.round(lp.gap);
+  td.textContent = '$' + Math.round(lp.avg) + (Math.abs(g) >= 1 ? ' (' + (g > 0 ? '+' : '−') + Math.abs(g) + ')' : '');
+  const good = buying ? lp.gap <= -LEAGUE_PRICE_GAP_MIN : lp.gap >= LEAGUE_PRICE_GAP_MIN;
+  const bad  = buying ? lp.gap >= LEAGUE_PRICE_GAP_MIN : lp.gap <= -LEAGUE_PRICE_GAP_MIN;
+  td.className = good ? 'surplus-pos' : bad ? 'surplus-neg' : 'dim';
+  td.title = 'Average salary in ~24 similar 4x4 leagues: $' + lp.avg.toFixed(0) + ' (rostered in ' + Math.round(lp.ros) + '%). '
+    + 'A player with our values usually goes for $' + lp.expected.toFixed(0) + ', so other managers value him '
+    + (g >= 0 ? '$' + g + ' more' : '$' + (-g) + ' less') + ' than we do. '
+    + (buying ? (lp.gap <= -LEAGUE_PRICE_GAP_MIN ? 'Likely cheap to get.' : lp.gap >= LEAGUE_PRICE_GAP_MIN ? 'His owner will likely want more than our value.' : '')
+              : (lp.gap >= LEAGUE_PRICE_GAP_MIN ? 'Worth shopping before you keep or cut him.' : lp.gap <= -LEAGUE_PRICE_GAP_MIN ? 'Partners will likely offer less than our value.' : ''));
+  return td;
 }
 
 function projFlagLabel(f) {

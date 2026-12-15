@@ -227,6 +227,14 @@ followed; MLB season totals 2013-26; this league's counted stats and transaction
    +10% per extra player (90% range 0.74-1.57 ratio), keep 0.15. Both gates together pass only 7 of 31
    real trades: deals partners take at prices our values call one-sided are invisible to the finder.
    Offseason behaviour untested (no snapshots before May 2026); log your own offers to test it.
+   (f) Other leagues' prices: `data/avg_salaries.csv` = Ottoneu average salaries, ~24 OPL-eligible 12-team
+   4x4 leagues (read by hand in the browser 2026-12-15; the export blocks scripts). Avg salary tracks
+   next-season value (~$5 + 1.08 x next-season $ for hitters; long-term adds ~nothing), typical miss $4.
+   The gap (price minus what our values usually cost, `LEAGUE_PRICE_FIT`) explained who "overpaid" in
+   the 31 real trades (r = 0.36, permutation p ~0.02; some look-ahead since salaries are from after the
+   trades). Blending it into the partner view did not raise real trades passing (17 -> 16), so it is a
+   display only: "Other leagues" column on roster and targets. Pattern: other leagues pay up for older
+   stars (Ramirez +20, Turner +15) and less for young cheap breakouts.
 
 **Passed, left alone:** hitter and starter replacement level (real $1-2 pickups: .311 OBP / .381 SLG / 15.3 HR and
 68.3 R per 600; SP 4.40 ERA, 8.1 K/9; RP 3.75 ERA, 9.9 K/9); value linear in production; the aging curve (only

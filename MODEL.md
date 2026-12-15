@@ -186,9 +186,15 @@ followed; MLB season totals 2013-26; this league's counted stats and transaction
    #26-50 $15, #76+ $13. This league's trades paid 55-60% of the old curve, the same answer. Ranked pitchers
    x0.6, unranked x0.9. Risk-grade multipliers and the FV guard under ranks are gone (untested). Levels are
    x1.12 so the per-year timing discount is not charged twice. Top-25 pitchers are a small sample (n=25).
-5. **Two salary rates.** `CAP_DOLLAR_VALUE` 0.9 = what a salary dollar really costs (your side, trade.html net);
-   `CAP_DOLLAR_BASE` 0.25 = how partners behave (what they accept, Player Board trade value). March 2025-26
-   auction buys of $11+ returned $0.82-0.94 per dollar. `tfCapPlan` also keeps $1 free per open spot up to 40.
+5. **Your side is scored in lineup dollars** (corrected the same day; the first build charged salary at
+   0.9 against listed value and put Soto, the #2 projected bat, at $5 to his owner). Listed values do not add
+   up: removing or adding every player on all 12 cap-trimmed rosters (3,400 cases) shows a hitter or starter
+   adds ~0.83 x (value - $5.50), a reliever his full value (`lineupValue`; hitter error $6.7 -> $4.3).
+   March $11+ buys, run through the same curve, bought $0.53 of lineup value per dollar: `CAP_DOLLAR_VALUE`
+   0.5, in LINEUP dollars. `ownTradeValue` = lineup value - 0.5 x salary, floored at $0; long-term lens =
+   `ownDynasty` (same horizon search in lineup dollars; prospect floors x0.65). Soto at $68: $17 for 2027,
+   $33 long-term (was $5). Partners' view unchanged (`CAP_DOLLAR_BASE` 0.25 on listed value), so the
+   finder now sees what partners overpay for: cheap mid regulars. `tfCapPlan` keeps $1 free per open spot.
 
 **Passed, left alone:** hitter and starter replacement level (real $1-2 pickups: .311 OBP / .381 SLG / 15.3 HR and
 68.3 R per 600; SP 4.40 ERA, 8.1 K/9; RP 3.75 ERA, 9.9 K/9); value linear in production; the aging curve (only
@@ -519,7 +525,8 @@ Odds panel on standings.html. Spec:
 | dynasty weights | Data Hub UI | 0.90 / 0.81 | future-year discounts |
 | `PROSPECT_RANK_CURVE`, `FV_DYNASTY_FLOORS` | shared.js | §2 Wholesale review | measured prospect values, arriving now |
 | `PROSPECT_PITCHER_MULT` | shared.js | 0.6 ranked / 0.9 unranked | pitching prospects vs hitters |
-| `CAP_DOLLAR_VALUE`, `CAP_DOLLAR_BASE` | shared.js | 0.9 / 0.25 | salary charge: your side / partners' view |
+| `CAP_DOLLAR_VALUE`, `CAP_DOLLAR_BASE` | shared.js | 0.5 (lineup $) / 0.25 (listed $) | salary charge: your side / partners' view |
+| `LINEUP_SHARE`, `LINEUP_SPOT_COST`, `PROSPECT_LINEUP_SHARE` | shared.js | 0.83 / $5.50 / 0.65 | listed $ -> what a player adds to a real lineup |
 | `RP_REPL_RANK`, `FA_COHORT_H_FUTURE` | shared.js | 61-75 / 24 | reliever line / future-year hitter cohort |
 | `FROZEN_ZIPS` | shared.js | 4 fingerprints | stale in-season ZiPS files; update each fall |
 | `PTS_DOLLARS`, `PTS_WEIGHT`, `FUTURE_WEIGHT`, `MIN_UTILITY` | targets.html | 15 / table / table / 1 | trade acceptance |

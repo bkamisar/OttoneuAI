@@ -825,11 +825,17 @@
     }
     // team: whose eyes (sets the cap rate); partner = true blends in 2026 actual
     // value (MARKET_BLEND), since partners price on what they watched.
+    // Without partner it is YOUR view: lineup value minus what the salary buys (ownTradeValue).
     function lensValue(p, lens, team, partner) {
       if (OFFSEASON) {
         var dyn  = lens === 'dynasty';
         var val  = dyn ? (p.dynValue || 0) : (p.projValue || 0);
         var cost = val - (dyn ? (p.dynastySurplus || 0) : (p.surplus || 0));
+        if (!partner) {
+          var own = dyn ? p.ownDyn : p.ownNow;
+          if (own == null) own = ownTradeValue(p, { projectedValue: p.projValue }, false);
+          return Math.max(0, own - (capRateFor(team) - CAP_DOLLAR_VALUE) * Math.max(0, cost));
+        }
         var mv   = partner ? marketValueFor(p) : null;
         return offseasonTradeValue(val, cost, capRateFor(team, partner), mv == null ? null : { actual: mv.actual, sample: mv.sample, proj: p.projValue || 0 });
       }
@@ -961,11 +967,12 @@
     // Future-value gain measured in dynasty SURPLUS (value minus escalating
     // keeper cost), not gross value — a rebuilder acquiring an expensive aging
     // star with high gross value but negative surplus is making a bad trade.
-    // partner = true prices it the way partners do (CAP_DOLLAR_BASE); default = real cost.
+    // partner = true prices it the way partners do (CAP_DOLLAR_BASE); default = your lineup view.
     function dynastyDelta(received, given, partner) {
       var v = function(p) {
         if (!OFFSEASON) return p.dynastySurplus || 0;
-        return offseasonTradeValue(p.dynValue || 0, (p.dynValue || 0) - (p.dynastySurplus || 0), partner ? CAP_DOLLAR_BASE : CAP_DOLLAR_VALUE);
+        if (!partner) return p.ownDyn != null ? p.ownDyn : ownTradeValue(p, { projectedValue: p.projValue }, false);
+        return offseasonTradeValue(p.dynValue || 0, (p.dynValue || 0) - (p.dynastySurplus || 0), CAP_DOLLAR_BASE);
       };
       return received.reduce(function(s, p) { return s + v(p); }, 0)
            - given.reduce(function(s, p) { return s + v(p); }, 0);
@@ -1556,6 +1563,9 @@
           surplus:        (valueMap[key]        || {}).surplus        || 0,
           dynValue:       (dynastyValueMap[key] || {}).dynastyValue   || 0,
           dynastySurplus: (dynastyValueMap[key] || {}).dynastySurplus || 0,
+          // Worth to MY side: what he adds to a real lineup minus what his salary buys (shared.js).
+          ownNow:         ownTradeValue(player, valueMap[key], false),
+          ownDyn:         ownTradeValue(player, dynastyValueMap[key], true),
           hasProj:        !!(player.proj),
         };
       }
@@ -1597,7 +1607,7 @@
         teamSalaries[t] = simCtx.playersByTeam[t].reduce(function(s, p) { return s + (p.salary || 0); }, 0);
         teamCapPlans[t] = teamCapPlan(simCtx.playersByTeam[t].map(function(p) {
           var v = getVm(p);
-          return { salary: p.salary || 0, surplus: hasDynasty ? v.dynastySurplus : v.surplus };
+          return { salary: p.salary || 0, surplus: hasDynasty ? v.dynastySurplus : v.surplus, own: hasDynasty ? v.ownDyn : v.ownNow };
         }));
       });
       teamStatsArr.forEach(function(t) { simCtx.baseStats[t.name]  = t.stats; });
@@ -1670,6 +1680,8 @@
             surplus:        vm.surplus,
             dynValue:       vm.dynValue,
             dynastySurplus: vm.dynastySurplus,
+            ownNow:         vm.ownNow,
+            ownDyn:         vm.ownDyn,
             hasProj:        vm.hasProj,
             fit:            fit,
             helped:         helped,

@@ -72,19 +72,45 @@ function loadCurrStandings() {
 // Between seasons every team must be under the $400 cap by the January cut
 // deadline, and cuts before then are free. Two consequences for trades:
 //   1. A bad contract is worth $0 to its owner, never less: he can cut it free.
-//   2. Cap room is money, but less than we thought. March 2025-26 auctions, scored on the
-//      season each buy then had: $11+ players returned $0.82-0.94 per dollar (66 buys).
-// So there are two rates, and they answer different questions:
-//   CAP_DOLLAR_VALUE  what a salary dollar really costs you: the value it would have bought at
-//                     the auction. Used for YOUR side and for the net result of a trade.
+//   2. Cap room is money, but less than we thought: $11+ auction buys of March 2025-26 returned
+//      $0.82-0.94 of listed value per dollar (66 buys).
+// YOUR side of a trade is scored on what a player adds to a real lineup, because listed values
+// do not add up: five $12 bats list like one $60 bat but mostly replace players you have.
+// Measured 2026-12-14 by adding/removing every player on all 12 trimmed rosters (3,400 cases):
+// a hitter or starter adds about LINEUP_SHARE x (value - LINEUP_SPOT_COST), since each uses up a
+// lineup spot or innings; a reliever uses few innings and adds his full value.
+//   CAP_DOLLAR_VALUE  lineup value a salary dollar buys at the auction: that curve applied to
+//                     the $11+ buys (0.53). In LINEUP dollars; never charge it against listed value.
 //   CAP_DOLLAR_BASE   how much salary PARTNERS act as if it matters. They keep paying for
 //                     expensive stars (Soto at $65, Lindor at $43, Riley at $32), so their
 //                     view charges little. Used only to guess what they will accept.
 // A team that must cut players with positive surplus to get legal values a dollar more:
 // its marginal cut's surplus per dollar is added on top.
 const SALARY_CAP_LIMIT    = 400;
-const CAP_DOLLAR_VALUE    = 0.9;
+const CAP_DOLLAR_VALUE    = 0.5;
+const LINEUP_SPOT_COST    = 5.5;
+const LINEUP_SHARE        = 0.83;
+// Prospect values are averages over busts and regulars; a ~$25 regular keeps 65% on the curve.
+const PROSPECT_LINEUP_SHARE = 0.65;
 const CAP_DOLLAR_BASE     = 0.25;
+
+function isRelieverLine(p) { const x = p && (p.proj || p.proj_y1); return !!(x && p.type === 'P' && x.role === 'RP'); }
+// One season's listed $ -> what it adds to a real lineup.
+function lineupValue(v, reliever) {
+  return reliever ? Math.max(0, v || 0) : LINEUP_SHARE * Math.max(0, (v || 0) - LINEUP_SPOT_COST);
+}
+// What a player is worth to YOU in an offseason trade: lineup value minus what his salary would
+// have bought instead, never below $0 (cut him free). vm = his value-map entry; dynasty = the
+// long-term lens (ownDynasty, from calculateDynastyValues). extraRate = salary charge on top of
+// CAP_DOLLAR_VALUE for a team forced into good cuts.
+function ownTradeValue(p, vm, dynasty, extraRate) {
+  vm = vm || {};
+  const salary = Math.max(1, p.salary || 0);
+  const longTerm = dynasty && vm.ownDynasty != null;
+  const own = longTerm ? vm.ownDynasty
+    : lineupValue(vm.projectedValue, isRelieverLine(p)) - CAP_DOLLAR_VALUE * salary;
+  return Math.max(0, own - (extraRate || 0) * (longTerm ? (vm.ownCost || salary) : salary));
+}
 
 function offseasonValue(surplus) { return Math.max(0, surplus || 0); }
 
@@ -103,7 +129,8 @@ function offseasonTradeValue(value, cost, c, market) {
   return Math.max(0, v - (c == null ? CAP_DOLLAR_BASE : c) * Math.max(0, cost || 0));
 }
 
-// players: [{ salary, surplus }] for one team (surplus in the lens being used).
+// players: [{ salary, surplus, own }] for one team (surplus in the lens being used; own =
+// ownTradeValue, optional).
 // Returns { payroll, over, keptPay, need, cuts, rate }:
 //   keptPay = salary of the players worth keeping (surplus > 0)
 //   need    = $ of positive-surplus players that still must go to reach $400
@@ -117,17 +144,18 @@ function teamCapPlan(players, cap) {
   const keptPay = keep.reduce((s, p) => s + sal(p), 0);
   const need = Math.max(0, keptPay - cap);
   const cuts = [];
-  let lambda = 0;
+  let lambda = 0, ownLambda = 0;
   if (need > 0) {
     const order = keep.slice().sort((a, b) => a.surplus / Math.max(1, sal(a)) - b.surplus / Math.max(1, sal(b)));
     let freed = 0;
     for (const p of order) {
       if (freed >= need) break;
       cuts.push(p); freed += sal(p); lambda = p.surplus / Math.max(1, sal(p));
+      ownLambda = Math.max(0, p.own == null ? p.surplus : p.own) / Math.max(1, sal(p));
     }
   }
   return { payroll, over: Math.max(0, payroll - cap), keptPay, need, cuts, rate: CAP_DOLLAR_BASE + lambda,
-    ownRate: lambda > 0 ? Math.max(CAP_DOLLAR_VALUE, 1 + lambda) : CAP_DOLLAR_VALUE };
+    ownRate: CAP_DOLLAR_VALUE + ownLambda };
 }
 
 // ── REPO AUTO-LOAD ───────────────────────────────────────────────────────────
@@ -1064,12 +1092,13 @@ function computeContractHorizon(y0, y1, y2, s0, w1, w2, floor) {
 // is long-horizon by nature (what a prospect is worth if you hold him) and applies to
 // the H2 option only, as max() never additive (invariant #6) — longer holds are priced
 // on projections, so the floor's calibration does not depend on the window length.
-function computeContractHorizonSeq(vals, s0, ws, floor) {
+// costRate: value a salary dollar displaces (1 = listed surplus; CAP_DOLLAR_VALUE = your lineup view).
+function computeContractHorizonSeq(vals, s0, ws, floor, costRate) {
   const salary = Math.max(1, s0 || 0);
   let v = 0, cost = 0, best = null;
   for (let t = 0; t < vals.length; t++) {
     v += ws[t] * (vals[t] || 0);
-    cost += ws[t] * Math.max(1, salary + 2 * t);
+    cost += ws[t] * Math.max(1, salary + 2 * t) * (costRate == null ? 1 : costRate);
     const val = (t === 2 && floor > v) ? floor : v;
     const o = { holdHorizon: t, dynastyValue: val, dynastyCost: cost, dynastySurplus: val - cost };
     if (!best || o.dynastySurplus > best.dynastySurplus) best = o;
@@ -1217,7 +1246,7 @@ function calculateDynastyValues(allRosters, weights, extraPlayers) {
     const v1 = vmY1 ? (vmY1[key] || {}) : {};
     const v2 = vmY2 ? (vmY2[key] || {}) : {};
     const floor = prospectDynastyValue(keyToProspect[key], keyToProspect[key] && soonOf(keyToProspect[key]));
-    let h;
+    let h, seq, seqW;
     const meta = keyMeta[key];
     if (aged && meta && w1 > 0 && w2 > 0) {
       // Seasons 0-1 from projections; season 2 from a real Y2 line when the player has
@@ -1226,17 +1255,25 @@ function calculateDynastyValues(allRosters, weights, extraPlayers) {
       const vals = [v0.projectedValue || 0, v1.projectedValue || 0];
       vals[2] = meta.proj_y2 ? (v2.projectedValue || 0) : vals[1] * ageStep(age == null ? null : age + 2, meta.type);
       for (let t = 3; t < DYNASTY_YEARS; t++) vals[t] = vals[t - 1] * ageStep(age == null ? null : age + t, meta.type);
-      h = computeContractHorizonSeq(vals, v0.actualSalary || 0, dynastyWeights(w1, w2, DYNASTY_YEARS), floor);
+      seq = vals; seqW = dynastyWeights(w1, w2, DYNASTY_YEARS);
+      h = computeContractHorizonSeq(seq, v0.actualSalary || 0, seqW, floor);
     } else {
+      seq = [v0.projectedValue || 0, v1.projectedValue || 0, v2.projectedValue || 0]; seqW = [1, w1, w2];
       h = computeContractHorizon(v0.projectedValue || 0, v1.projectedValue || 0, v2.projectedValue || 0,
         v0.actualSalary || 0, w1, w2, floor);
     }
+    // The same contract in lineup dollars (ownTradeValue): its own best holding horizon.
+    const rel = isRelieverLine(meta);
+    const own = computeContractHorizonSeq(seq.map(v => lineupValue(v, rel)), v0.actualSalary || 0, seqW,
+      (floor || 0) * PROSPECT_LINEUP_SHARE, CAP_DOLLAR_VALUE);
     dynastyMap[key] = {
       ...v0,
       dynastyValue:   h.dynastyValue,
       dynastyCost:    h.dynastyCost,
       dynastySurplus: h.dynastySurplus,
       holdHorizon:    h.holdHorizon,
+      ownDynasty:     Math.max(0, own.dynastySurplus),
+      ownCost:        own.dynastyCost / CAP_DOLLAR_VALUE,
     };
   });
 

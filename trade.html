@@ -566,19 +566,17 @@
         return hasDynasty ? (vm.dynastySurplus || 0) : (vm.surplus || 0);
       };
       var sumSal = function (arr) { return arr.reduce(function (s, p) { return s + (p.salary || 0); }, 0); };
-      // Gross value minus salary charged once at the cap rate, floored at $0.
+      // Lineup value minus what the salary would buy, floored at $0 (ownTradeValue).
       var offVal = function (p) {
-        var vm = valueMap[p.fgId || p.name] || {};
-        var val = hasDynasty ? (vm.dynastyValue || 0) : (vm.projectedValue || 0);
-        return offseasonTradeValue(val, val - surpOf(p), CAP_DOLLAR_VALUE);
+        return ownTradeValue(p, valueMap[p.fgId || p.name], hasDynasty);
       };
       var sumOff = function (arr) { return arr.reduce(function (s, p) { return s + offVal(p); }, 0); };
       var planOf = function (name) {
-        return teamCapPlan((teamMap[name] || []).map(function (p) { return { salary: p.salary || 0, surplus: surpOf(p) }; }));
+        return teamCapPlan((teamMap[name] || []).map(function (p) { return { salary: p.salary || 0, surplus: surpOf(p), own: offVal(p) }; }));
       };
       var box = el('div', 'vex-col');
       box.style.gridColumn = '1 / -1';
-      var h4 = el('h4'); h4.textContent = 'Offseason view (salary charged at the cap rate, bad contracts = $0)'; box.appendChild(h4);
+      var h4 = el('h4'); h4.textContent = 'Offseason view (what each side adds to its lineup, minus what the salary buys; bad contracts = $0)'; box.appendChild(h4);
       var tbl = el('table', 'vex-tbl');
       var htr = el('tr');
       ['Team', 'Value in', 'Value out', 'Cap room', '(of which salary charge)', 'Net', 'Payroll after'].forEach(function (h) {
@@ -611,8 +609,9 @@
       });
       box.appendChild(tbl);
       var note = el('p'); note.style.fontSize = '12px'; note.style.color = '#666';
-      note.textContent = 'Value = ' + (hasDynasty ? 'dynasty' : 'projected') + ' value minus salary charged at $' + CAP_DOLLAR_VALUE.toFixed(2)
-        + ' per dollar (what a dollar of cap room has really bought at the March auction), floored at $0 because offseason cuts are free.'
+      note.textContent = 'Value = what the player adds to a real lineup' + (hasDynasty ? ' over his best holding period' : '')
+        + ' (about ' + Math.round(LINEUP_SHARE * 100) + '% of his value above $' + LINEUP_SPOT_COST.toFixed(2) + '; relievers keep it all), minus $'
+        + CAP_DOLLAR_VALUE.toFixed(2) + ' per salary dollar (the lineup value a dollar has bought at the March auction), floored at $0 because offseason cuts are free.'
         + ' Cap room shows salary moved and what it is worth; it is already inside Net.';
       box.appendChild(note);
       return box;

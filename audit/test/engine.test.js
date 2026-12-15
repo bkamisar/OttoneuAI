@@ -96,8 +96,26 @@ test('offseason economics: bad contracts are $0, cap room is worth the auction r
   assert.ok(Math.abs(b.rate - (base + 0.1)) < 1e-9);
   // Your own side pays what a cap dollar really buys; a forced good cut makes it dearer.
   assert.strictEqual(a.ownRate, e.get('CAP_DOLLAR_VALUE'));
-  assert.ok(Math.abs(b.ownRate - 1.1) < 1e-9);
+  assert.ok(Math.abs(b.ownRate - (e.get('CAP_DOLLAR_VALUE') + 0.1)) < 1e-9);
   assert.ok(e.get('CAP_DOLLAR_VALUE') > base);
+});
+
+test('your side: lineup value, not listed value; stars beat the same money in pieces', () => {
+  const e = loadEngine();
+  const own = (v, sal, role) => e.call('ownTradeValue', { type: role ? 'P' : 'H', salary: sal, proj: role ? { role } : {} }, { projectedValue: v }, false);
+  const lv = (v, r) => e.call('lineupValue', v, r);
+  assert.ok(Math.abs(lv(69) - 0.83 * 63.5) < 1e-9);
+  assert.strictEqual(lv(4), 0);
+  assert.strictEqual(lv(12, true), 12);                                  // relievers use few innings
+  assert.ok(own(67, 68) > 15);                                           // a star at full price still helps
+  assert.ok(own(67, 68) > 5 * own(12, 13.6));                            // five $12 bats for the same money do not
+  assert.strictEqual(own(10, 30), 0);                                    // bad contract: cut free
+  assert.ok(Math.abs(own(30, 20) - (lv(30) - 0.5 * 20) - 0) < 1e-9);
+  assert.ok(Math.abs(own(30, 20) - 2) - own(30, 20) + 2 < 1e-9);
+  // Forced to cut good players: cap money dearer, so salary costs more.
+  assert.ok(e.call('ownTradeValue', { type: 'H', salary: 20 }, { projectedValue: 30 }, false, 0.2) < own(30, 20));
+  // Long-term lens reads ownDynasty when present.
+  assert.strictEqual(e.call('ownTradeValue', { salary: 5 }, { ownDynasty: 42, ownCost: 14 }, true), 42);
 });
 
 test('offseason trade value charges salary once at the cap rate, floors at $0, and blends 25% of 2026 for partners', () => {

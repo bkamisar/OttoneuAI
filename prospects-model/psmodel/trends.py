@@ -176,3 +176,184 @@ def season_days(season):
             continue
         days[r["date"]] = merge_day(days[r["date"]], r) if r["date"] in days else r
     return dict(sorted(days.items()))
+
+
+# ── Windows, baselines and the flag rule ─────────────────────────────────────
+# spec keys: role H|P; kind rate|mean|fb|q90|mix; better +1 (higher is better),
+# -1 (lower is better), 0 (direction shown, not judged); base_min = minimum
+# baseline sample (the window needs half of it).
+def _rate(role, num, den, better, base_min):
+    return {"role": role, "kind": "rate", "num": num, "den": den, "better": better, "base_min": base_min}
+
+
+def _mean(role, n, s, sq, better, base_min=50):
+    return {"role": role, "kind": "mean", "n": n, "sum": s, "sq": sq, "better": better, "base_min": base_min}
+
+
+def _fb(field, better):
+    i = FB_FIELDS.index(field + "_sum")
+    return {"role": "P", "kind": "fb", "i": i, "better": better, "base_min": 50}
+
+
+METRICS = {
+    "h_ev": _mean("H", "bbe", "ev_sum", "ev_sq", 1),
+    "h_ev90": {"role": "H", "kind": "q90", "better": 1, "base_min": 50},
+    "h_la": _mean("H", "bbe", "la_sum", "la_sq", 0),
+    "h_hard_pct": _rate("H", ["hard"], "bbe", 1, 50),
+    "h_barrel_pct": _rate("H", ["barrels"], "bbe", 1, 50),
+    "h_sweet_pct": _rate("H", ["sweet"], "bbe", 1, 50),
+    "h_pulled_air_pct": _rate("H", ["pulled_air"], "bbe", 1, 50),
+    "h_chase_pct": _rate("H", ["chases"], "ooz", -1, 100),
+    "h_whiff_pct": _rate("H", ["whiffs"], "swings", -1, 100),
+    "h_zcontact_pct": _rate("H", ["zcontact"], "zswings", 1, 100),
+    "p_fb_speed": _fb("speed", 1),
+    "p_fb_spin": _fb("spin", 1),
+    "p_fb_ivb": _fb("ivb", 1),
+    "p_fb_ext": _fb("ext", 1),
+    "p_whiff_pct": _rate("P", ["whiffs"], "swings", 1, 100),
+    "p_csw_pct": _rate("P", ["called", "whiffs"], "pitches", 1, 200),
+    "p_zone_pct": _rate("P", ["zone"], "pitches", 1, 200),
+    "p_chase_pct": _rate("P", ["chases"], "ooz", 1, 100),
+    "p_mix_shift": {"role": "P", "kind": "mix", "better": 0, "base_min": 200},
+}
+Q90_SE = 1.71   # sd multiple for the standard error of a normal 90th percentile
+
+
+def _fields(role):
+    return _HI if role == "H" else _PI
+
+
+def primary_fb(rec):
+    """Most-thrown of FF/SI/FC in a pitcher record's mix (None if none thrown)."""
+    mix = (rec or {}).get("mix") or {}
+    best = max(FASTBALLS, key=lambda t: mix.get(t, 0))
+    return best if mix.get(best, 0) > 0 else None
+
+
+def _q90(xs):
+    s = sorted(xs)
+    pos = 0.9 * (len(s) - 1)
+    lo = int(pos)
+    hi = min(lo + 1, len(s) - 1)
+    return s[lo] + (s[hi] - s[lo]) * (pos - lo)
+
+
+def _sd(n, total, sq):
+    m = total / n
+    return max(sq / n - m * m, 0.0) ** 0.5
+
+
+def metric_value(spec, rec, fb_type=None):
+    """(value, n, sd) for one player record; sd is None for rates. n == 0 means no data."""
+    if rec is None:
+        return None, 0, None
+    k = spec["kind"]
+    if k == "rate":
+        f = _fields(spec["role"])
+        den = rec["v"][f[spec["den"]]]
+        if not den:
+            return None, 0, None
+        return sum(rec["v"][f[x]] for x in spec["num"]) / den, den, None
+    if k == "mean":
+        f = _fields(spec["role"])
+        n = rec["v"][f[spec["n"]]]
+        if not n:
+            return None, 0, None
+        s, sq = rec["v"][f[spec["sum"]]], rec["v"][f[spec["sq"]]]
+        return s / n, n, _sd(n, s, sq)
+    if k == "q90":
+        evs = rec.get("evs") or []
+        if not evs:
+            return None, 0, None
+        n = len(evs)
+        return _q90(evs), n, _sd(n, sum(evs), sum(x * x for x in evs))
+    if k == "fb":
+        t = fb_type or primary_fb(rec)
+        vec = (rec.get("fb") or {}).get(t) if t else None
+        if not vec or not vec[0]:
+            return None, 0, None
+        n, s, sq = vec[0], vec[spec["i"]], vec[spec["i"] + 1]
+        return s / n, n, _sd(n, s, sq)
+    raise ValueError(k)
+
+
+def _shares(rec):
+    mix = rec.get("mix") or {}
+    tot = sum(mix.values())
+    return ({t: c / tot for t, c in mix.items()} if tot else {}), tot
+
+
+def change(spec, window_rec, base_rec):
+    """{"delta", "z", "n_w", "n_b"} (plus "type" for mix), or None when either
+    sample is too small: baseline under base_min, window under half of it."""
+    if window_rec is None or base_rec is None:
+        return None
+    lo = spec["base_min"]
+    if spec["kind"] == "mix":
+        sb, nb = _shares(base_rec)
+        sw, nw = _shares(window_rec)
+        if nb < lo or nw < lo / 2:
+            return None
+        best = max(set(sb) | set(sw), key=lambda t: (abs(sw.get(t, 0) - sb.get(t, 0)), t))
+        return {"delta": abs(sw.get(best, 0) - sb.get(best, 0)), "z": None, "n_w": nw, "n_b": nb, "type": best}
+    fbt = primary_fb(base_rec) if spec["kind"] == "fb" else None
+    vb, nb, sdb = metric_value(spec, base_rec, fbt)
+    vw, nw, _ = metric_value(spec, window_rec, fbt)
+    if vb is None or vw is None or nb < lo or nw < lo / 2:
+        return None
+    inv = 1.0 / nw + 1.0 / nb
+    if spec["kind"] == "rate":
+        se = (vb * (1 - vb) * inv) ** 0.5
+    else:
+        se = (Q90_SE if spec["kind"] == "q90" else 1.0) * sdb * inv ** 0.5
+    if not se:
+        return None
+    d = vw - vb
+    return {"delta": d, "z": d / se, "n_w": nw, "n_b": nb}
+
+
+def flag(spec, ch, cut):
+    """+1 (better), -1 (worse), 0 (no flag). Direction-neutral metrics (better 0)
+    return the sign of the change; a pitch-mix shift returns +1 when big enough."""
+    if not ch:
+        return 0
+    if spec["kind"] == "mix":
+        return 1 if ch["delta"] >= cut["min"] else 0
+    if abs(ch["z"]) < cut["z"] or abs(ch["delta"]) < cut["min"]:
+        return 0
+    s = 1 if ch["delta"] > 0 else -1
+    return -s if spec["better"] == -1 else s
+
+
+def _merge_h(a, b):
+    return {"v": _add_vec(a["v"], b["v"]), "evs": a["evs"] + b["evs"]}
+
+
+def _merge_p(a, b):
+    fb = {t: list(v) for t, v in a["fb"].items()}
+    for t, vec in b["fb"].items():
+        fb[t] = _add_vec(fb[t], vec) if t in fb else list(vec)
+    mix = dict(a["mix"])
+    for t, n in b["mix"].items():
+        mix[t] = mix.get(t, 0) + n
+    return {"v": _add_vec(a["v"], b["v"]), "fb": fb, "mix": mix}
+
+
+def baseline(prior, before):
+    """Prior-season record plus this season's record before the window (either may be None)."""
+    if prior is None or before is None:
+        return copy.deepcopy(prior if prior is not None else before)
+    return _merge_p(prior, before) if "fb" in prior else _merge_h(prior, before)
+
+
+def sum_days(days, start, end):
+    """Players' summed records over dates start..end inclusive (ISO strings)."""
+    out = {"hitters": {}, "pitchers": {}}
+    for date, rec in days.items():
+        if not (start <= date <= end):
+            continue
+        for pid, r in rec["hitters"].items():
+            out["hitters"][pid] = _merge_h(out["hitters"][pid], r) if pid in out["hitters"] else copy.deepcopy(r)
+        for pid, r in rec["pitchers"].items():
+            out["pitchers"][pid] = _merge_p(out["pitchers"][pid], r) if pid in out["pitchers"] else copy.deepcopy(r)
+    return out

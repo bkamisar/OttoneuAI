@@ -121,5 +121,100 @@ class SeasonDays(unittest.TestCase):
         self.assertEqual(h(days["2025-06-01"], 1, "bbe"), 2)
 
 
+def hrec(**kw):
+    v = [0] * len(trends.H_FIELDS)
+    for k, x in kw.items():
+        if k != "evs":
+            v[trends.H_FIELDS.index(k)] = x
+    return {"v": v, "evs": kw.get("evs", [])}
+
+
+def prec(fb=None, mix=None, **kw):
+    v = [0] * len(trends.P_FIELDS)
+    for k, x in kw.items():
+        v[trends.P_FIELDS.index(k)] = x
+    return {"v": v, "fb": fb or {}, "mix": mix or {}}
+
+
+def fbvec(speeds):
+    out = [0] * len(trends.FB_FIELDS)
+    out[0] = len(speeds)
+    out[1] = sum(speeds)
+    out[2] = sum(s * s for s in speeds)
+    return out
+
+
+class Signal(unittest.TestCase):
+    def test_rate_change_z(self):
+        m = trends.METRICS["h_whiff_pct"]
+        ch = trends.change(m, hrec(whiffs=30, swings=50), hrec(whiffs=40, swings=100))
+        self.assertAlmostEqual(ch["delta"], 0.2, places=12)
+        self.assertAlmostEqual(ch["z"], 0.2 / (0.24 * (1 / 50 + 1 / 100)) ** 0.5, places=9)
+        self.assertEqual((ch["n_w"], ch["n_b"]), (50, 100))
+
+    def test_mean_change_uses_baseline_sd(self):
+        m = trends.METRICS["p_fb_speed"]
+        base = prec(fb={"FF": fbvec([94.0, 96.0] * 30)}, mix={"FF": 60}, pitches=60)
+        win = prec(fb={"FF": fbvec([97.0] * 30)}, mix={"FF": 30}, pitches=30)
+        ch = trends.change(m, win, base)
+        self.assertAlmostEqual(ch["delta"], 2.0, places=9)
+        self.assertAlmostEqual(ch["z"], 2.0 / (1.0 * (1 / 30 + 1 / 60) ** 0.5), places=9)
+
+    def test_ev90_quantile_and_se(self):
+        m = trends.METRICS["h_ev90"]
+        base_evs = [float(x) for x in range(80, 110)] * 2      # 60 balls
+        win_evs = [float(x) for x in range(85, 115)]            # 30 balls
+        val, n, sd = trends.metric_value(m, hrec(bbe=30, evs=win_evs))
+        self.assertAlmostEqual(val, 85 + 0.9 * 29, places=9)    # linear interpolation at 0.9*(n-1)
+        ch = trends.change(m, hrec(bbe=30, evs=win_evs), hrec(bbe=60, evs=base_evs))
+        _, _, sd_b = trends.metric_value(m, hrec(bbe=60, evs=base_evs))
+        self.assertAlmostEqual(ch["z"], ch["delta"] / (1.71 * sd_b * (1 / 30 + 1 / 60) ** 0.5), places=9)
+
+    def test_no_flag_without_baseline(self):
+        m = trends.METRICS["h_hard_pct"]
+        self.assertIsNone(trends.change(m, hrec(hard=20, bbe=40), hrec(hard=3, bbe=10)))
+
+    def test_position_player_pitching_not_flagged(self):
+        m = trends.METRICS["p_fb_speed"]
+        base = prec(fb={"FF": fbvec([70.0] * 30)}, mix={"FF": 30}, pitches=30)
+        win = prec(fb={"FF": fbvec([75.0] * 30)}, mix={"FF": 30}, pitches=30)
+        self.assertIsNone(trends.change(m, win, base))
+
+    def test_flag_respects_min_and_direction(self):
+        m = trends.METRICS["h_whiff_pct"]
+        cut = {"z": 2.0, "min": 0.02}
+        self.assertEqual(trends.flag(m, {"delta": -0.05, "z": -3.0}, cut), 1)
+        self.assertEqual(trends.flag(m, {"delta": 0.05, "z": 3.0}, cut), -1)
+        self.assertEqual(trends.flag(m, {"delta": -0.005, "z": -3.0}, cut), 0)
+        self.assertEqual(trends.flag(m, None, cut), 0)
+        la = trends.METRICS["h_la"]
+        self.assertEqual(trends.flag(la, {"delta": -4.0, "z": -3.0}, {"z": 2.0, "min": 2.0}), -1)
+
+    def test_mix_shift(self):
+        m = trends.METRICS["p_mix_shift"]
+        base = prec(mix={"FF": 150, "SL": 50}, pitches=200)
+        win = prec(mix={"FF": 60, "SL": 20, "ST": 20}, pitches=100)
+        ch = trends.change(m, win, base)
+        self.assertAlmostEqual(ch["delta"], 0.20, places=9)
+        self.assertEqual(ch["type"], "ST")
+        self.assertEqual(trends.flag(m, ch, {"z": 0, "min": 0.10}), 1)
+
+    def test_sum_days_inclusive(self):
+        d = {"2025-06-01": trends.day_records(game()), "2025-06-02": trends.day_records(game()),
+             "2025-06-03": trends.day_records(game())}
+        for day in ("2025-06-02", "2025-06-03"):
+            d[day]["date"] = day
+        s = trends.sum_days(d, "2025-06-02", "2025-06-03")
+        self.assertEqual(s["hitters"]["1"]["v"][trends.H_FIELDS.index("bbe")], 2)
+        self.assertEqual(trends.sum_days(d, "2025-07-01", "2025-07-02"), {"hitters": {}, "pitchers": {}})
+
+    def test_baseline_adds_prior_and_season(self):
+        b = trends.baseline(hrec(bbe=40, hard=10, evs=[90.0]), hrec(bbe=20, hard=5, evs=[95.0]))
+        self.assertEqual(b["v"][trends.H_FIELDS.index("bbe")], 60)
+        self.assertEqual(b["evs"], [90.0, 95.0])
+        self.assertEqual(trends.baseline(None, hrec(bbe=20))["v"][trends.H_FIELDS.index("bbe")], 20)
+        self.assertIsNone(trends.baseline(None, None))
+
+
 if __name__ == "__main__":
     unittest.main()

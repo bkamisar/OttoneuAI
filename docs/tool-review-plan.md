@@ -37,7 +37,25 @@ What trust does not cover, so the plan still handles it:
 - **A neutral yardstick, not either tool's own formula.** Realized value = standings points from actual
   stats, using this league's final 2026 standings as the conversion. A simple, published method neither
   tool uses internally, agreed in advance.
-- **Main test, decided 2026-12-15: a backtest of today's models.** Only the current versions of both tools
+- **Multi-season test (added 2026-12-15; proposed as the main accuracy score).** Neither side has saved
+  projections from past seasons, only MLB stats, so both tools get the **same simple projections**:
+  - **Inputs:** Marcel projections for each season, built from first-party MLB Stats API season totals
+    (weights 5/4/3 on the last three seasons, regression toward league average, an age adjustment).
+    Scored seasons are 2016–2025, skipping 2020, so about nine seasons.
+  - **The input pack** (built by our side's Claude, shared in full with both): one CSV per season with the
+    same columns for both tools (`mlbam_id, name, type, PA, AB, H, BB, HBP, SF, HR, R, TB` for hitters;
+    `IP, SO, ER, H, BB, HR, GS` for pitchers), each season's actual lines for scoring, and the script that
+    built it, so the friend's Claude can check it.
+  - **Run:** each tool values every season from that season's file alone, as if it had not happened yet,
+    in a generic 12-team 4x4 pool with no league rosters.
+  - **Score:** the same metrics and yardstick as below, averaged across seasons, with season-to-season
+    spread reported.
+  - **Why:** about nine seasons instead of one partial one, mostly untouched by either side's tuning, and it
+    isolates the shared core skill: turning projections into values.
+  - **Not tested here:** roster fit, keeper plans and trade tools (no league rosters before 2024), and the
+    choice of projection system (Marcel is cruder than Steamer/ZiPS). The 2026 snapshot covers the latter.
+  - **Proposed split of the 50% accuracy weight:** 35% multi-season, 15% 2026 snapshot.
+- **2026 snapshot test, decided 2026-12-15: a backtest of today's models.** Only the current versions of both tools
   are judged, never older versions. The judge runs both engines on the **same inputs**: our saved snapshot
   of projections and rosters from **2026-06-01** (our earliest is 2026-05-24; early June gives a clean
   month start). It then scores their values against what players actually did over the rest of 2026.
@@ -93,6 +111,7 @@ What trust does not cover, so the plan still handles it:
 1. ~~Judge setup~~ decided: code shared; judge run twice, outside both projects.
 2. ~~Accuracy~~ decided: backtest of current models on the 2026-06-01 snapshot (rest of 2026); a 2027
    forward test is a bonus if the season happens.
+   Added: the multi-season Marcel test (2016–2025); the proposed 35/15 split needs the friend's OK.
 3. Rubric weights.
 4. The neutral yardstick for realized value (proposal: standings points from actual rest-of-2026 stats,
    converted with this league's final 2026 standings).

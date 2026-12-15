@@ -46,8 +46,9 @@ For a new Claude Code chat picking up this project. Read this file first, then `
    downloads of `averageValues?export=csv&gameType=1` (Cloudflare). Read it through the in-app browser
    instead, which needs the user at the computer to approve ottoneu.fangraphs.com. Fetch the CSV
    same-origin in the page with `javascript_tool`, then write the file. Never bypass the bot check.
-5. **Offer log** (idea, not built): record the user's offers and partners' answers, rejections included,
-   to test offseason acceptance, which no saved data can test (snapshots start May 2026).
+5. ~~Offer log~~ — dropped 2026-12-15 (user: too much upkeep). Cheaper substitute: once trade season
+   ends, rerun the acceptance check on the offseason trades that went through (in the transaction log).
+   That shows only accepted trades, never rejections.
 6. Lower: prospect outcome ranges; pitcher aging 36+.
 
 ## User's own roster notes (as of 2026-12-15)

@@ -822,7 +822,10 @@
       var ov = side === 'my' ? myValuation : theirValuation;
       if (ov !== 'auto') return ov;
       if (!hasDynasty) return 'current';
-      return teamStatusOf(teamName) === 'rebuilder' ? 'dynasty' : 'current';
+      // Only contenders price on this season. Middle teams traded like sellers in 2026 (gave up
+      // this-season value 10 of 14 times); pricing them long-term lets 17 of 31 real trades pass
+      // the fairness check instead of 12 (2026-12-15).
+      return teamStatusOf(teamName) === 'contender' ? 'current' : 'dynasty';
     }
     // team: whose eyes (sets the cap rate); partner = true blends in 2026 actual
     // value (MARKET_BLEND), since partners price on what they watched.
@@ -934,8 +937,10 @@
     // without that, the finder approves dumping $80 of future value for a
     // rounding-error category gain. Rebuilders are the mirror image.
     var PTS_DOLLARS   = 15;   // $ a win-now team pays for one standings point
-    var PTS_WEIGHT    = { contender: 1.0,  fringe: 0.6, rebuilder: 0.15 };
-    var FUTURE_WEIGHT = { contender: 0.25, fringe: 0.6, rebuilder: 1.0  };
+    // Checked on 31 real 2026 trades: contenders bought this season (18 of 26 sides), rebuilders
+    // sold it (11 of 14), middle teams mostly sold (10 of 14) -> fringe 0.6/0.6 became 0.3/1.0.
+    var PTS_WEIGHT    = { contender: 1.0,  fringe: 0.3, rebuilder: 0.15 };
+    var FUTURE_WEIGHT = { contender: 0.25, fringe: 1.0, rebuilder: 1.0  };
     var MIN_UTILITY   = 1;    // deal must be worth ≥ $1 in that team's terms
 
     function benefitFor(status, ptsDelta, zD, dynDelta, capDollars) {

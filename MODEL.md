@@ -220,6 +220,13 @@ followed; MLB season totals 2013-26; this league's counted stats and transaction
    playing time only 3-9%), so no season-0 penalty. Later seasons use AGE_STEP, which had hitters 33+ at
    0.85 (0.78 with attrition) vs ~0.60 measured: now 0.65. Moves only players held for years (cheap
    veterans: Rooker long-term value $63 -> $48); pricey veterans were already rentals.
+   (e) Trade acceptance vs 31 clean in-season 2026 trades, team type from to-date standings at the trade:
+   contenders bought this-season value (18 of 26 sides), rebuilders sold it (11 of 14), middle teams
+   mostly sold (10 of 14; p~0.09) -> middle teams now price long-term (fairness: 12 -> 17 of 31 real
+   trades pass; contender-middle 5/13 -> 11/13) with weights 0.3 / 1.0. Consolidation premium held:
+   +10% per extra player (90% range 0.74-1.57 ratio), keep 0.15. Both gates together pass only 7 of 31
+   real trades: deals partners take at prices our values call one-sided are invisible to the finder.
+   Offseason behaviour untested (no snapshots before May 2026); log your own offers to test it.
 
 **Passed, left alone:** hitter and starter replacement level (real $1-2 pickups: .311 OBP / .381 SLG / 15.3 HR and
 68.3 R per 600; SP 4.40 ERA, 8.1 K/9; RP 3.75 ERA, 9.9 K/9); value linear in production; the aging curve (only
@@ -532,7 +539,8 @@ Odds panel on standings.html. Spec:
 - **Acceptance:** each side computes dollar utility:
   `PTS_DOLLARS(15) × (ptsΔ + zΔ) × PTS_WEIGHT[status] + dynastySurplusΔ ×
   FUTURE_WEIGHT[status]`, accept at ≥ $1 (`MIN_UTILITY`). Weights: contender
-  1.0/0.25, fringe 0.6/0.6, rebuilder 0.15/1.0. `zΔ` (continuous category
+  1.0/0.25, fringe 0.3/1.0 (was 0.6/0.6), rebuilder 0.15/1.0. Fairness lens: only contenders price
+  this season; fringe and rebuilders price long-term (fringe was this-season until 2026-12-15). `zΔ` (continuous category
   movement in stdevs) counts at FULL point weight — with 12 teams, 1 stdev ≈ 1
   expected rank; discounting it starves the finder because integer roto points
   rarely move on a single trade. Future gains use dynasty **surplus** (net of

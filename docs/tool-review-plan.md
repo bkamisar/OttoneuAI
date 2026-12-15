@@ -28,9 +28,9 @@ Three ways out, best first:
   stats, using this league's final 2026 standings as the conversion. A simple, published method neither
   tool uses internally, agreed in advance.
 - **Two tests:**
-  - (a) **Backtest 2026:** values using only data available on an agreed preseason date (e.g. 2026-03-20),
-    scored against the 2026 season. Fast, but each tool must be able to reproduce past values, and any
-    tool tuned on 2026 has seen the answers.
+  - (a) **Backtest 2026:** values using only data available on an agreed date, scored against the rest of
+    the 2026 season. Fast, but each tool must be able to reproduce past values, and any tool tuned on 2026
+    has seen the answers. Our earliest saved data is 2026-05-24, so for us this is rest-of-season only.
   - (b) **Forward test 2027 (definitive):** freeze both value files now, hash them (`sha256`) and exchange
     the hashes, then score after the 2027 season. Nobody can tune to the answer.
 - **Metrics:**
@@ -83,9 +83,11 @@ Three ways out, best first:
 
 ## Our side's preparation (once the decisions are made)
 
-- Export our values with `calculateDynastyValues` at the agreed date. For the backtest, use the audit's
-  git snapshots (`audit/lib/gitdata.js`, `audit/cache/snapshots.json`): the earliest roster snapshot is
-  2026-05-25, so a preseason 2026 backtest needs March projections, which may not be saved. **Check this
-  first.**
+- Export our values with `calculateDynastyValues` at the agreed date.
+- **Checked:** our earliest saved projections and rosters are from 2026-05-24 (`audit/cache/snapshots.json`),
+  so we cannot run a preseason 2026 backtest; the earliest is rest-of-season from late May.
+- **Our 2026 results are not a clean test of us:** in December 2026 we tuned the starter curve, the aging
+  of hitters 33+ and the middle-team trade weights on 2026 data. Disclose this; it is why the forward 2027
+  test should be the one that decides the result.
 - Write `public-summary.md` and `judge-dossier.md` from MODEL.md. Be candid about weaknesses (offseason
   acceptance untested, one season of real-production checks).

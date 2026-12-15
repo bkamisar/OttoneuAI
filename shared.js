@@ -1222,7 +1222,9 @@ function computeContractHorizonSeq(vals, s0, ws, floor, costRate) {
 const DYNASTY_YEARS = 6;
 const DYNASTY_ATTRITION = 0.92;
 const AGE_STEP = {
-  H: [[25, 1.06], [29, 1.00], [32, 0.92], [99, 0.85]],
+  // Hitters 33+: 0.65 (2026-12-15). With attrition that is ~0.60/yr, as measured on MLB seasons
+  // 2016-26; playing time agrees (33-35 played 74% of a simple projection, 36+ 62%, vs 100% at 25-).
+  H: [[25, 1.06], [29, 1.00], [32, 0.92], [99, 0.65]],
   P: [[25, 1.06], [29, 1.00], [32, 0.93], [99, 0.88]],
 };
 function ageStep(age, type) {

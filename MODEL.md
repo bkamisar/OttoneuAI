@@ -212,6 +212,14 @@ followed; MLB season totals 2013-26; this league's counted stats and transaction
    above $5.50-6.50 (confirmed, share 0.83 -> 0.87); starters 1.00-1.11 above $4-4.50, so starters now
    `SP_SHARE` 1.0 above `SP_SPOT_COST` $4 (were charged like hitters, ~20% light); relievers full value.
    `CAP_DOLLAR_VALUE` re-derived on the corrected curve: 66 $11+ buys -> 0.59, set 0.6.
+   (c) Relievers on real 2026 production: 21-24% of kept pitchers' real team impact vs 16-26% of listed
+   value; real/listed 0.69-0.71 vs starters 0.50-0.76. Not overvalued: no change.
+   (d) Injury / playing time, 2015-26 regulars vs a simple projection: hitters 25- 100%, 33-35 74%, 36+ 62%;
+   30+ just back from missed time 53% (n27); three straight full seasons 92%. Starters ~78% at all ages
+   until 36+. Steamer/ZiPS already price this for season 0 (2026 RoS test: age and injury history moved
+   playing time only 3-9%), so no season-0 penalty. Later seasons use AGE_STEP, which had hitters 33+ at
+   0.85 (0.78 with attrition) vs ~0.60 measured: now 0.65. Moves only players held for years (cheap
+   veterans: Rooker long-term value $63 -> $48); pricey veterans were already rentals.
 
 **Passed, left alone:** hitter and starter replacement level (real $1-2 pickups: .311 OBP / .381 SLG / 15.3 HR and
 68.3 R per 600; SP 4.40 ERA, 8.1 K/9; RP 3.75 ERA, 9.9 K/9); value linear in production; the aging curve (only

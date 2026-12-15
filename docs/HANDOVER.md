@@ -38,7 +38,7 @@ For a new Claude Code chat picking up this project. Read this file first, then `
    twice in a folder outside both projects. The main test is a backtest of the current models on the
    2026-06-01 snapshot; a 2027 forward test is a bonus if the season happens (possible lockout).
    Also a multi-season test on shared Marcel inputs (2016–2025). **Building that input pack is the
-   natural first task** (Marcel was built once before for the star test, in a scratchpad that is gone;
+   natural first task** (Marcel was built once before for the star test, in the old session's temporary scratchpad, which may be cleared, so plan to rebuild it in the repo;
    the MLB season totals it used are first-party Stats API data).
 3. **ZiPS 2027** (probably January): rerun `node tools/build_proj_flags.js` and
    `node tools/build_market_2026.js`; update `FROZEN_ZIPS` each fall. Ideally before the cut deadline.

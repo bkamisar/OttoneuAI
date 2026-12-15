@@ -216,5 +216,66 @@ class Signal(unittest.TestCase):
         self.assertIsNone(trends.baseline(None, None))
 
 
+class Evaluation(unittest.TestCase):
+    def test_outcome_formulas(self):
+        o = trends.outcome("H", hrec(pa=10, ab=8, h=4, d2=1, d3=0, hr=1, bb=1, hbp=1, sf=0))
+        self.assertAlmostEqual(o["ops"], 6 / 10 + (4 + 1 + 3) / 8, places=12)
+        self.assertAlmostEqual(o["hr_rate"], 0.1, places=12)
+        o = trends.outcome("P", prec(bf=40, outs=27, er=3, h=8, bb=2, k=10))
+        self.assertAlmostEqual(o["era"], 3.0, places=12)
+        self.assertAlmostEqual(o["whip"], 10 / 9, places=12)
+        self.assertAlmostEqual(o["k_pct"], 0.25, places=12)
+
+    def _row(self, imp, flagged_z, q=0, nb=0, role="H", pid="1", season=2022, cp="06-01"):
+        return {"season": season, "cp": cp, "pid": pid, "role": role, "metric": "h_hard_pct", "win": 30,
+                "delta": 0.1 if flagged_z > 0 else 0.0, "z": flagged_z, "q": q, "nb": nb, "imp": imp, "imp2": 0.0}
+
+    def test_controls_same_stratum(self):
+        flagged = [self._row(0.04, 3.0)]
+        pool = [self._row(0.01, 0.0), self._row(0.03, 0.0),            # same stratum -> mean 0.02
+                self._row(0.50, 0.0, q=4), self._row(0.50, 0.0, role="P"), self._row(0.50, 0.0, nb=2),
+                self._row(0.50, 0.0, cp="07-01")]
+        ctrl = trends.match_controls(flagged, pool)
+        self.assertAlmostEqual(ctrl[0]["imp"], 0.02, places=12)
+        self.assertAlmostEqual(ctrl[0]["hit"], 1.0, places=12)
+        self.assertIsNone(trends.match_controls([self._row(0.04, 3.0, q=3)], pool)[0])
+
+    def test_grade_lift_against_controls(self):
+        rows = [self._row(0.040, 3.0, pid=str(i)) for i in range(4)] + \
+               [self._row(0.010, 0.0, pid=str(10 + i)) for i in range(4)]
+        g = trends.grade(rows, "h_hard_pct", 30, {"z": 2.0, "min": 0.05}, 1, boot=0)
+        self.assertEqual(g["n"], 4)
+        self.assertAlmostEqual(g["lift"], 0.030, places=12)
+        self.assertAlmostEqual(g["hit_rate"], 1.0)
+        self.assertAlmostEqual(g["ctrl_hit_rate"], 1.0)
+
+    def test_verdict_rules(self):
+        fit = {"n": 500, "lift": 0.02, "lift_ci": [0.005, 0.035]}
+        self.assertEqual(trends.verdict(fit, {"n": 60, "lift": 0.01}, 1), "tested")
+        self.assertEqual(trends.verdict(fit, {"n": 30, "lift": 0.01}, 1), "weak")
+        self.assertEqual(trends.verdict(fit, {"n": 60, "lift": -0.01}, 1), "weak")
+        self.assertEqual(trends.verdict({"n": 500, "lift": 0.02, "lift_ci": [-0.01, 0.05]}, {"n": 60, "lift": 0.01}, 1), "weak")
+        self.assertEqual(trends.verdict({"n": 500, "lift": -0.02, "lift_ci": [-0.03, -0.01]}, {"n": 60, "lift": 0.01}, 1), "drop")
+        self.assertEqual(trends.verdict({"n": 500, "lift": -0.02, "lift_ci": [-0.03, -0.01]}, {"n": 60, "lift": -0.01}, -1), "tested")
+
+    def test_no_lookahead(self):
+        days = {}
+        for i, d in enumerate(["2025-05-01", "2025-05-10", "2025-05-20", "2025-06-10"]):
+            r = trends.day_records(game())
+            r["date"] = d
+            days[d] = r
+        prior = trends.sum_days(days, "2025-05-01", "2025-05-20")    # stand-in prior season
+        prior["hitters"]["1"]["v"][trends.H_FIELDS.index("hard")] = 1   # 1 of 3 hard: a non-degenerate base rate
+        ms = {"h_hard_pct": dict(trends.METRICS["h_hard_pct"], base_min=1)}
+        a = trends.checkpoint_rows(2025, "2025-06-01", days, prior, grade_min=False, metrics=ms)
+        self.assertTrue(a)
+        boom = trends.day_records(game())
+        boom["hitters"]["1"]["v"][trends.H_FIELDS.index("hard")] += 50
+        days["2025-06-01"] = boom   # the checkpoint day itself must not leak in
+        b = trends.checkpoint_rows(2025, "2025-06-01", days, prior, grade_min=False, metrics=ms)
+        strip = lambda rows: sorted((r["pid"], r["metric"], r["win"], r["delta"], r["z"]) for r in rows)
+        self.assertEqual(strip(a), strip(b))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -35,7 +35,7 @@
 
 ## Calls made in this plan (beyond the spec, for the user to check)
 
-1. **EV90 is dropped.** A percentile can't be summed across days. Average EV, hard-hit% and barrel% cover the top end.
+1. **EV90 is kept, at the user's request (2026-12-15).** Hitter records carry the raw exit velocities as a list, which is small: about 3–4 batted balls per hitter per day. Windows concatenate the lists. The noise uses the normal-quantile standard error, `1.71 × sd / sqrt(n)` per sample. The test decides whether EV90 beats average EV.
 2. **What counts as real:**
    - Hitters: rest-of-season **OPS** above the pre-flag OPS. HR rate is reported alongside.
    - Pitchers: rest-of-season **ERA** below the pre-flag ERA. WHIP and K% are reported alongside.
@@ -67,7 +67,7 @@
   - `P_FIELDS: list[str]`, in this order:
     `bf, outs, er, h, bb, hbp, k, pitches, swings, whiffs, called, zone, ooz, chases`
   - `FB_FIELDS = ["n","speed_sum","speed_sq","spin_sum","spin_sq","ivb_sum","ivb_sq","ext_sum","ext_sq"]`, kept per fastball type.
-  - `day_records(game: dict) -> {"date": str, "hitters": {id: list[float]}, "pitchers": {id: {"v": list[float], "fb": {type: list[float]}, "mix": {type: int}}}}`
+  - `day_records(game: dict) -> {"date": str, "hitters": {id: {"v": list[float], "evs": list[float]}}, "pitchers": {id: {"v": list[float], "fb": {type: list[float]}, "mix": {type: int}}}}`
   - `merge_day(a, b) -> same shape`, which adds two records for the same date.
 - **Field definitions:**
   - **Outcome fields** (`pa`…`sf`, `bf`, `outs`, `er`, `h`, `bb`, `hbp`, `k`) come from `liveData.boxscore.teams.{home,away}.players.ID<id>.stats.{batting,pitching}`.
@@ -126,6 +126,7 @@
   - `METRICS: dict[name, spec]`. Each spec has `role` ("H"/"P"), `kind` ("rate" or "mean"), numerator and denominator fields (rate) or `n`/`sum`/`sq` fields (mean), `better` (+1/−1), and `base_min` (minimum baseline denominator).
   - **Hitter metrics:**
     - `ev` (mean; bbe/ev_sum/ev_sq; base_min 50)
+    - `ev90` (kind "q90" on `evs`; se `1.71·sd_b·sqrt(1/n_w + 1/n_b)`; base_min 50)
     - `la` (mean; bbe/la_sum/la_sq; better 0, so either direction is shown)
     - `hard_pct` (hard/bbe), `barrel_pct` (barrels/bbe), `sweet_pct` (sweet/bbe), `pulled_air_pct` (pulled_air/bbe)
     - `chase_pct` (chases/ooz, better −1), `whiff_pct` (whiffs/swings, better −1), `zcontact_pct` (zcontact/zswings)

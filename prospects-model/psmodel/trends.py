@@ -357,3 +357,164 @@ def sum_days(days, start, end):
         for pid, r in rec["pitchers"].items():
             out["pitchers"][pid] = _merge_p(out["pitchers"][pid], r) if pid in out["pitchers"] else copy.deepcopy(r)
     return out
+
+
+# ── Evaluation against past seasons ──────────────────────────────────────────
+import datetime as _dt
+import random as _random
+
+GRADE_MIN = {"H": ("pa", 100), "P": ("outs", 90)}    # 100 PA / 30 IP, both before and after
+WINDOWS = (14, 30)
+
+
+def _shift(date, days):
+    return (_dt.date.fromisoformat(date) + _dt.timedelta(days=days)).isoformat()
+
+
+def outcome(role, rec):
+    """Hitters: ops, hr_rate (and pa). Pitchers: era, whip, k_pct (and outs). None values when empty."""
+    if role == "H":
+        v = dict(zip(H_FIELDS, rec["v"])) if rec else {f: 0 for f in H_FIELDS}
+        obp_d = v["ab"] + v["bb"] + v["hbp"] + v["sf"]
+        obp = (v["h"] + v["bb"] + v["hbp"]) / obp_d if obp_d else None
+        slg = (v["h"] + v["d2"] + 2 * v["d3"] + 3 * v["hr"]) / v["ab"] if v["ab"] else None
+        return {"ops": obp + slg if obp is not None and slg is not None else None,
+                "hr_rate": v["hr"] / v["pa"] if v["pa"] else None, "n": v["pa"]}
+    v = dict(zip(P_FIELDS, rec["v"])) if rec else {f: 0 for f in P_FIELDS}
+    o = v["outs"]
+    return {"era": 27.0 * v["er"] / o if o else None, "whip": 3.0 * (v["h"] + v["bb"]) / o if o else None,
+            "k_pct": v["k"] / v["bf"] if v["bf"] else None, "n": o}
+
+
+def _improvement(role, pre, ros):
+    """(primary, secondary) improvement, positive = better: OPS / HR rate, or ERA drop / K% gain."""
+    if role == "H":
+        a, b = ("ops", 1), ("hr_rate", 1)
+    else:
+        a, b = ("era", -1), ("k_pct", 1)
+    imp = (ros[a[0]] - pre[a[0]]) * a[1] if ros[a[0]] is not None and pre[a[0]] is not None else None
+    imp2 = (ros[b[0]] - pre[b[0]]) * b[1] if ros[b[0]] is not None and pre[b[0]] is not None else None
+    return imp, imp2
+
+
+def _buckets(values, k):
+    """{key: bucket 0..k-1} by rank."""
+    order = sorted(values, key=lambda kv: kv[1])
+    return {key: min(k - 1, i * k // max(len(order), 1)) for i, (key, _) in enumerate(order)}
+
+
+def checkpoint_rows(season, cp_date, days, prior_tot, grade_min=True, metrics=None, windows=WINDOWS):
+    """One row per (player, metric, window) whose change is measurable at cp_date,
+    using only days before cp_date for the change and the pre-level; the rest of
+    the season (cp_date on) only for the graded improvement."""
+    metrics = metrics or METRICS
+    start = min(days)
+    eve = _shift(cp_date, -1)
+    ros = sum_days(days, cp_date, "9999-12-31")
+    to_date = sum_days(days, start, eve)
+    groups = {"H": "hitters", "P": "pitchers"}
+    pre = {}
+    for role, g in groups.items():
+        for pid in set(to_date[g]) | set(prior_tot.get(g, {})):
+            pr = baseline(prior_tot.get(g, {}).get(pid), to_date[g].get(pid))
+            o_pre, o_ros = outcome(role, pr), outcome(role, ros[g].get(pid))
+            if grade_min:
+                f, lo = GRADE_MIN[role]
+                if o_pre["n"] < lo or o_ros["n"] < lo:
+                    continue
+            imp, imp2 = _improvement(role, o_pre, o_ros)
+            if imp is None:
+                continue
+            pre[(role, pid)] = {"pre": o_pre["ops" if role == "H" else "era"], "pre_n": o_pre["n"],
+                                "imp": imp, "imp2": imp2}
+    rows = []
+    for win in windows:
+        wstart = _shift(cp_date, -win)
+        window = sum_days(days, wstart, eve)
+        before = sum_days(days, start, _shift(wstart, -1))
+        for role, g in groups.items():
+            for pid, wrec in window[g].items():
+                p = pre.get((role, pid))
+                if p is None:
+                    continue
+                base = baseline(prior_tot.get(g, {}).get(pid), before[g].get(pid))
+                for name, spec in metrics.items():
+                    if spec["role"] != role:
+                        continue
+                    ch = change(spec, wrec, base)
+                    if ch is None:
+                        continue
+                    rows.append({"season": season, "cp": cp_date[5:], "pid": pid, "role": role, "metric": name,
+                                 "win": win, "delta": ch["delta"], "z": ch["z"], "type": ch.get("type"), **p})
+    for role in groups:
+        keys = {(r["pid"]): r for r in rows if r["role"] == role}
+        q = _buckets([(k, r["pre"]) for k, r in keys.items()], 5)
+        nb = _buckets([(k, r["pre_n"]) for k, r in keys.items()], 3)
+        for r in rows:
+            if r["role"] == role:
+                r["q"], r["nb"] = q[r["pid"]], nb[r["pid"]]
+    return rows
+
+
+def _stratum(r):
+    return (r["season"], r["cp"], r["role"], r["metric"], r["win"], r["q"], r["nb"])
+
+
+def match_controls(flagged, pool):
+    """For each flagged row, the unflagged rows in its stratum (same season,
+    checkpoint, role, metric, window, pre-level quintile, sample tercile):
+    {"imp": mean improvement, "hit": share improving, "n"}; None if the stratum is empty."""
+    by = {}
+    for r in pool:
+        by.setdefault(_stratum(r), []).append(r["imp"])
+    out = []
+    for r in flagged:
+        xs = by.get(_stratum(r))
+        out.append({"imp": sum(xs) / len(xs), "hit": sum(x > 0 for x in xs) / len(xs), "n": len(xs)} if xs else None)
+    return out
+
+
+def grade(rows, metric, win, cut, sign, boot=1000, seed=0):
+    """Flagged (flag == sign) against stratum controls. hit_rate = share improving;
+    lift = mean improvement minus the matched controls' mean improvement."""
+    spec = METRICS[metric]
+    cell = [r for r in rows if r["metric"] == metric and r["win"] == win]
+    flags = [flag(spec, r, cut) for r in cell]
+    flagged = [r for r, f in zip(cell, flags) if f == sign]
+    pool = [r for r, f in zip(cell, flags) if f == 0]
+    pairs = [(r, c) for r, c in zip(flagged, match_controls(flagged, pool)) if c is not None]
+    if not pairs:
+        return {"n": 0, "hit_rate": None, "ctrl_hit_rate": None, "lift": None, "lift2": None, "lift_ci": None}
+    n = len(pairs)
+    lift = sum(r["imp"] - c["imp"] for r, c in pairs) / n
+    i2 = [r["imp2"] for r, _ in pairs if r["imp2"] is not None]
+    res = {"n": n, "hit_rate": sum(r["imp"] > 0 for r, _ in pairs) / n,
+           "ctrl_hit_rate": sum(c["hit"] for _, c in pairs) / n, "lift": lift,
+           "mean_imp2": sum(i2) / len(i2) if i2 else None, "lift_ci": None}
+    if boot:
+        by_pid = {}
+        for r, c in pairs:
+            by_pid.setdefault((r["season"], r["pid"]), []).append(r["imp"] - c["imp"])
+        groups = list(by_pid.values())
+        rng = _random.Random(seed)
+        stats = []
+        for _ in range(boot):
+            pick = [groups[rng.randrange(len(groups))] for _ in groups]
+            flat = [x for g in pick for x in g]
+            stats.append(sum(flat) / len(flat))
+        stats.sort()
+        res["lift_ci"] = [stats[int(0.025 * boot)], stats[int(0.975 * boot) - 1]]
+    return res
+
+
+HOLD_MIN_N = 40
+
+
+def verdict(fit, hold, expect):
+    """expect: +1 if the flag should mean improvement, -1 if decline."""
+    if not fit.get("lift") or expect * fit["lift"] <= 0:
+        return "drop"
+    ci = fit.get("lift_ci")
+    ci_ok = ci is not None and (ci[0] > 0 if expect > 0 else ci[1] < 0)
+    hold_ok = hold.get("lift") is not None and expect * hold["lift"] > 0 and hold.get("n", 0) >= HOLD_MIN_N
+    return "tested" if ci_ok and hold_ok else "weak"

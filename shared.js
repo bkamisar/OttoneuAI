@@ -77,27 +77,36 @@ function loadCurrStandings() {
 // YOUR side of a trade is scored on what a player adds to a real lineup, because listed values
 // do not add up: five $12 bats list like one $60 bat but mostly replace players you have.
 // Measured 2026-12-14 by adding/removing every player on all 12 trimmed rosters (3,400 cases):
-// a hitter or starter adds about LINEUP_SHARE x (value - LINEUP_SPOT_COST), since each uses up a
-// lineup spot or innings; a reliever uses few innings and adds his full value.
+// a hitter adds about LINEUP_SHARE x (value - LINEUP_SPOT_COST), since each uses up a lineup spot;
+// a reliever uses few innings and adds his full value. Re-measured on REAL 2026 production (rosters
+// of June 1 and Aug 1, full-season lines; 2026-12-15): hitters 0.88-0.90 above $5.50-6.50, starters
+// 1.00-1.11 above $4-4.50 (the first fit, 0.83 above $5.50, undercharged starters ~20%).
 //   CAP_DOLLAR_VALUE  lineup value a salary dollar buys at the auction: that curve applied to
-//                     the $11+ buys (0.53). In LINEUP dollars; never charge it against listed value.
+//                     the 66 $11+ buys of March 2025-26 (49 hitters, 17 starters): 0.59. In LINEUP dollars; never charge it against listed value.
 //   CAP_DOLLAR_BASE   how much salary PARTNERS act as if it matters. They keep paying for
 //                     expensive stars (Soto at $65, Lindor at $43, Riley at $32), so their
 //                     view charges little. Used only to guess what they will accept.
 // A team that must cut players with positive surplus to get legal values a dollar more:
 // its marginal cut's surplus per dollar is added on top.
 const SALARY_CAP_LIMIT    = 400;
-const CAP_DOLLAR_VALUE    = 0.5;
-const LINEUP_SPOT_COST    = 5.5;
-const LINEUP_SHARE        = 0.83;
+const CAP_DOLLAR_VALUE    = 0.6;
+const LINEUP_SPOT_COST    = 5.5;    // hitters
+const LINEUP_SHARE        = 0.87;
+const SP_SPOT_COST        = 4;      // starters
+const SP_SHARE            = 1.0;
 // Prospect values are averages over busts and regulars; a ~$25 regular keeps 65% on the curve.
 const PROSPECT_LINEUP_SHARE = 0.65;
 const CAP_DOLLAR_BASE     = 0.25;
 
 function isRelieverLine(p) { const x = p && (p.proj || p.proj_y1); return !!(x && p.type === 'P' && x.role === 'RP'); }
-// One season's listed $ -> what it adds to a real lineup.
-function lineupValue(v, reliever) {
-  return reliever ? Math.max(0, v || 0) : LINEUP_SHARE * Math.max(0, (v || 0) - LINEUP_SPOT_COST);
+// 'H' | 'SP' | 'RP' for the curve below.
+function lineupRole(p) { return isRelieverLine(p) ? 'RP' : (p && p.type === 'P' ? 'SP' : 'H'); }
+// One season's listed $ -> what it adds to a real lineup. role: 'H' | 'SP' | 'RP' (true = 'RP').
+function lineupValue(v, role) {
+  v = Math.max(0, v || 0);
+  if (role === true || role === 'RP') return v;
+  if (role === 'SP') return SP_SHARE * Math.max(0, v - SP_SPOT_COST);
+  return LINEUP_SHARE * Math.max(0, v - LINEUP_SPOT_COST);
 }
 // What a player is worth to YOU in an offseason trade: lineup value minus what his salary would
 // have bought instead, never below $0 (cut him free). vm = his value-map entry; dynasty = the
@@ -109,7 +118,7 @@ function ownTradeValue(p, vm, dynasty, extraRate, rosterValue) {
   vm = vm || {};
   const salary = Math.max(1, p.salary || 0);
   const longTerm = dynasty && vm.ownDynasty != null;
-  const curve0 = lineupValue(vm.projectedValue, isRelieverLine(p));
+  const curve0 = lineupValue(vm.projectedValue, lineupRole(p));
   const delta = rosterValue == null ? 0 : rosterValue - curve0;
   const own = longTerm ? (vm.ownDynastyRaw != null ? vm.ownDynastyRaw + delta : vm.ownDynasty)
     : curve0 + delta - CAP_DOLLAR_VALUE * salary;
@@ -172,7 +181,7 @@ function fieldedRoster(roster, dm, plan) {
   const all = roster.filter(p => p.proj && dm[k(p)] && plan[k(p)] !== 'cut');
   const raw = (p, rv) => {
     const vm = dm[k(p)];
-    const curve0 = lineupValue(vm.projectedValue, isRelieverLine(p));
+    const curve0 = lineupValue(vm.projectedValue, lineupRole(p));
     const now0 = rv[k(p)] == null ? curve0 : rv[k(p)];
     return vm.ownDynastyRaw != null ? vm.ownDynastyRaw + now0 - curve0
       : now0 - CAP_DOLLAR_VALUE * Math.max(1, p.salary || 0);
@@ -1358,7 +1367,7 @@ function calculateDynastyValues(allRosters, weights, extraPlayers) {
         v0.actualSalary || 0, w1, w2, floor);
     }
     // The same contract in lineup dollars (ownTradeValue): its own best holding horizon.
-    const rel = isRelieverLine(meta);
+    const rel = lineupRole(meta);
     const own = computeContractHorizonSeq(seq.map(v => lineupValue(v, rel)), v0.actualSalary || 0, seqW,
       (floor || 0) * PROSPECT_LINEUP_SHARE, CAP_DOLLAR_VALUE);
     dynastyMap[key] = {

@@ -617,7 +617,7 @@
       box.appendChild(tbl);
       var note = el('p'); note.style.fontSize = '12px'; note.style.color = '#666';
       note.textContent = 'Value = what the player adds to a real lineup' + (hasDynasty ? ' over his best holding period' : '')
-        + ' (about ' + Math.round(LINEUP_SHARE * 100) + '% of his value above $' + LINEUP_SPOT_COST.toFixed(2) + '; relievers keep it all), minus $'
+        + ' (hitters about ' + Math.round(LINEUP_SHARE * 100) + '% of value above $' + LINEUP_SPOT_COST.toFixed(2) + ', starters all of it above $' + SP_SPOT_COST + ', relievers all of it), minus $'
         + CAP_DOLLAR_VALUE.toFixed(2) + ' per salary dollar (the lineup value a dollar has bought at the March auction), floored at $0 because offseason cuts are free.'
         + ' Cap room shows salary moved and what it is worth; it is already inside Net.';
       box.appendChild(note);

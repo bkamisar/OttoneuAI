@@ -104,13 +104,14 @@ test('your side: lineup value, not listed value; stars beat the same money in pi
   const e = loadEngine();
   const own = (v, sal, role) => e.call('ownTradeValue', { type: role ? 'P' : 'H', salary: sal, proj: role ? { role } : {} }, { projectedValue: v }, false);
   const lv = (v, r) => e.call('lineupValue', v, r);
-  assert.ok(Math.abs(lv(69) - 0.83 * 63.5) < 1e-9);
+  assert.ok(Math.abs(lv(69) - 0.87 * 63.5) < 1e-9);
+  assert.ok(Math.abs(lv(30, 'SP') - 26) < 1e-9);
   assert.strictEqual(lv(4), 0);
   assert.strictEqual(lv(12, true), 12);                                  // relievers use few innings
-  assert.ok(own(67, 68) > 15);                                           // a star at full price still helps
+  assert.ok(own(67, 68) > 10);                                           // a star at full price still helps
   assert.ok(own(67, 68) > 5 * own(12, 13.6));                            // five $12 bats for the same money do not
   assert.strictEqual(own(10, 30), 0);                                    // bad contract: cut free
-  assert.ok(Math.abs(own(30, 20) - (lv(30) - 0.5 * 20) - 0) < 1e-9);
+  assert.ok(Math.abs(own(30, 20) - (lv(30) - e.get('CAP_DOLLAR_VALUE') * 20)) < 1e-9);
   assert.ok(Math.abs(own(30, 20) - 2) - own(30, 20) + 2 < 1e-9);
   // Forced to cut good players: cap money dearer, so salary costs more.
   assert.ok(e.call('ownTradeValue', { type: 'H', salary: 20 }, { projectedValue: 30 }, false, 0.2) < own(30, 20));
@@ -347,7 +348,7 @@ test('ownTradeValue: the roster value replaces the curve for this season only', 
   const e = loadEngine();
   const p = { type: 'H', salary: 5 }, vm = { projectedValue: 15, ownDynasty: 24, ownDynastyRaw: 24 };
   const curve = e.call('lineupValue', 15, false);
-  assert.ok(Math.abs(e.call('ownTradeValue', p, vm, false, 0, 14) - (14 - 2.5)) < 1e-9);
+  assert.ok(Math.abs(e.call('ownTradeValue', p, vm, false, 0, 14) - (14 - e.get('CAP_DOLLAR_VALUE') * 5)) < 1e-9);
   assert.ok(Math.abs(e.call('ownTradeValue', p, vm, true, 0, 14) - (24 + 14 - curve)) < 1e-9);
   assert.strictEqual(e.call('ownTradeValue', p, vm, true, 0, undefined), 24);
   assert.strictEqual(e.call('ownTradeValue', p, { projectedValue: 15, ownDynasty: 0, ownDynastyRaw: -30 }, true, 0, 14), 0);

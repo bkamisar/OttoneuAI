@@ -205,6 +205,13 @@ followed; MLB season totals 2013-26; this league's counted stats and transaction
    **Your plan wins:** the roster page (offseason) has a Plan column, Keep / Cut / Undecided, stored as
    `ottoneu_roster_plan` {team, plan}. `fieldedRoster`, `tfCapPlan` and the trade page use it; only
    undecided players are guessed. With Seager marked Cut, Keaschall adds $17.5 (worth $15 / $33 to you).
+   **Checked against real results (2026-12-15).** (a) Partner view vs 31 clean in-season 2026 trades: owners
+   price long-term value, charge 0-0.375 per salary dollar (0.25 inside), weight season-to-date ~0.25
+   (= MARKET_BLEND); noisy (median gap ~45%; loans unrecorded); offseason untestable: no change.
+   (b) Lineup curve on REAL 2026 production (rosters 6/1 and 8/1, full-season lines): hitters 0.88-0.90
+   above $5.50-6.50 (confirmed, share 0.83 -> 0.87); starters 1.00-1.11 above $4-4.50, so starters now
+   `SP_SHARE` 1.0 above `SP_SPOT_COST` $4 (were charged like hitters, ~20% light); relievers full value.
+   `CAP_DOLLAR_VALUE` re-derived on the corrected curve: 66 $11+ buys -> 0.59, set 0.6.
 
 **Passed, left alone:** hitter and starter replacement level (real $1-2 pickups: .311 OBP / .381 SLG / 15.3 HR and
 68.3 R per 600; SP 4.40 ERA, 8.1 K/9; RP 3.75 ERA, 9.9 K/9); value linear in production; the aging curve (only
@@ -535,8 +542,8 @@ Odds panel on standings.html. Spec:
 | dynasty weights | Data Hub UI | 0.90 / 0.81 | future-year discounts |
 | `PROSPECT_RANK_CURVE`, `FV_DYNASTY_FLOORS` | shared.js | §2 Wholesale review | measured prospect values, arriving now |
 | `PROSPECT_PITCHER_MULT` | shared.js | 0.6 ranked / 0.9 unranked | pitching prospects vs hitters |
-| `CAP_DOLLAR_VALUE`, `CAP_DOLLAR_BASE` | shared.js | 0.5 (lineup $) / 0.25 (listed $) | salary charge: your side / partners' view |
-| `LINEUP_SHARE`, `LINEUP_SPOT_COST`, `PROSPECT_LINEUP_SHARE` | shared.js | 0.83 / $5.50 / 0.65 | listed $ -> what a player adds to a real lineup |
+| `CAP_DOLLAR_VALUE`, `CAP_DOLLAR_BASE` | shared.js | 0.6 (lineup $) / 0.25 (listed $) | salary charge: your side / partners' view |
+| `LINEUP_SHARE`, `LINEUP_SPOT_COST`, `SP_SHARE`, `SP_SPOT_COST`, `PROSPECT_LINEUP_SHARE` | shared.js | 0.87 / $5.50 / 1.0 / $4 / 0.65 | listed $ -> what a player adds to a real lineup |
 | `RP_REPL_RANK`, `FA_COHORT_H_FUTURE` | shared.js | 61-75 / 24 | reliever line / future-year hitter cohort |
 | `FROZEN_ZIPS` | shared.js | 4 fingerprints | stale in-season ZiPS files; update each fall |
 | `PTS_DOLLARS`, `PTS_WEIGHT`, `FUTURE_WEIGHT`, `MIN_UTILITY` | targets.html | 15 / table / table / 1 | trade acceptance |

@@ -339,7 +339,8 @@
     var mergedByKey = {};   // fgId AND name → full merged player (for sim lookups)
     var myTeamName  = '';   // set during load; used by lens/sim helpers
     var teamSalaries = {};  // teamName → total committed salary (for cap checks)
-    var teamCapPlans = {};  // teamName → teamCapPlan() (offseason: cap room priced like money)
+    var teamCapPlans = {};
+    var myLineupVals = {};  // offseason: key → $ he adds to my fielded roster (rosterLineupValues)  // teamName → teamCapPlan() (offseason: cap room priced like money)
     var OFFSEASON    = isOffseason();
     var SALARY_CAP   = 400; // Ottoneu cap; exceeding it requires loans
 
@@ -1543,6 +1544,18 @@
         // missing — both sides compare as 0 and neither rejection branch can
         // fire), dynastyDelta (utility's future half goes dead), and makeSide
         // (renders "$0 now / $0 dyn").
+        // Offseason: what each player adds to MY roster as I would field it (shared.js
+        // rosterLineupValues / fieldedRoster), read by getVm for my side of every trade.
+        if (OFFSEASON) {
+          try {
+            var myRaw = merged.filter(function(p) { return p.team === myTeam; });
+            var others = merged.filter(function(p) {
+              return p.team && p.team !== myTeam && p.team !== 'Free Agent' && ((valueMap[p.fgId || p.name] || {}).projectedValue || 0) >= 3;
+            });
+            var fielded = fieldedRoster(myRaw, hasDynasty ? dynastyValueMap : valueMap);
+            myLineupVals = rosterLineupValues(fielded, others.concat(myRaw.filter(function(p) { return fielded.indexOf(p) < 0; })));
+          } catch (e) { console.warn('[targets] roster lineup values unavailable:', e); myLineupVals = {}; }
+        }
         var tfTeamMap = {};
         teamNames.forEach(function(t, i) {
           tfTeamMap[t] = allRosters[i].map(function(p) { return Object.assign({}, p, getVm(p)); });
@@ -1564,8 +1577,8 @@
           dynValue:       (dynastyValueMap[key] || {}).dynastyValue   || 0,
           dynastySurplus: (dynastyValueMap[key] || {}).dynastySurplus || 0,
           // Worth to MY side: what he adds to a real lineup minus what his salary buys (shared.js).
-          ownNow:         ownTradeValue(player, valueMap[key], false),
-          ownDyn:         ownTradeValue(player, dynastyValueMap[key], true),
+          ownNow:         ownTradeValue(player, valueMap[key], false, 0, myLineupVals[key]),
+          ownDyn:         ownTradeValue(player, dynastyValueMap[key], true, 0, myLineupVals[key]),
           hasProj:        !!(player.proj),
         };
       }

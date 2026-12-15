@@ -103,13 +103,91 @@ function lineupValue(v, reliever) {
 // have bought instead, never below $0 (cut him free). vm = his value-map entry; dynasty = the
 // long-term lens (ownDynasty, from calculateDynastyValues). extraRate = salary charge on top of
 // CAP_DOLLAR_VALUE for a team forced into good cuts.
-function ownTradeValue(p, vm, dynasty, extraRate) {
+// rosterValue (optional, rosterLineupValues): what he adds to the actual roster this season;
+// replaces the curve for season 0, later seasons stay on the curve (rosters change).
+function ownTradeValue(p, vm, dynasty, extraRate, rosterValue) {
   vm = vm || {};
   const salary = Math.max(1, p.salary || 0);
   const longTerm = dynasty && vm.ownDynasty != null;
-  const own = longTerm ? vm.ownDynasty
-    : lineupValue(vm.projectedValue, isRelieverLine(p)) - CAP_DOLLAR_VALUE * salary;
+  const curve0 = lineupValue(vm.projectedValue, isRelieverLine(p));
+  const delta = rosterValue == null ? 0 : rosterValue - curve0;
+  const own = longTerm ? (vm.ownDynastyRaw != null ? vm.ownDynastyRaw + delta : vm.ownDynasty)
+    : curve0 + delta - CAP_DOLLAR_VALUE * salary;
   return Math.max(0, own - (extraRate || 0) * (longTerm ? (vm.ownCost || salary) : salary));
+}
+
+// ROSTER-SPECIFIC lineup value (2026-12-14): the curve above is a league average; on a real roster
+// a player can matter far more (your only middle infielder) or less (a fifth outfielder). Returns
+// { key: $ } for every player on `roster` (what losing him costs) and every player in `candidates`
+// (what adding him gains), re-optimizing the lineup and the 1,500-IP staff each time. PA/IP the
+// roster cannot fill go to the free-agent replacement line, so a lost player is replaced, not
+// left empty. Pass the roster AFTER its offseason cuts. Same $ per SGP as the valuation.
+function rosterLineupValues(roster, candidates) {
+  const repl = FA_BASELINES.proj || {};
+  if (!repl.H || !repl.P || !SGP_RATE) return {};
+  const D = leagueSGPDenoms(1), k = p => p.fgId || p.name;
+  const paCap = HITTER_SLOTS.filter(s => !/_\d$/.test(s.id)).length * paSlotBudget();
+  const ipCap = IP_MAX * Math.max(rosProrationFactor(), 0.1);
+  const hitScore = ros => {
+    const lu = optimizeHitterLineup(ros.filter(p => p.type === 'H' && p.proj));
+    let pa = 0, hr = 0, r = 0, ob = 0, sl = 0;
+    Object.values(lu).filter(Boolean).forEach(p => { const b = p._proj || p.proj; pa += b.pa || 0; hr += b.hr || 0; r += b.r || 0; ob += (b.obp || 0) * (b.pa || 0); sl += (b.slg || 0) * (b.pa || 0); });
+    const f = Math.max(0, paCap - pa), rp = repl.H.pa || 1, T = Math.max(paCap, pa);
+    return (hr + f * repl.H.hr / rp) / D.HR + (r + f * repl.H.r / rp) / D.R
+      + (ob + f * repl.H.obp) / T / D.OBP + (sl + f * repl.H.slg) / T / D.SLG;
+  };
+  const pitScore = ros => {
+    const sel = selectPitchers(ros.filter(p => p.type === 'P' && p.proj), ipCap);
+    let ip = 0, so = 0, er = 0, wh = 0, h9 = 0;
+    (sel || []).forEach(p => { const b = p._proj || p.proj, i = b.ip || 0; ip += i; so += b.so || 0; er += i * (b.era || 0); wh += i * (b.whip || 0); h9 += i * (b.hr9 || 0); });
+    const f = Math.max(0, ipCap - ip), P = repl.P, T = Math.max(ipCap, ip);
+    return (so + f * P.so / (P.ip || 1)) / D.SO - (er + f * P.era) / T / D.ERA
+      - (wh + f * P.whip) / T / D.WHIP - (h9 + f * P.hr9) / T / D.HR9;
+  };
+  const score = { H: hitScore, P: pitScore }, out = {};
+  const base = { H: hitScore(roster), P: pitScore(roster) };
+  roster.forEach(p => {
+    if (!p.proj) return;
+    const t = p.type === 'P' ? 'P' : 'H';
+    out[k(p)] = Math.max(0, (base[t] - score[t](roster.filter(q => q !== p))) * SGP_RATE[t]);
+  });
+  (candidates || []).forEach(p => {
+    if (!p.proj || out[k(p)] != null) return;
+    const t = p.type === 'P' ? 'P' : 'H';
+    // Floored: the staff picker is a heuristic, and nobody starts a player who makes the team worse.
+    out[k(p)] = Math.max(0, (score[t](roster.concat([p])) - base[t]) * SGP_RATE[t]);
+  });
+  return out;
+}
+// The roster a team will field after its free offseason cuts. Cut one player at a time, the one
+// worth least to THIS roster first, and re-measure after each cut: two players at one spot each look
+// replaceable while both are there (Seager and Keaschall), so cutting all of them at once would leave
+// the spot empty. Stops when everyone left is worth something to the roster. dm = dynasty map.
+// Then a player cut early (while the spot was still crowded) is added back if he now helps.
+function fieldedRoster(roster, dm) {
+  const k = p => p.fgId || p.name;
+  const all = roster.filter(p => p.proj && dm[k(p)]);
+  const raw = (p, rv) => {
+    const vm = dm[k(p)];
+    const curve0 = lineupValue(vm.projectedValue, isRelieverLine(p));
+    const now0 = rv[k(p)] == null ? curve0 : rv[k(p)];
+    return vm.ownDynastyRaw != null ? vm.ownDynastyRaw + now0 - curve0
+      : now0 - CAP_DOLLAR_VALUE * Math.max(1, p.salary || 0);
+  };
+  let cur = all.slice();
+  for (let guard = 0; guard < 2 * all.length; guard++) {
+    const rv = rosterLineupValues(cur, all.filter(p => cur.indexOf(p) < 0));
+    let worst = null, worstV = 0, best = null, bestV = 0;
+    all.forEach(p => {
+      const v = raw(p, rv);
+      if (cur.indexOf(p) >= 0) { if (v < worstV) { worstV = v; worst = p; } }
+      else if (v > bestV) { bestV = v; best = p; }
+    });
+    if (worst) cur = cur.filter(p => p !== worst);
+    else if (best) cur = cur.concat([best]);
+    else break;
+  }
+  return cur;
 }
 
 function offseasonValue(surplus) { return Math.max(0, surplus || 0); }
@@ -1273,6 +1351,7 @@ function calculateDynastyValues(allRosters, weights, extraPlayers) {
       dynastySurplus: h.dynastySurplus,
       holdHorizon:    h.holdHorizon,
       ownDynasty:     Math.max(0, own.dynastySurplus),
+      ownDynastyRaw:  own.dynastySurplus,
       ownCost:        own.dynastyCost / CAP_DOLLAR_VALUE,
     };
   });
@@ -1676,6 +1755,7 @@ function buildStandings(teams) {
 
 // extraPlayers: optional array of FA players to value using the same rates.
 // They do NOT affect replacement levels or total SGP — keeping existing values calibrated.
+let SGP_RATE = null;   // $ per SGP of the last this-season valuation (rosterLineupValues)
 function calculateAllValues(allTeamRosters, extraPlayers, quiet, yearKey) {
   // Guard against the (rosters, extras, 'proj_y1') call shape — yearKey passed
   // in the quiet slot silently ran a Y0-baseline, prorated-budget pass over
@@ -1791,6 +1871,7 @@ function calculateAllValues(allTeamRosters, extraPlayers, quiet, yearKey) {
 
   const hitRate = totalHitSGP > 0 ? hitDollars / totalHitSGP : 0;
   const pitRate = totalPitSGP > 0 ? pitDollars / totalPitSGP : 0;
+  if (!yearKey || yearKey === 'proj') SGP_RATE = { H: hitRate, P: pitRate };
   if (!quiet) console.log('[values] hitShare:', (dynamicHitShare*100).toFixed(1)+'%',
     '| hitRate: $'+hitRate.toFixed(2)+'/SGP | pitRate: $'+pitRate.toFixed(2)+'/SGP',
     '| replH PA:', Math.round(replLevels.H && replLevels.H.pa || 0),

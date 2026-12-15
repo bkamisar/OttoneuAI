@@ -195,6 +195,13 @@ followed; MLB season totals 2013-26; this league's counted stats and transaction
    `ownDynasty` (same horizon search in lineup dollars; prospect floors x0.65). Soto at $68: $17 for 2027,
    $33 long-term (was $5). Partners' view unchanged (`CAP_DOLLAR_BASE` 0.25 on listed value), so the
    finder now sees what partners overpay for: cheap mid regulars. `tfCapPlan` keeps $1 free per open spot.
+   **Roster-specific (same day):** for season 0 your side uses what a player adds to YOUR roster as you
+   would field it (`rosterLineupValues`, re-optimizing lineup and 1,500-IP staff; unused PA/IP go to the
+   free-agent line), later seasons stay on the curve. `fieldedRoster` cuts the player worth least to the
+   roster one at a time, re-measuring each time (two players at one spot each look replaceable while both
+   are there), then adds back anyone who now helps. On the user's roster: Soto adds $61 (curve $53), Kurtz
+   $50 ($44); bench OF Stowers/Butler/Jones ~$5. Results move with who is kept: with Seager (worth +$3, so
+   kept) Keaschall adds $5; without him ~$14. Trade page does the same for both teams.
 
 **Passed, left alone:** hitter and starter replacement level (real $1-2 pickups: .311 OBP / .381 SLG / 15.3 HR and
 68.3 R per 600; SP 4.40 ERA, 8.1 K/9; RP 3.75 ERA, 9.9 K/9); value linear in production; the aging curve (only

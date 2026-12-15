@@ -566,13 +566,20 @@
         return hasDynasty ? (vm.dynastySurplus || 0) : (vm.surplus || 0);
       };
       var sumSal = function (arr) { return arr.reduce(function (s, p) { return s + (p.salary || 0); }, 0); };
-      // Lineup value minus what the salary would buy, floored at $0 (ownTradeValue).
-      var offVal = function (p) {
-        return ownTradeValue(p, valueMap[p.fgId || p.name], hasDynasty);
+      // What the player adds to THIS team's lineup as it would field it (rosterLineupValues),
+      // minus what the salary would buy, floored at $0 (ownTradeValue).
+      var lineupVals = {};
+      [[teamA, recvPlayers], [teamB, givePlayers]].forEach(function (r) {
+        try { lineupVals[r[0]] = rosterLineupValues(fieldedRoster(teamMap[r[0]] || [], valueMap), r[1]); }
+        catch (e) { lineupVals[r[0]] = {}; }
+      });
+      var offVal = function (p, team) {
+        var k = p.fgId || p.name;
+        return ownTradeValue(p, valueMap[k], hasDynasty, 0, team ? (lineupVals[team] || {})[k] : undefined);
       };
-      var sumOff = function (arr) { return arr.reduce(function (s, p) { return s + offVal(p); }, 0); };
+      var sumOff = function (arr, team) { return arr.reduce(function (s, p) { return s + offVal(p, team); }, 0); };
       var planOf = function (name) {
-        return teamCapPlan((teamMap[name] || []).map(function (p) { return { salary: p.salary || 0, surplus: surpOf(p), own: offVal(p) }; }));
+        return teamCapPlan((teamMap[name] || []).map(function (p) { return { salary: p.salary || 0, surplus: surpOf(p), own: offVal(p, name) }; }));
       };
       var box = el('div', 'vex-col');
       box.style.gridColumn = '1 / -1';
@@ -588,13 +595,13 @@
         var plan = planOf(name);
         var freed = sumSal(outP) - sumSal(inP);
         var capVal = freed * plan.ownRate;
-        var net = sumOff(inP) - sumOff(outP);   // salary already charged inside each value
+        var net = sumOff(inP, name) - sumOff(outP, name);   // salary already charged inside each value
         var after = plan.payroll - freed;
         var tr = el('tr');
         var cells = [
           name,
-          '$' + Math.round(sumOff(inP)),
-          '$' + Math.round(sumOff(outP)),
+          '$' + Math.round(sumOff(inP, name)),
+          '$' + Math.round(sumOff(outP, name)),
           (freed >= 0 ? '+$' : '-$') + Math.abs(Math.round(freed)),
           (capVal >= 0 ? '+$' : '-$') + Math.abs(Math.round(capVal)) + ' (@' + plan.ownRate.toFixed(2) + ')',
           (net >= 0 ? '+$' : '-$') + Math.abs(Math.round(net)),

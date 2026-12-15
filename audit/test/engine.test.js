@@ -314,3 +314,58 @@ test('aging: young players gain seasons, old ones lose them; no age data = old 3
   assert.ok(run(22, 5).dynastySurplus > e.call('computeContractHorizon', 30, 30, 30, 5, 0.9, 0.81, 0).dynastySurplus);
   assert.ok(run(34, 25).holdHorizon <= 2);
 });
+
+// A full lineup (one per slot) with flat projections; extras via mk.
+function lineupRoster() {
+  const mk = (name, pos, obp, type) => ({ name, fgId: name, type: type || 'H', positions: pos, salary: 5,
+    proj: type === 'P' ? { ip: 150, so: 150, era: 3.5, whip: 1.15, hr9: 1.0, role: 'SP' }
+                       : { pa: 600, ab: 530, hr: 25, r: 85, obp, slg: 0.46 } });
+  const ros = [mk('c', ['c'], 0.33), mk('1b', ['1b'], 0.35), mk('2b', ['2b'], 0.34), mk('ss', ['ss'], 0.34), mk('3b', ['3b'], 0.34),
+    mk('mi', ['2b', 'ss'], 0.34), mk('u', ['1b'], 0.34)].concat([1, 2, 3, 4, 5].map(i => mk('of' + i, ['of'], 0.34)))
+    .concat(Array.from({ length: 10 }, (_, i) => mk('sp' + i, [], 0, 'P')));
+  return { ros, mk };
+}
+function setLineupEnv(e) {
+  e.setDate('2026-12-14');
+  e.get("FA_BASELINES = { proj: { H: { pa: 600, hr: 15, r: 68, obp: 0.31, slg: 0.38 }, P: { ip: 150, so: 130, era: 4.4, whip: 1.3, hr9: 1.3 } } }; SGP_RATE = { H: 20, P: 20 };");
+}
+
+test('roster lineup values: a bench duplicate adds ~0, the only catcher a lot, a player for an empty spot more', () => {
+  const e = loadEngine(); setLineupEnv(e);
+  const { ros, mk } = lineupRoster();
+  const dupe = mk('of6', ['of'], 0.34);
+  const rv = e.call('rosterLineupValues', ros.concat([dupe]), [mk('c2', ['c'], 0.36)]);
+  assert.ok(rv.c > 5, 'only catcher ' + rv.c);
+  assert.ok(rv.of6 < 0.5, 'bench outfielder ' + rv.of6);
+  assert.ok(rv.c2 < rv.c, 'a second catcher only beats the first by a little');
+  const noC = e.call('rosterLineupValues', ros.filter(p => p.name !== 'c'), [mk('c2', ['c'], 0.36)]);
+  assert.ok(noC.c2 > rv.c2 + 5, 'a catcher is worth more to a team without one');
+  assert.ok(Object.values(rv).every(v => v >= 0));
+});
+
+test('ownTradeValue: the roster value replaces the curve for this season only', () => {
+  const e = loadEngine();
+  const p = { type: 'H', salary: 5 }, vm = { projectedValue: 15, ownDynasty: 24, ownDynastyRaw: 24 };
+  const curve = e.call('lineupValue', 15, false);
+  assert.ok(Math.abs(e.call('ownTradeValue', p, vm, false, 0, 14) - (14 - 2.5)) < 1e-9);
+  assert.ok(Math.abs(e.call('ownTradeValue', p, vm, true, 0, 14) - (24 + 14 - curve)) < 1e-9);
+  assert.strictEqual(e.call('ownTradeValue', p, vm, true, 0, undefined), 24);
+  assert.strictEqual(e.call('ownTradeValue', p, { projectedValue: 15, ownDynasty: 0, ownDynastyRaw: -30 }, true, 0, 14), 0);
+});
+
+test('fieldedRoster: cuts players worth nothing to the roster one at a time, keeps one of a redundant pair', () => {
+  const e = loadEngine(); setLineupEnv(e);
+  const { ros, mk } = lineupRoster();
+  const a = mk('benchA', ['of'], 0.34), b = mk('benchB', ['of'], 0.34);
+  const all = ros.concat([a, b]);
+  const dm = {}; all.forEach(p => { dm[p.fgId] = { projectedValue: 15, ownDynastyRaw: 2 }; });
+  dm.benchA.ownDynastyRaw = -5;
+  const kept = e.call('fieldedRoster', all, dm).map(p => p.name);
+  assert.ok(!kept.includes('benchA'));
+  assert.ok(kept.includes('c') && kept.includes('of1'));
+  // two catchers: each looks replaceable while the other is there; only ONE goes
+  const pair = ros.concat([mk('cB', ['c'], 0.33)]);
+  const dm2 = {}; pair.forEach(p => { dm2[p.fgId] = { projectedValue: 6, ownDynastyRaw: -2 }; });
+  const kept2 = e.call('fieldedRoster', pair, dm2).map(p => p.name);
+  assert.strictEqual(kept2.filter(n => n === 'c' || n === 'cB').length, 1);
+});

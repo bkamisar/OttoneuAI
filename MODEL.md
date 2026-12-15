@@ -202,6 +202,9 @@ followed; MLB season totals 2013-26; this league's counted stats and transaction
    are there), then adds back anyone who now helps. On the user's roster: Soto adds $61 (curve $53), Kurtz
    $50 ($44); bench OF Stowers/Butler/Jones ~$5. Results move with who is kept: with Seager (worth +$3, so
    kept) Keaschall adds $5; without him ~$14. Trade page does the same for both teams.
+   **Your plan wins:** the roster page (offseason) has a Plan column, Keep / Cut / Undecided, stored as
+   `ottoneu_roster_plan` {team, plan}. `fieldedRoster`, `tfCapPlan` and the trade page use it; only
+   undecided players are guessed. With Seager marked Cut, Keaschall adds $17.5 (worth $15 / $33 to you).
 
 **Passed, left alone:** hitter and starter replacement level (real $1-2 pickups: .311 OBP / .381 SLG / 15.3 HR and
 68.3 R per 600; SP 4.40 ERA, 8.1 K/9; RP 3.75 ERA, 9.9 K/9); value linear in production; the aging curve (only

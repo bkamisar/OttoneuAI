@@ -482,16 +482,22 @@ var TF_DUMP_ASKS = 2;                 // stretch pieces per dumped player per pa
 // costs at least $1 whether or not it is filled. room = money left after that reserve.
 // Returns { payroll, keptPay, room, cut: { key: true } }.
 var TF_ROSTER_SIZE = 40;
-function tfCapPlan(roster, dynastyMap, cap) {
+// plan (optional, loadRosterPlan in shared.js): your own 'keep' / 'cut' marks win over the ranking.
+function tfCapPlan(roster, dynastyMap, cap, plan) {
   cap = cap || 400;
+  plan = plan || {};
   var sal = function (p) { return Math.max(0, p.salary || 0); };
   var val = function (p) { var d = dynastyMap[tfKey(p)]; return d ? Math.max(0, d.dynastyValue || 0) : 0; };
   var payroll = roster.reduce(function (s, p) { return s + sal(p); }, 0);
-  var order = roster.slice().sort(function (a, b) { return val(b) / Math.max(1, sal(b)) - val(a) / Math.max(1, sal(a)); });
+  var mark = function (p) { return plan[tfKey(p)] === 'keep' ? 0 : 1; };
+  var order = roster.slice().sort(function (a, b) {
+    return mark(a) - mark(b) || val(b) / Math.max(1, sal(b)) - val(a) / Math.max(1, sal(a));
+  });
   var kept = 0, n = 0, cut = {};
   var reserve = function (count) { return Math.max(0, TF_ROSTER_SIZE - count); };
   order.forEach(function (p) {
-    if (val(p) > 0 && n < TF_ROSTER_SIZE && kept + sal(p) + reserve(n + 1) <= cap) { kept += sal(p); n++; }
+    var forced = plan[tfKey(p)];
+    if (forced !== 'cut' && (val(p) > 0 || forced === 'keep') && n < TF_ROSTER_SIZE && kept + sal(p) + reserve(n + 1) <= cap) { kept += sal(p); n++; }
     else cut[tfKey(p)] = true;
   });
   return { payroll: payroll, keptPay: kept, room: cap - kept - reserve(n), cut: cut };
@@ -504,7 +510,7 @@ function tfDumpCandidates(ctx, myTeam, theirTeam, myStatus, theirStatus) {
   // (rebuilders price at dynasty value, so they only pay for real future value).
   var cap = ctx.cap || 400, out = [];
   var myRoster = ctx.rostersByTeam[myTeam] || [], thRoster = ctx.rostersByTeam[theirTeam] || [];
-  var myPlan = tfCapPlan(myRoster, ctx.dynastyMap, cap);
+  var myPlan = tfCapPlan(myRoster, ctx.dynastyMap, cap, typeof loadRosterPlan === 'function' ? loadRosterPlan(myTeam) : null);
   var thPlan = tfCapPlan(thRoster, ctx.dynastyMap, cap);
   var y0 = function (p) { return (ctx.valueMap[tfKey(p)] || {}).projectedValue || 0; };
   var dyn = function (p) { return ctx.dynastyMap[tfKey(p)] || {}; };

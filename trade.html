@@ -570,7 +570,7 @@
       // minus what the salary would buy, floored at $0 (ownTradeValue).
       var lineupVals = {};
       [[teamA, recvPlayers], [teamB, givePlayers]].forEach(function (r) {
-        try { lineupVals[r[0]] = rosterLineupValues(fieldedRoster(teamMap[r[0]] || [], valueMap), r[1]); }
+        try { lineupVals[r[0]] = rosterLineupValues(fieldedRoster(teamMap[r[0]] || [], valueMap, r[0] === myTeam ? loadRosterPlan(myTeam) : null), r[1]); }
         catch (e) { lineupVals[r[0]] = {}; }
       });
       var offVal = function (p, team) {

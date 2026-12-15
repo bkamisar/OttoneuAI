@@ -369,3 +369,22 @@ test('fieldedRoster: cuts players worth nothing to the roster one at a time, kee
   const kept2 = e.call('fieldedRoster', pair, dm2).map(p => p.name);
   assert.strictEqual(kept2.filter(n => n === 'c' || n === 'cB').length, 1);
 });
+
+test('your keep/cut plan: stored per team; fieldedRoster never re-adds your cuts or drops your keeps', () => {
+  const e = loadEngine(); setLineupEnv(e);
+  e.call('saveRosterPlanChoice', 'Mine', 'c', 'cut');
+  e.call('saveRosterPlanChoice', 'Mine', 'benchA', 'keep');
+  assert.strictEqual(JSON.stringify(e.call('loadRosterPlan', 'Mine')), JSON.stringify({ c: 'cut', benchA: 'keep' }));
+  assert.strictEqual(JSON.stringify(e.call('loadRosterPlan', 'Other')), '{}');
+  e.call('saveRosterPlanChoice', 'Mine', 'benchA', '');
+  assert.strictEqual(JSON.stringify(e.call('loadRosterPlan', 'Mine')), JSON.stringify({ c: 'cut' }));
+  const { ros, mk } = lineupRoster();
+  const a = mk('benchA', ['of'], 0.34);
+  const all = ros.concat([a]);
+  const dm = {}; all.forEach(p => { dm[p.fgId] = { projectedValue: 15, ownDynastyRaw: 2 }; });
+  dm.benchA.ownDynastyRaw = -5;
+  const kept = plan => e.call('fieldedRoster', all, dm, plan).map(p => p.name);
+  assert.ok(!kept({}).includes('benchA'));                      // guessed cut
+  assert.ok(kept({ benchA: 'keep' }).includes('benchA'));       // your keep wins
+  assert.ok(!kept({ c: 'cut' }).includes('c'));                 // your cut stays cut, though he helps
+});

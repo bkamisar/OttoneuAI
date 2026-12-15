@@ -164,9 +164,12 @@ function rosterLineupValues(roster, candidates) {
 // replaceable while both are there (Seager and Keaschall), so cutting all of them at once would leave
 // the spot empty. Stops when everyone left is worth something to the roster. dm = dynasty map.
 // Then a player cut early (while the spot was still crowded) is added back if he now helps.
-function fieldedRoster(roster, dm) {
+// plan (optional, loadRosterPlan): YOUR decisions win. 'cut' players are out for good, 'keep'
+// players are never cut; only undecided players are guessed.
+function fieldedRoster(roster, dm, plan) {
   const k = p => p.fgId || p.name;
-  const all = roster.filter(p => p.proj && dm[k(p)]);
+  plan = plan || {};
+  const all = roster.filter(p => p.proj && dm[k(p)] && plan[k(p)] !== 'cut');
   const raw = (p, rv) => {
     const vm = dm[k(p)];
     const curve0 = lineupValue(vm.projectedValue, isRelieverLine(p));
@@ -180,7 +183,7 @@ function fieldedRoster(roster, dm) {
     let worst = null, worstV = 0, best = null, bestV = 0;
     all.forEach(p => {
       const v = raw(p, rv);
-      if (cur.indexOf(p) >= 0) { if (v < worstV) { worstV = v; worst = p; } }
+      if (cur.indexOf(p) >= 0) { if (v < worstV && plan[k(p)] !== 'keep') { worstV = v; worst = p; } }
       else if (v > bestV) { bestV = v; best = p; }
     });
     if (worst) cur = cur.filter(p => p !== worst);
@@ -188,6 +191,20 @@ function fieldedRoster(roster, dm) {
     else break;
   }
   return cur;
+}
+
+// YOUR offseason plan, marked on the roster page: { playerKey: 'keep' | 'cut' } for your team.
+// Stored with the team name, so switching teams on the Data Hub starts a clean plan.
+const ROSTER_PLAN_KEY = 'ottoneu_roster_plan';
+function loadRosterPlan(team) {
+  const s = loadData(ROSTER_PLAN_KEY);
+  return s && s.team === team && s.plan ? s.plan : {};
+}
+function saveRosterPlanChoice(team, key, choice) {
+  const plan = Object.assign({}, loadRosterPlan(team));
+  if (choice === 'keep' || choice === 'cut') plan[key] = choice; else delete plan[key];
+  saveData(ROSTER_PLAN_KEY, { team: team, plan: plan });
+  return plan;
 }
 
 function offseasonValue(surplus) { return Math.max(0, surplus || 0); }

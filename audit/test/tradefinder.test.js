@@ -26,6 +26,9 @@ test('tfCapPlan keeps the best value per salary dollar under the cap and cuts th
   const full = Array.from({ length: 40 }, (_, i) => P('f' + i, 10, 20)); full.forEach(p => { dm[p.fgId] = { dynastyValue: p._d }; });
   const fp = e.call('tfCapPlan', full, dm, 400);
   assert.deepStrictEqual([fp.keptPay, fp.room, Object.keys(fp.cut).length], [400, 0, 0]);
+  // Your marks win: keep the pricey one, cut the bargain.
+  const mp = e.call('tfCapPlan', roster, dm, 150, { pricey: 'keep', bargain: 'cut' });
+  assert.ok(!mp.cut.pricey && mp.cut.bargain);
 });
 
 test('salary dumps are offseason-only', () => {

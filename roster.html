@@ -114,6 +114,7 @@
     var activeView = 'current';
     var cachedRows = [];
     var hasDynasty = false;
+    var planTeam   = '';   // offseason: whose keep/cut plan the Plan column edits (loadRosterPlan)
 
     function setView(v) {
       activeView = v;
@@ -217,6 +218,7 @@
         grid.appendChild(card);
       });
 
+      planTeam = myTeam;
       // Build row data once — render from cache on toggle
       cachedRows = teamMap[myTeam].map(function(p) {
         var key = p.fgId || p.name;
@@ -357,6 +359,10 @@
       var headers = isDynasty
         ? ['Name','Pos','Type','Salary','Dynasty $','Dyn. Surplus']
         : ['Name','Pos','Type','Salary','Proj $','Surplus'];
+      var showPlan = isOffseason() && !!planTeam;
+      if (showPlan) headers = headers.concat(['Plan']);
+      var plan = showPlan ? loadRosterPlan(planTeam) : {};
+      renderPlanSummary(showPlan, plan);
       headers.forEach(function(h) { var th = document.createElement('th'); th.textContent = h; head.appendChild(th); });
 
       // Sort
@@ -419,6 +425,30 @@
             row.noProj ? '' : (row.surplus >= 0 ? 'surplus-pos' : 'surplus-neg')));
         }
 
+        if (showPlan) {
+          // Your keep / cut decision. The trade finder and trade page use it instead of guessing
+          // which players you will cut (fieldedRoster / tfCapPlan in shared.js, tradefinder.js).
+          var key = p.fgId || p.name;
+          var planTd = document.createElement('td');
+          var sel = document.createElement('select');
+          [['', 'Undecided'], ['keep', 'Keep'], ['cut', 'Cut']].forEach(function(o) {
+            var opt = document.createElement('option'); opt.value = o[0]; opt.textContent = o[1]; sel.appendChild(opt);
+          });
+          sel.value = plan[key] || '';
+          sel.addEventListener('click', function(e) { e.stopPropagation(); });
+          sel.addEventListener('change', (function(k, rowEl) {
+            return function(e) {
+              e.stopPropagation();
+              var np = saveRosterPlanChoice(planTeam, k, this.value);
+              rowEl.style.opacity = np[k] === 'cut' ? '0.5' : '';
+              renderPlanSummary(true, np);
+            };
+          })(key, tr));
+          planTd.appendChild(sel);
+          tr.appendChild(planTd);
+          if (plan[key] === 'cut') tr.style.opacity = '0.5';
+        }
+
         tr.className = 'player-row';
         tr.addEventListener('click', (function(r, nc) {
           return function() {
@@ -434,6 +464,25 @@
 
         tbody.appendChild(tr);
       });
+    }
+
+    // One line above the table: how many you plan to cut and the payroll left after.
+    function renderPlanSummary(show, plan) {
+      var el = document.getElementById('planSummary');
+      if (!el) {
+        var table = document.getElementById('playerBody').closest('table');
+        el = document.createElement('div'); el.id = 'planSummary';
+        el.style.cssText = 'margin:0 0 8px;font-size:13px;color:#444';
+        table.parentNode.insertBefore(el, table);
+      }
+      el.style.display = show ? '' : 'none';
+      if (!show) return;
+      var cuts = cachedRows.filter(function(r) { return plan[r.p.fgId || r.p.name] === 'cut'; });
+      var keeps = cachedRows.filter(function(r) { return plan[r.p.fgId || r.p.name] === 'keep'; }).length;
+      var payroll = cachedRows.reduce(function(s, r) { return s + r.salary; }, 0);
+      var cutPay = cuts.reduce(function(s, r) { return s + r.salary; }, 0);
+      el.textContent = 'Your plan: ' + cuts.length + ' cut ($' + cutPay + '), ' + keeps + ' marked keep. Payroll after cuts $'
+        + (payroll - cutPay) + ' of $' + SALARY_CAP_LIMIT + '. The trade finder and trade page use these marks; undecided players are guessed.';
     }
 
     function ordinal(n) {

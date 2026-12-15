@@ -1552,7 +1552,7 @@
             var others = merged.filter(function(p) {
               return p.team && p.team !== myTeam && p.team !== 'Free Agent' && ((valueMap[p.fgId || p.name] || {}).projectedValue || 0) >= 3;
             });
-            var fielded = fieldedRoster(myRaw, hasDynasty ? dynastyValueMap : valueMap);
+            var fielded = fieldedRoster(myRaw, hasDynasty ? dynastyValueMap : valueMap, loadRosterPlan(myTeam));
             myLineupVals = rosterLineupValues(fielded, others.concat(myRaw.filter(function(p) { return fielded.indexOf(p) < 0; })));
           } catch (e) { console.warn('[targets] roster lineup values unavailable:', e); myLineupVals = {}; }
         }

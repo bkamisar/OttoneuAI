@@ -34,7 +34,8 @@ For a new Claude Code chat picking up this project. Read this file first, then `
 
 1. Browser check of the pages above.
 2. **Tool review with the user's friend.** Plan in `docs/tool-review-plan.md`. Waiting on the user and
-   friend to pick the judge setup and the accuracy test.
+   friend on the accuracy test, rubric weights and export date. The judge setup is decided: code is shared,
+   and the judge runs twice in a folder outside both projects.
 3. **ZiPS 2027** (probably January): rerun `node tools/build_proj_flags.js` and
    `node tools/build_market_2026.js`; update `FROZEN_ZIPS` each fall. Ideally before the cut deadline.
 4. **Refresh `data/avg_salaries.csv`** before trade season / the auction. Ottoneu blocks scripted

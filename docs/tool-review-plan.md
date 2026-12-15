@@ -4,19 +4,29 @@ Goal: an unbiased scored comparison of two Claude-built Ottoneu valuation tools.
 features and quality also count. Each side's methods stay secret except what its owner chooses to share.
 Outputs: one **public scorecard** plus one **private report** per owner.
 
-## The problem with sending zips
+## Judge setup (decided 2026-12-15: code is shared)
 
-A judging chat that receives both models' code can show either one to whoever runs it. So "zip each model"
-and "keep methods secret" only work together if someone neither of you is trusted to run the judge.
-Three ways out, best first:
+The user and the friend trust each other not to open each other's files, so the judge gets both code zips.
+That makes the review better, not just possible:
 
-1. **Score outputs, not code (recommended).** Each tool exports a fixed-format value file; the judge scores
-   those against real results. Methods never leave either computer. Features and design are judged from
-   each side's write-up plus screenshots. Weak spot: code quality and testing are self-reported.
-2. **Neutral runner.** A third person (another league member) runs the judging chat with both zips and
-   sends back only the reports. Full code review is possible, but it depends on trusting that person.
-3. **Each side self-audits to a fixed checklist**, and the judge sees only the checklists plus outputs.
-   Cheapest option, and the most open to bias.
+- **Same inputs for both models.** The judge can run both engines on one identical set of projections and
+  rosters. Accuracy gaps then come from the models, not from one side having fresher data.
+- **Code quality and testing can be checked directly** instead of self-reported.
+
+What trust does not cover, so the plan still handles it:
+
+1. **The judge chat's own memory.** If it runs inside either project folder it loads that side's
+   CLAUDE.md and memory and starts out favouring that tool. Run it in a **new empty folder outside both
+   projects**, with the tools renamed Tool A / Tool B.
+2. **One judge is one opinion.** Run the same judge prompt twice, once on each of your computers, with the
+   A/B order swapped. Where the two runs agree, trust the result; where they don't, look closer.
+3. **The runner sees the transcript.** It shows both tools' internals as the judge reads them. Don't scroll
+   it; delete the session after saving the reports.
+4. **Leaks through the reports.** The judge instructions limit what each report may contain (below). Each
+   owner reads their private report before anything public goes out.
+5. **What goes in the zip.** Code, docs and tests only. Leave out secrets and personal data (API keys,
+   `.env`, saved credentials, browser exports) and bulky caches (`audit/cache/`, raw stat dumps). Each
+   side's Claude builds the zip from an explicit list of included files.
 
 ## Fair accuracy test
 
@@ -48,7 +58,7 @@ Three ways out, best first:
 | Accuracy (tests above) | 50% | value files vs. realized results |
 | Trade tools (finder/analyzer usefulness, realism) | 15% | write-up + screenshots + a shared set of 5 trade scenarios each tool evaluates |
 | Breadth of features | 10% | write-up + screenshots |
-| Evidence and testing (how assumptions were checked) | 10% | write-up (and code, if a neutral runner) |
+| Evidence and testing (how assumptions were checked) | 10% | write-up + code + running the tests |
 | Usability and upkeep (daily updates, speed, mobile) | 10% | write-up + screenshots |
 | Clarity of reasoning | 5% | write-up |
 
@@ -60,7 +70,7 @@ Three ways out, best first:
    how, known weaknesses. Fixed headings so the two are comparable, plus a word limit so length doesn't
    win.
 3. `values_<date>.csv` (+ sha256), and screenshots of the main pages.
-4. Code zip **only** under option 2.
+4. Code zip (allow-listed files only, see above) and a `HOW-TO-RUN.md` so the judge can run the engine on shared inputs.
 
 ## What the judge produces
 
@@ -76,7 +86,7 @@ Three ways out, best first:
 
 ## Decisions needed from the user and the friend
 
-1. Judge setup: outputs only (1), neutral runner (2), or self-audit (3).
+1. ~~Judge setup~~ decided: code shared; judge run twice, outside both projects.
 2. Accuracy: backtest 2026, forward 2027, or both. If the backtest: the cutoff date.
 3. Rubric weights.
 4. The neutral yardstick for realized value, and the export date for the value files.

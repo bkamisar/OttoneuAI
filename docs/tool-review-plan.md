@@ -37,12 +37,16 @@ What trust does not cover, so the plan still handles it:
 - **A neutral yardstick, not either tool's own formula.** Realized value = standings points from actual
   stats, using this league's final 2026 standings as the conversion. A simple, published method neither
   tool uses internally, agreed in advance.
-- **Two tests:**
-  - (a) **Backtest 2026:** values using only data available on an agreed date, scored against the rest of
-    the 2026 season. Fast, but each tool must be able to reproduce past values, and any tool tuned on 2026
-    has seen the answers. Our earliest saved data is 2026-05-24, so for us this is rest-of-season only.
-  - (b) **Forward test 2027 (definitive):** freeze both value files now, hash them (`sha256`) and exchange
-    the hashes, then score after the 2027 season. Nobody can tune to the answer.
+- **Main test, decided 2026-12-15: a backtest of today's models.** Only the current versions of both tools
+  are judged, never older versions. The judge runs both engines on the **same inputs**: our saved snapshot
+  of projections and rosters from **2026-06-01** (our earliest is 2026-05-24; early June gives a clean
+  month start). It then scores their values against what players actually did over the rest of 2026.
+  Each side ships a small adapter in `HOW-TO-RUN.md` so its engine can read those input files.
+  - Caveat to state in the report: both tools were probably tuned partly on 2026, so this flatters both.
+    It is still a fair comparison because both are scored on the same footing.
+- **Bonus, if 2027 is played:** freeze both tools' value files at the 2027 preseason, exchange their
+  sha256 hashes, and score after the season. A labor lockout could delay or shorten 2027. A short season
+  still works for rank-based metrics; a cancelled one just means no bonus.
 - **Metrics:**
   - rank correlation with realized value;
   - mean absolute error after rescaling;
@@ -87,9 +91,11 @@ What trust does not cover, so the plan still handles it:
 ## Decisions needed from the user and the friend
 
 1. ~~Judge setup~~ decided: code shared; judge run twice, outside both projects.
-2. Accuracy: backtest 2026, forward 2027, or both. If the backtest: the cutoff date.
+2. ~~Accuracy~~ decided: backtest of current models on the 2026-06-01 snapshot (rest of 2026); a 2027
+   forward test is a bonus if the season happens.
 3. Rubric weights.
-4. The neutral yardstick for realized value, and the export date for the value files.
+4. The neutral yardstick for realized value (proposal: standings points from actual rest-of-2026 stats,
+   converted with this league's final 2026 standings).
 
 ## Our side's preparation (once the decisions are made)
 

@@ -44,6 +44,15 @@
 5. **Primary fastball** is the most-thrown of FF, SI and FC in the baseline, then held fixed for the window.
 6. **Live files are one per day plus a running season total** (`data/statcast/`). One growing file would outgrow Apps Script and the GitHub contents API.
 
+## Amendments after Task 5 (2026-12-15, user-approved)
+
+- **Savant boards added:** bat tracking, swing path (attack angle) and batting stance, all by date range (`psmodel/savant_bat.py`, `trends_bat.py`, `trends_swing.py`).
+- **Early-evidence tier:** `data/statcast_early.json`, with two signals.
+  - **Stance return:** stance angle moving back toward last season's after drifting 10°+ away.
+  - **EV90 up with a stance change.**
+  - Badges read "early evidence"; 2027 is their holdout.
+- **The weekly Savant job (Task 8)** pulls the bat-tracking, swing-path and stance boards for the last 14/30 days and season-to-date (6 requests a week). The prior season is fetched once each preseason.
+
 ## Review Focus
 
 1. **Python, Apps Script and JS disagree on the record format or the flag rule.** Expect identical output. Pinned by the parity tests in Tasks 7 and 8, which run against one fixture game and one fixture window set.

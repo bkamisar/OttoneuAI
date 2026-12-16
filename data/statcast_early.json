@@ -1,0 +1,19 @@
+{
+ "generated": "2026-12-15",
+ "tier": "early evidence",
+ "note": "Pooled 2024-26 (stance data starts 2024), no held-out season; 2027 is the holdout. From prospects-model/trends_combo.py.",
+ "signals": {
+  "stance_return": {
+   "label": "stance angle back toward last season's",
+   "rule": {"metric": "s_stance_angle", "away_min": 10.0, "back_min": 7.0, "window": "14 or 30 days", "min_swings_prior_and_before": 100, "min_swings_window": 50},
+   "lift_ops": 0.054, "n": 100, "improved_pct": 66, "ctrl_improved_pct": 50,
+   "detail": "+.092 (n=28, 71%) when last season's OPS beat this season's by .050+; drifting further: -.024 (n=230, 43%)"
+  },
+  "ev90_plus_stance": {
+   "label": "EV90 up with a stance change",
+   "rule": {"ev90": "calibrated h_ev90 up cut", "with": "s_stance_angle or s_foot_sep change past its calibrated cut", "window": 30},
+   "lift_ops": 0.059, "n": 42, "improved_pct": 67, "ctrl_improved_pct": 50,
+   "detail": "stance angle +.071 (n=18, 78%), foot separation +.059 (n=42, 67%); EV90 up alone +.032"
+  }
+ }
+}

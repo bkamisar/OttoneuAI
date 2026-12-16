@@ -844,7 +844,7 @@ tested on 230 real cases, the game-feed records on a real game, and the Savant p
       the same evidence but flagged 10× as many pitchers (164 vs 8 in the July 2026 replay).
 - Pitcher extras tested 2026-12-15 (`trends_pitch.py`), on the same grid and holdout:
   - Secondary-pitch spin up: +.21 / +.20, 48% vs 42% improved, but the fit CI is −.01 to +.42, so it is
-    "weak" and not shown. It is the first candidate to regrade with 2027.
+    "weak" (shown only with the toggle). It is the first candidate to regrade with 2027.
   - Secondary velocity, movement and whiff%: nothing.
   - Release height and side (arm slot): nothing.
 
@@ -853,6 +853,8 @@ tested on 230 real cases, the game-feed records on a real game, and the Savant p
   - +.092 when last season's OPS beat this season's by .050+.
   - Drifting further away: −.024.
 - EV90 up together with a stance change: +.059, n 42.
+
+**Full table:** `docs/statcast-signals-guide.md` (regenerate with `prospects-model/trends_guide.py`).
 
 **On the page.** Tested signals and early evidence show by default. The **Show weaker signals** toggle adds:
 - "weak" metrics (▴/▾): right direction in 2021–24 but short of the holdout bar, like secondary spin;

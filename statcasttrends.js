@@ -46,6 +46,7 @@ var ST_METRICS = {
   h_whiff_pct: stRate_('H', ['whiffs'], 'swings', -1, 100),
   h_zcontact_pct: stRate_('H', ['zcontact'], 'zswings', 1, 100),
   p_fb_speed: stFb_('speed', 1),
+  p_fb_speed7: Object.assign(stFb_('speed', 1), { windows: [7] }),   // velocity reads fast: 7-day windows only
   p_fb_spin: stFb_('spin', 1),
   p_fb_ivb: stFb_('ivb', 1),
   p_fb_ext: stFb_('ext', 1),
@@ -294,7 +295,7 @@ var ST_LABELS = {
   h_ev: ['avg EV', 'mph'], h_ev90: ['EV90', 'mph'], h_la: ['launch angle', '°'], h_hard_pct: ['hard-hit%', 'pts'],
   h_barrel_pct: ['barrel%', 'pts'], h_sweet_pct: ['sweet-spot%', 'pts'], h_pulled_air_pct: ['pulled-air%', 'pts'],
   h_chase_pct: ['chase%', 'pts'], h_whiff_pct: ['whiff%', 'pts'], h_zcontact_pct: ['zone contact%', 'pts'],
-  p_fb_speed: ['velo', 'mph'], p_fb_spin: ['FB spin', 'rpm'], p_fb_ivb: ['FB rise', 'in'], p_fb_ext: ['extension', 'ft'],
+  p_fb_speed: ['velo', 'mph'], p_fb_speed7: ['velo (7d)', 'mph'], p_fb_spin: ['FB spin', 'rpm'], p_fb_ivb: ['FB rise', 'in'], p_fb_ext: ['extension', 'ft'],
   p_whiff_pct: ['whiff%', 'pts'], p_csw_pct: ['CSW%', 'pts'], p_zone_pct: ['zone%', 'pts'], p_chase_pct: ['chase%', 'pts'],
   p_mix_shift: ['pitch mix', 'pts'], p2_spin: ['spin', 'rpm'], p_mix_gain_good: ['more', 'pts'], b_bat_speed: ['bat speed', 'mph'], b_swing_length: ['swing length', 'ft'],
   b_hard_swing_pct: ['hard-swing%', 'pts'], b_squared_up_pct: ['squared-up%', 'pts'], b_blast_pct: ['blast%', 'pts'],
@@ -355,7 +356,7 @@ function stComputeFlags(input, calib, early) {
     Object.keys(m).forEach(function (id) { names[id] = m[id]; });
   });
   var recs = {};   // recs[win][role][id] = {w, base}
-  [14, 30].forEach(function (win) {
+  [7, 14, 30].forEach(function (win) {
     var start = stShift_(input.asof, -win);
     var W = stSumDays((input.days || []).filter(function (d) { return d.date >= start && d.date <= eve; }));
     recs[win] = { H: {}, P: {}, B: {}, A: {}, S: {} };
@@ -463,6 +464,14 @@ function stComputeFlags(input, calib, early) {
         if (!c || !c.cut || c.verdict === 'tested' || Math.abs(ch.delta) < c.cut.min) return;
         add(id, role, { tier: 'watch', metric: name, dir: res, delta: ch.delta, win: 30, edge: 0 }, null);
       });
+    });
+  });
+  // A 7-day velo flag is the early read of the same thing: drop it when the 30-day one fires the same way.
+  Object.keys(out).forEach(function (id) {
+    var fl = out[id].flags;
+    out[id].flags = fl.filter(function (f) {
+      return f.metric !== 'p_fb_speed7' ||
+        !fl.some(function (g) { return g.metric === 'p_fb_speed' && g.dir === f.dir; });
     });
   });
   return out;

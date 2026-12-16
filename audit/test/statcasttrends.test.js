@@ -158,6 +158,27 @@ test('weak badge names its evidence', () => {
   assert.strictEqual(txt, '▴ SL spin +122 rpm (weak: real 48% vs 42%)');
 });
 
+test('7-day velo badge says it is a 7-day read', () => {
+  const e = withTrends();
+  const txt = e.call('stBadgeText', { tier: 'tested', metric: 'p_fb_speed7', dir: 1, delta: 1.44, win: 7 },
+    { real_pct: 0.59, base_pct: 0.47 });
+  assert.strictEqual(txt, '▲ velo (7d) +1.4 mph (real 59% vs 47%)');
+});
+
+test('7-day velo flags are computed on 7-day windows and yield to the 30-day velo flag', () => {
+  const e = withTrends();
+  const c = { verdict: 'tested', expect: 1, cut: { z: 0, min: 0.3 }, real_pct: 0.6, base_pct: 0.5 };
+  const cal = { metrics: { p_fb_speed: { up: Object.assign({ win: 30 }, c) },
+                           p_fb_speed7: { up: Object.assign({ win: 7 }, c) } } };
+  const out = plainJs(e.call('stComputeFlags', replayInput(), cal, null));
+  const ps = Object.values(out);
+  const has = (p, m) => p.flags.some(f => f.metric === m);
+  assert.ok(ps.some(p => has(p, 'p_fb_speed7')), 'no 7-day velo flags');
+  assert.ok(ps.some(p => has(p, 'p_fb_speed')), 'no 30-day velo flags');
+  assert.ok(!ps.some(p => has(p, 'p_fb_speed') && has(p, 'p_fb_speed7')), 'both velo badges on one player');
+  assert.ok(ps.flatMap(p => p.flags).filter(f => f.metric === 'p_fb_speed7').every(f => f.win === 7));
+});
+
 test('replay: weak flags come only from weak verdicts, never drop or superseded', () => {
   const e = withTrends();
   const cal = readData('statcast_calibration.json');

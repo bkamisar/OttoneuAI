@@ -86,7 +86,7 @@ def calibrate(fit_rows, hold_rows):
         out[name] = {}
         for sign in _directions(spec):
             best = None
-            for win in trends.WINDOWS:
+            for win in trends.metric_windows(spec):
                 cell = fi.get((name, win), [])
                 for cut in _cuts(name, cell):
                     g = trends.grade(cell, name, win, cut, sign, boot=0)

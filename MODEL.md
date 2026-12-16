@@ -848,8 +848,10 @@ tested on 230 real cases, the game-feed records on a real game, and the Savant p
   - Secondary velocity, movement and whiff%: nothing.
   - Release height and side (arm slot): nothing.
 
-**Earlier flags** (`trends_early.py`, 2026-12-16, exploratory; nothing on the page changed):
-- 7-day window, same grid and rule: only fastball velocity up passes (+0.44 / +0.33 ERA, 59% vs 47%).
+**Earlier flags** (`trends_early.py`, 2026-12-16):
+- 7-day window, same grid and rule: only fastball velocity up passes. Shipped as `p_fb_speed7` (a metric
+  with its own `windows: (7,)`): +0.46 / +0.28 ERA, 59% vs 48%. The board drops it when the 30-day velo flag fires
+  the same way.
   Hitter batted-ball metrics never reach the 25-ball window floor in 7 days, so 14 days is the earliest
   hitter read.
 - Hot and backed (top 20% of 14-day results, matched on hotness too): skill-up flag +.022 / +.017 OPS vs

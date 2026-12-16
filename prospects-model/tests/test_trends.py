@@ -277,6 +277,24 @@ class Evaluation(unittest.TestCase):
         strip = lambda rows: sorted((r["pid"], r["metric"], r["win"], r["delta"], r["z"]) for r in rows)
         self.assertEqual(strip(a), strip(b))
 
+    def test_metric_own_windows(self):
+        self.assertEqual(trends.metric_windows(trends.METRICS["p_fb_speed7"]), (7,))
+        self.assertEqual(trends.metric_windows(trends.METRICS["p_fb_speed"]), trends.WINDOWS)
+        self.assertEqual(trends.metric_windows(trends.METRICS["p_fb_speed7"], (14, 30)), ())
+        self.assertEqual(trends.metric_windows(trends.METRICS["p_fb_speed"], (7,)), (7,))
+        days = {}
+        for d in ["2025-05-01", "2025-05-10", "2025-05-20", "2025-05-28", "2025-06-10"]:
+            r = trends.day_records(game())
+            r["date"] = d
+            days[d] = r
+        prior = trends.sum_days(days, "2025-05-01", "2025-05-20")
+        prior["hitters"]["1"]["v"][trends.H_FIELDS.index("hard")] = 1
+        hp = dict(trends.METRICS["h_hard_pct"], base_min=1)
+        ms = {"h_hard_pct": hp, "h_hard7": dict(hp, windows=(7,))}
+        rows = trends.checkpoint_rows(2025, "2025-06-01", days, prior, grade_min=False, metrics=ms)
+        wins = {m: sorted({r["win"] for r in rows if r["metric"] == m}) for m in ms}
+        self.assertEqual(wins, {"h_hard_pct": [14, 30], "h_hard7": [7]})
+
 
 if __name__ == "__main__":
     unittest.main()

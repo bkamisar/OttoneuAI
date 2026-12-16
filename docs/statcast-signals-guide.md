@@ -1,6 +1,6 @@
 # Statcast signals: what we tested and what held up
 
-Generated 2026-12-15 from `data/statcast_calibration.json` by `prospects-model/trends_guide.py`. Rerun after any regrade. Method: MODEL.md §10.
+Generated 2026-12-16 from `data/statcast_calibration.json` by `prospects-model/trends_guide.py`. Rerun after any regrade. Method: MODEL.md §10.
 
 ## How to read this
 
@@ -10,7 +10,7 @@ Generated 2026-12-15 from `data/statcast_calibration.json` by `prospects-model/t
 - **Followed through** = share of flagged players whose results moved the predicted way, vs the matched controls (holdout years when 40+ flags, else fit years). It can disagree with the lift, which also counts how far results moved.
 - **Verdicts.** *tested*: the fit range excludes zero AND the holdout keeps at least 1/3 of the fit lift with 40+ flags. *weak*: right direction in the fit years but misses that bar. *drop*: wrong direction even in the fit years. *superseded*: replaced by a sharper version.
 
-Counts: drop 1, superseded 1, tested 13, weak 51.
+Counts: drop 1, superseded 1, tested 14, weak 52.
 
 ## Bottom line
 
@@ -88,26 +88,28 @@ Counts: drop 1, superseded 1, tested 13, weak 51.
 
 | Signal | Dir | Window | Verdict | Fit lift [range] (n) | Holdout lift (n) | Followed through | On the Hot board |
 |---|---|---|---|---|---|---|---|
-| Fastball velocity | up | 30d | **tested** | +0.54 [+0.35 to +0.73] (386) | +0.25 (188) | 58% vs 55% | Always (▲/▼) |
-| Fastball velocity | down | 30d | **weak** | -0.30 [-0.51 to -0.09] (426) | -0.06 (160) | 49% vs 52% | Toggle (▴/▾) |
+| Fastball velocity | up | 30d | **tested** | +0.54 [+0.34 to +0.73] (386) | +0.25 (188) | 58% vs 55% | Always (▲/▼) |
+| Fastball velocity | down | 30d | **weak** | -0.29 [-0.51 to -0.09] (426) | -0.06 (160) | 49% vs 52% | Toggle (▴/▾) |
+| Fastball velocity (7-day read) | up | 7d | **tested** | +0.46 [+0.23 to +0.67] (249) | +0.28 (103) | 59% vs 48% | Always (▲/▼) |
+| Fastball velocity (7-day read) | down | 7d | **weak** | -0.47 [-0.72 to -0.23] (224) | -0.05 (100) | 57% vs 52% | Toggle (▴/▾) |
 | Fastball spin | up | 30d | **weak** | +0.76 [+0.42 to +1.08] (127) | -0.18 (86) | 40% vs 51% | Toggle (▴/▾) |
-| Fastball spin | down | 14d | **weak** | -0.09 [-0.24 to +0.08] (413) | +0.37 (105) | 44% vs 51% | Toggle (▴/▾) |
-| Fastball induced vertical break | up | 30d | **weak** | +0.24 [+0.02 to +0.45] (345) | +0.07 (142) | 49% vs 51% | Toggle (▴/▾) |
+| Fastball spin | down | 14d | **weak** | -0.09 [-0.23 to +0.08] (413) | +0.37 (105) | 44% vs 51% | Toggle (▴/▾) |
+| Fastball induced vertical break | up | 30d | **weak** | +0.24 [+0.02 to +0.45] (345) | +0.06 (142) | 49% vs 51% | Toggle (▴/▾) |
 | Fastball induced vertical break | down | 14d | **weak** | -0.08 [-0.21 to +0.06] (973) | -0.03 (377) | 50% vs 50% | Toggle (▴/▾) |
-| Extension | up | 14d | **weak** | +0.21 [-0.15 to +0.54] (133) | +0.16 (22) | 48% vs 46% | Toggle (▴/▾) |
+| Extension | up | 14d | **weak** | +0.22 [-0.15 to +0.55] (133) | +0.16 (22) | 48% vs 46% | Toggle (▴/▾) |
 | Extension | down | 30d | **weak** | -0.17 [-0.51 to +0.17] (186) | +0.21 (66) | 46% vs 57% | Toggle (▴/▾) |
-| Whiff% | up | 14d | **weak** | +0.43 [+0.23 to +0.64] (240) | +0.07 (135) | 47% vs 51% | Toggle (▴/▾) |
-| Whiff% | down | 30d | **weak** | -0.12 [-0.25 to +0.02] (803) | -0.29 (395) | 60% vs 49% | Toggle (▴/▾) |
-| CSW% (called + swinging strikes) | up | 14d | **weak** | +0.24 [+0.03 to +0.44] (216) | -0.30 (100) | 39% vs 48% | Toggle (▴/▾) |
-| CSW% (called + swinging strikes) | down | 14d | **tested** | -0.28 [-0.46 to -0.11] (359) | -0.28 (190) | 62% vs 52% | Always (▲/▼) |
+| Whiff% | up | 14d | **weak** | +0.43 [+0.23 to +0.64] (240) | +0.08 (135) | 47% vs 51% | Toggle (▴/▾) |
+| Whiff% | down | 30d | **weak** | -0.11 [-0.25 to +0.02] (803) | -0.29 (395) | 60% vs 49% | Toggle (▴/▾) |
+| CSW% (called + swinging strikes) | up | 14d | **weak** | +0.23 [+0.03 to +0.43] (216) | -0.30 (100) | 39% vs 48% | Toggle (▴/▾) |
+| CSW% (called + swinging strikes) | down | 14d | **tested** | -0.28 [-0.46 to -0.10] (359) | -0.28 (190) | 62% vs 52% | Always (▲/▼) |
 | Zone% | up | 14d | **weak** | +0.04 [-0.15 to +0.24] (261) | -0.08 (160) | 45% vs 45% | Toggle (▴/▾) |
 | Zone% | down | 14d | **weak** | -0.12 [-0.38 to +0.15] (139) | +0.10 (91) | 59% vs 57% | Toggle (▴/▾) |
 | Chase% induced | up | 30d | **weak** | +0.22 [+0.05 to +0.38] (423) | -0.04 (236) | 50% vs 48% | Toggle (▴/▾) |
 | Chase% induced | down | 30d | **weak** | -0.16 [-0.39 to +0.06] (210) | +0.24 (122) | 52% vs 52% | Toggle (▴/▾) |
-| Pitch-mix shift (any pitch) | up | 30d | **superseded** | +0.20 [+0.10 to +0.29] (2850) | +0.23 (1356) | 54% vs 50% | Never (replaced) |
-| Main secondary pitch spin | up | 30d | **weak** | +0.21 [-0.01 to +0.42] (593) | +0.20 (256) | 48% vs 42% | Toggle (▴/▾) |
-| Main secondary pitch spin | down | 14d | **weak** | -0.14 [-0.36 to +0.08] (381) | +0.17 (209) | 54% vs 60% | Toggle (▴/▾) |
-| Throwing more of a whiff pitch | up | 14d | **tested** | +0.35 [+0.16 to +0.55] (282) | +0.18 (101) | 46% vs 44% | Always (▲/▼) |
+| Pitch-mix shift (any pitch) | up | 30d | **superseded** | +0.19 [+0.10 to +0.29] (2850) | +0.23 (1356) | 54% vs 50% | Never (replaced) |
+| Main secondary pitch spin | up | 30d | **weak** | +0.21 [-0.01 to +0.41] (593) | +0.20 (256) | 48% vs 42% | Toggle (▴/▾) |
+| Main secondary pitch spin | down | 14d | **weak** | -0.14 [-0.36 to +0.07] (381) | +0.17 (209) | 54% vs 60% | Toggle (▴/▾) |
+| Throwing more of a whiff pitch | up | 14d | **tested** | +0.35 [+0.15 to +0.54] (282) | +0.18 (101) | 46% vs 44% | Always (▲/▼) |
 
 ## Tested outside this file
 
@@ -116,5 +118,5 @@ Counts: drop 1, superseded 1, tested 13, weak 51.
   - EV90 up together with a stance change: +.059 OPS, n 42.
 - **Pitcher extras** (`trends_pitch.py`, 2026-12-15): secondary-pitch velocity, vertical and horizontal movement, secondary whiff%, and release height/side (arm slot) all came back weak or wrong-way. Not built.
 - **Earlier flags** (`trends_early.py`, 2026-12-16; report in `prospects-model/cache/statcast_early_report.txt`):
-  - *7-day window.* Fastball velocity up passes at 7 days: +0.44 / +0.33 ERA, 59% vs 47% improved, which is as strong as the 30-day version and fires up to three weeks sooner. Nothing else passes. Hitter batted-ball metrics can't be read at 7 days at all: a week is ~15-20 batted balls, under the 25 the window needs, which is the noise floor working as intended. For hitters, 14 days is the earliest read.
+  - *7-day window.* Fastball velocity up passes at 7 days and is now on the board as its own signal ('velo (7d)', in the pitcher table above); it steps aside when the 30-day velo flag fires. Nothing else passes. Hitter batted-ball metrics can't be read at 7 days at all: a week is ~15-20 batted balls, under the 25 the window needs, which is the noise floor working as intended. For hitters, 14 days is the earliest read.
   - *Hot and backed* (top 20% of 14-day results vs own level, matched on hotness): a hot hitter with a tested skill-up flag beat other hot hitters by +.022 OPS (2021-24) / +.017 (2025-26); hot with a skill-down flag trailed by −.020 / −.024. Same direction and size in both periods, but only ~135 / 60 such hitters, so the range touches zero: **weak**, not proven. Pitchers and 7-day hot streaks were too thin to read.

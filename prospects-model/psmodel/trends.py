@@ -234,6 +234,8 @@ METRICS = {
     "h_whiff_pct": _rate("H", ["whiffs"], "swings", -1, 100),
     "h_zcontact_pct": _rate("H", ["zcontact"], "zswings", 1, 100),
     "p_fb_speed": _fb("speed", 1),
+    # Velocity reads fast: graded on 7-day windows only (trends_early.py, 2026-12-16).
+    "p_fb_speed7": {**_fb("speed", 1), "windows": (7,)},
     "p_fb_spin": _fb("spin", 1),
     "p_fb_ivb": _fb("ivb", 1),
     "p_fb_ext": _fb("ext", 1),
@@ -497,7 +499,16 @@ def _buckets(values, k):
     return {key: min(k - 1, i * k // max(len(order), 1)) for i, (key, _) in enumerate(order)}
 
 
-def checkpoint_rows(season, cp_date, days, prior_tot, grade_min=True, metrics=None, windows=WINDOWS):
+def metric_windows(spec, windows=None):
+    """Windows a metric is graded on: its own "windows" if set (within `windows` when given), else
+    `windows` or the default WINDOWS."""
+    own = spec.get("windows")
+    if windows is None:
+        return tuple(own or WINDOWS)
+    return tuple(w for w in windows if w in own) if own else tuple(windows)
+
+
+def checkpoint_rows(season, cp_date, days, prior_tot, grade_min=True, metrics=None, windows=None):
     """One row per (player, metric, window) whose change is measurable at cp_date,
     using only days before cp_date for the change and the pre-level; the rest of
     the season (cp_date on) only for the graded improvement."""
@@ -522,7 +533,8 @@ def checkpoint_rows(season, cp_date, days, prior_tot, grade_min=True, metrics=No
             pre[(role, pid)] = {"pre": o_pre["ops" if role == "H" else "era"], "pre_n": o_pre["n"],
                                 "imp": imp, "imp2": imp2}
     rows = []
-    for win in windows:
+    per = {name: metric_windows(spec, windows) for name, spec in metrics.items()}
+    for win in sorted({w for ws in per.values() for w in ws}):
         wstart = _shift(cp_date, -win)
         window = sum_days(days, wstart, eve)
         before = sum_days(days, start, _shift(wstart, -1))
@@ -533,7 +545,7 @@ def checkpoint_rows(season, cp_date, days, prior_tot, grade_min=True, metrics=No
                     continue
                 base = baseline(prior_tot.get(g, {}).get(pid), before[g].get(pid))
                 for name, spec in metrics.items():
-                    if spec["role"] != role:
+                    if spec["role"] != role or win not in per[name]:
                         continue
                     ch = change(spec, wrec, base)
                     if ch is None:

@@ -17,7 +17,7 @@ NAMES = {
     "h_barrel_pct": "Barrel%", "h_sweet_pct": "Sweet-spot% (LA 8-32)",
     "h_pulled_air_pct": "Pulled air-ball%", "h_chase_pct": "Chase%",
     "h_whiff_pct": "Whiff%", "h_zcontact_pct": "Zone contact%",
-    "p_fb_speed": "Fastball velocity", "p_fb_spin": "Fastball spin",
+    "p_fb_speed": "Fastball velocity", "p_fb_speed7": "Fastball velocity (7-day read)", "p_fb_spin": "Fastball spin",
     "p_fb_ivb": "Fastball induced vertical break", "p_fb_ext": "Extension",
     "p_whiff_pct": "Whiff%", "p_csw_pct": "CSW% (called + swinging strikes)",
     "p_zone_pct": "Zone%", "p_chase_pct": "Chase% induced",
@@ -132,8 +132,8 @@ def build(cal):
         "back weak or wrong-way. Not built.",
         "- **Earlier flags** (`trends_early.py`, 2026-12-16; report in "
         "`prospects-model/cache/statcast_early_report.txt`):",
-        "  - *7-day window.* Fastball velocity up passes at 7 days: +0.44 / +0.33 ERA, 59% vs 47% "
-        "improved, which is as strong as the 30-day version and fires up to three weeks sooner. "
+        "  - *7-day window.* Fastball velocity up passes at 7 days and is now on the board as its own "
+        "signal ('velo (7d)', in the pitcher table above); it steps aside when the 30-day velo flag fires. "
         "Nothing else passes. Hitter batted-ball metrics can't be read at 7 days at all: a week is "
         "~15-20 batted balls, under the 25 the window needs, which is the noise floor working as "
         "intended. For hitters, 14 days is the earliest read.",

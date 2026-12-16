@@ -3,10 +3,10 @@ import unittest
 from psmodel import trends
 
 
-def pitch(code, zone, ptype="FF", speed=95.0, spin=2300.0, ivb=16.0, ext=6.5, **hit):
+def pitch(code, zone, ptype="FF", speed=95.0, spin=2300.0, ivb=16.0, ext=6.5, hb=5.0, **hit):
     e = {"isPitch": True, "details": {"code": code, "type": {"code": ptype}},
          "pitchData": {"zone": zone, "startSpeed": speed, "extension": ext,
-                       "breaks": {"spinRate": spin, "breakVerticalInduced": ivb}}}
+                       "breaks": {"spinRate": spin, "breakVerticalInduced": ivb, "breakHorizontal": hb}}}
     if hit:
         e["hitData"] = {"launchSpeed": hit["ev"], "launchAngle": hit["la"], "trajectory": hit["traj"],
                         "coordinates": {"coordX": hit["x"], "coordY": hit["y"]}}
@@ -280,3 +280,44 @@ class Evaluation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PitchTypeTests(unittest.TestCase):
+    """Secondary-pitch spin and the good-pitch mix gain (tested in trends_pitch.py, 2026-12-15)."""
+
+    def test_pitch_type_block_counts_spin_swings_whiffs(self):
+        g = {"gameData": {"datetime": {"officialDate": "2025-05-01"}},
+             "liveData": {"plays": {"allPlays": [play(1, 9, [
+                 pitch("S", 5, "SL", speed=86.0, spin=2500.0), pitch("F", 5, "SL", speed=86.0, spin=2600.0),
+                 pitch("B", 12, "SL", speed=86.0, spin=None), pitch("C", 5, "FF")])]}}}
+        pt = trends.day_records(g)["pitchers"]["9"]["pt"]
+        self.assertEqual(pt["SL"], [2, 5100.0, 2500.0 ** 2 + 2600.0 ** 2, 2, 1])   # spinless pitch skipped
+        self.assertEqual(pt["FF"], [1, 2300.0, 2300.0 ** 2, 0, 0])
+
+    @staticmethod
+    def _rec(pt):
+        return {"v": [0] * len(trends.P_FIELDS), "fb": {}, "mix": {}, "pt": pt}
+
+    def test_secondary_spin_change_uses_baselines_main_secondary(self):
+        sl = lambda n, m: [n, n * m, n * (m * m + 100.0 ** 2), 0, 0]      # mean m, sd 100
+        base = self._rec({"FF": sl(900, 2300.0), "SL": sl(300, 2400.0), "CH": sl(150, 1700.0)})
+        win = self._rec({"FF": sl(300, 2300.0), "SL": sl(100, 2550.0)})
+        ch = trends.change(trends.METRICS["p2_spin"], win, base)
+        self.assertEqual(ch["type"], "SL")
+        self.assertAlmostEqual(ch["delta"], 150.0)
+        self.assertAlmostEqual(ch["z"], 150.0 / (100.0 * (1 / 100 + 1 / 300) ** 0.5))
+        self.assertEqual(trends.flag(trends.METRICS["p2_spin"], ch, {"z": 3.0, "min": 76.15}), 1)
+
+    def test_mix_gain_counts_only_a_good_pitch(self):
+        lw = trends.LEAGUE_WHIFF["SL"]
+        def rec(ff, sl, sl_sw, sl_wh):
+            return self._rec({"FF": [ff, 0, 0, 0, 0], "SL": [sl, 0, 0, sl_sw, sl_wh]})
+        base, spec = rec(300, 100, 50, int(50 * lw) + 10), trends.METRICS["p_mix_gain_good"]
+        good = trends.change(spec, rec(100, 100, 40, int(40 * lw) + 10), base)   # SL 25% -> 50%, whiffs above league
+        self.assertEqual(good["type"], "SL")
+        self.assertAlmostEqual(good["delta"], 0.25)
+        bad = trends.change(spec, rec(100, 100, 40, 0), rec(300, 100, 50, 0))   # same gain, no whiffs
+        self.assertEqual(bad["delta"], 0.0)
+        lose = trends.change(spec, rec(200, 0, 0, 0), base)                       # biggest shift is a loss
+        self.assertEqual(lose["delta"], 0.0)
+        self.assertEqual(trends.flag(spec, good, {"z": 0.0, "min": 0.15}), 1)

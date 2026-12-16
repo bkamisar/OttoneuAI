@@ -838,7 +838,15 @@ tested on 230 real cases, the game-feed records on a real game, and the Savant p
 - Pitchers:
   - FB velocity up, 30-day: +.54 / +.25 ERA.
   - CSW% down: −.28 / −.27.
-  - Pitch-mix shift ≥ .10: +.19 / +.23.
+  - Throwing more of a whiff pitch: the pitch-type usage gain is 15+ points over 14 days, on a pitch whose
+    whiffs per swing beat the 2021–24 league rate for its type. +.35 / +.18 ERA.
+    - This replaced the plain pitch-mix shift (≥ .10: +.19 / +.23), which is now "superseded". It had
+      the same evidence but flagged 10× as many pitchers (164 vs 8 in the July 2026 replay).
+- Pitcher extras tested 2026-12-15 (`trends_pitch.py`), on the same grid and holdout:
+  - Secondary-pitch spin up: +.21 / +.20, 48% vs 42% improved, but the fit CI is −.01 to +.42, so it is
+    "weak" and not shown. It is the first candidate to regrade with 2027.
+  - Secondary velocity, movement and whiff%: nothing.
+  - Release height and side (arm slot): nothing.
 
 **Early evidence** (`data/statcast_early.json`; 2027 is the first true holdout):
 - Stance angle back toward last season's (drifted 10°+, came back 7°+): +.054 OPS, n 100, 66% improved vs 50%.

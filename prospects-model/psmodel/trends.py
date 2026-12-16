@@ -18,7 +18,11 @@ FB_FIELDS = ["n", "speed_sum", "speed_sq", "spin_sum", "spin_sq", "ivb_sum", "iv
 B_FIELDS = ["swings", "bs_sum", "sl_sum", "hard_sw", "sq_up", "blast"]   # Savant bat tracking, summed over competitive swings
 A_FIELDS = ["sw", "aa_sum", "adir_sum", "tilt_sum", "ideal_sum"]          # Savant swing path / attack angle, x competitive swings
 S_FIELDS = ["st_n", "foot_sum", "angle_sum", "depth_sum", "off_sum"]      # Savant batting stance, x the same swings
+PT_FIELDS = ["n", "spin_sum", "spin_sq", "sw", "wh"]   # per pitch type; pitches with speed, spin and both breaks
 FASTBALLS = ("FF", "SI", "FC")
+# Whiffs per swing by pitch type, 2021-24 (trends_pitch.league_whiff, 4 dp). A pitch "is good" above this.
+LEAGUE_WHIFF = {"CH": 0.3049, "CU": 0.3103, "FA": 0.0813, "FC": 0.2393, "FF": 0.2198, "FS": 0.3526,
+                "KC": 0.3321, "SI": 0.147, "SL": 0.3449, "ST": 0.329, "SV": 0.289}
 HARD_EV = 95.0
 PULL_DEG = 15.0
 
@@ -39,7 +43,7 @@ def _hitter(rec, pid):
 
 
 def _pitcher(rec, pid):
-    return rec["pitchers"].setdefault(pid, {"v": [0] * len(P_FIELDS), "fb": {}, "mix": {}})
+    return rec["pitchers"].setdefault(pid, {"v": [0] * len(P_FIELDS), "fb": {}, "mix": {}, "pt": {}})
 
 
 def _num(x):
@@ -100,8 +104,17 @@ def _add_pitch(rec, batter, pitcher, side, e):
         v[_PI["chases"]] += swing and out_zone
         if ptype:
             pr["mix"][ptype] = pr["mix"].get(ptype, 0) + 1
+        br = pd.get("breaks") or {}
+        spin = _num(br.get("spinRate"))
+        if (ptype and spin is not None and _num(pd.get("startSpeed")) is not None
+                and _num(br.get("breakVerticalInduced")) is not None and _num(br.get("breakHorizontal")) is not None):
+            pt = pr["pt"].setdefault(ptype, [0] * len(PT_FIELDS))
+            pt[0] += 1
+            pt[1] += spin
+            pt[2] += spin * spin
+            pt[3] += swing
+            pt[4] += whiff
         if ptype in FASTBALLS:
-            br = pd.get("breaks") or {}
             vals = [_num(pd.get("startSpeed")), _num(br.get("spinRate")),
                     _num(br.get("breakVerticalInduced")), _num(pd.get("extension"))]
             if vals[0] is not None:
@@ -166,6 +179,14 @@ def merge_day(a, b):
             pa["fb"][t] = _add_vec(pa["fb"][t], vec) if t in pa["fb"] else list(vec)
         for t, n in pb["mix"].items():
             pa["mix"][t] = pa["mix"].get(t, 0) + n
+        pa["pt"] = _merge_pt(pa.get("pt") or {}, pb.get("pt") or {})
+    return out
+
+
+def _merge_pt(a, b):
+    out = {t: list(v) for t, v in a.items()}
+    for t, vec in b.items():
+        out[t] = _add_vec(out[t], vec) if t in out else list(vec)
     return out
 
 
@@ -221,6 +242,9 @@ METRICS = {
     "p_zone_pct": _rate("P", ["zone"], "pitches", 1, 200),
     "p_chase_pct": _rate("P", ["chases"], "ooz", 1, 100),
     "p_mix_shift": {"role": "P", "kind": "mix", "better": 0, "base_min": 200},
+    # main secondary pitch's spin; usage gain of an above-league-whiff pitch (pitch-type block, 2021+)
+    "p2_spin": {"role": "P", "kind": "sec", "better": 1, "base_min": 100},
+    "p_mix_gain_good": {"role": "P", "kind": "mixgood", "better": 0, "base_min": 200},
     # Savant bat tracking (2024+): averages come without a spread, so no z-score
     "b_bat_speed": {"role": "B", "kind": "avg", "n": "swings", "sum": "bs_sum", "better": 1, "base_min": 100},
     "b_swing_length": {"role": "B", "kind": "avg", "n": "swings", "sum": "sl_sum", "better": 0, "base_min": 100},
@@ -313,12 +337,43 @@ def _shares(rec):
     return ({t: c / tot for t, c in mix.items()} if tot else {}), tot
 
 
+def secondary_type(rec):
+    """Most-thrown non-fastball in the pitch-type block (ties: later type code), or None."""
+    pt = {t: v for t, v in ((rec or {}).get("pt") or {}).items() if t not in FASTBALLS}
+    return max(pt, key=lambda t: (pt[t][0], t)) if pt else None
+
+
+def _mix_good(spec, window_rec, base_rec):
+    pb, pw = base_rec.get("pt") or {}, window_rec.get("pt") or {}
+    nb, nw = sum(v[0] for v in pb.values()), sum(v[0] for v in pw.values())
+    if nb < spec["base_min"] or nw < spec["base_min"] / 2:
+        return None
+    share = lambda pt, t, n: (pt[t][0] if t in pt else 0) / n
+    t = max(set(pb) | set(pw), key=lambda t: (abs(share(pw, t, nw) - share(pb, t, nb)), t))
+    d = share(pw, t, nw) - share(pb, t, nb)
+    sw = (pw[t][3] if t in pw else 0) + (pb[t][3] if t in pb else 0)
+    wh = (pw[t][4] if t in pw else 0) + (pb[t][4] if t in pb else 0)
+    good = sw >= 30 and t in LEAGUE_WHIFF and wh / sw > LEAGUE_WHIFF[t]
+    return {"delta": d if d > 0 and good else 0.0, "z": None, "n_w": nw, "n_b": nb, "type": t}
+
+
 def change(spec, window_rec, base_rec):
     """{"delta", "z", "n_w", "n_b"} (plus "type" for mix), or None when either
     sample is too small: baseline under base_min, window under half of it."""
     if window_rec is None or base_rec is None:
         return None
     lo = spec["base_min"]
+    if spec["kind"] == "mixgood":
+        return _mix_good(spec, window_rec, base_rec)
+    if spec["kind"] == "sec":
+        t = secondary_type(base_rec)
+        vb = (base_rec.get("pt") or {}).get(t)
+        vw = (window_rec.get("pt") or {}).get(t)
+        if not vb or not vw or vb[0] < lo or vw[0] < lo / 2:
+            return None
+        mb, mw = vb[1] / vb[0], vw[1] / vw[0]
+        se = _sd(vb[0], vb[1], vb[2]) * (1.0 / vw[0] + 1.0 / vb[0]) ** 0.5
+        return {"delta": mw - mb, "z": (mw - mb) / se, "n_w": vw[0], "n_b": vb[0], "type": t} if se else None
     if spec["kind"] == "mix":
         sb, nb = _shares(base_rec)
         sw, nw = _shares(window_rec)
@@ -352,7 +407,7 @@ def flag(spec, ch, cut):
     return the sign of the change; a pitch-mix shift returns +1 when big enough."""
     if not ch:
         return 0
-    if spec["kind"] == "mix":
+    if spec["kind"] in ("mix", "mixgood"):
         return 1 if ch["delta"] >= cut["min"] else 0
     if (ch["z"] is not None and abs(ch["z"]) < cut["z"]) or abs(ch["delta"]) < cut["min"]:
         return 0
@@ -371,7 +426,7 @@ def _merge_p(a, b):
     mix = dict(a["mix"])
     for t, n in b["mix"].items():
         mix[t] = mix.get(t, 0) + n
-    return {"v": _add_vec(a["v"], b["v"]), "fb": fb, "mix": mix}
+    return {"v": _add_vec(a["v"], b["v"]), "fb": fb, "mix": mix, "pt": _merge_pt(a.get("pt") or {}, b.get("pt") or {})}
 
 
 def baseline(prior, before):

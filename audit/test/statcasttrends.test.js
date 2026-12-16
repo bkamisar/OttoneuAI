@@ -128,3 +128,11 @@ test('risers view shows at most 2 watch badges and no stance watch beside stance
   const row = plainJs(e.call('stRisersView', flags, () => '', 'ALL', 1))[0];
   assert.deepStrictEqual(row.badges, ['↺ back', '△ a_attack_angle', '△ a_swing_tilt']);
 });
+
+test('pitcher badges: secondary spin and good-pitch mix gain read naturally', () => {
+  const e = withTrends();
+  assert.strictEqual(e.call('stBadgeText', { tier: 'tested', metric: 'p2_spin', dir: 1, delta: 121.6, type: 'SL', win: 30 },
+    { real_pct: 0.48, base_pct: 0.42 }), '▲ SL spin +122 rpm (real 48% vs 42%)');
+  assert.strictEqual(e.call('stBadgeText', { tier: 'tested', metric: 'p_mix_gain_good', dir: 1, delta: 0.183, type: 'ST', win: 14 },
+    { real_pct: 0.46, base_pct: 0.44 }), '▲ throwing more ST (a whiff pitch) +18.3 pts (real 46% vs 44%)');
+});

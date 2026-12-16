@@ -67,7 +67,7 @@ function sdHitter_(rec, id) {
   return rec.hitters[id] || (rec.hitters[id] = { v: sdZeros_(SD_H_FIELDS.length), evs: [] });
 }
 function sdPitcher_(rec, id) {
-  return rec.pitchers[id] || (rec.pitchers[id] = { v: sdZeros_(SD_P_FIELDS.length), fb: {}, mix: {} });
+  return rec.pitchers[id] || (rec.pitchers[id] = { v: sdZeros_(SD_P_FIELDS.length), fb: {}, mix: {}, pt: {} });
 }
 function sdInc_(v, fields, name, x) { v[fields.indexOf(name)] += x ? (x === true ? 1 : x) : 0; }
 
@@ -118,8 +118,14 @@ function sdAddPitch_(rec, batter, pitcher, side, e) {
     sdInc_(v, P, 'ooz', outZone);
     sdInc_(v, P, 'chases', swing && outZone);
     if (ptype) pr.mix[ptype] = (pr.mix[ptype] || 0) + 1;
+    var br = pd.breaks || {}, spin = sdNum_(br.spinRate);
+    // pitch-type block: [n, spin_sum, spin_sq, swings, whiffs] for pitches with speed, spin and both breaks
+    if (ptype && spin !== null && sdNum_(pd.startSpeed) !== null && sdNum_(br.breakVerticalInduced) !== null &&
+        sdNum_(br.breakHorizontal) !== null) {
+      var pt = pr.pt[ptype] || (pr.pt[ptype] = [0, 0, 0, 0, 0]);
+      pt[0] += 1; pt[1] += spin; pt[2] += spin * spin; pt[3] += swing ? 1 : 0; pt[4] += whiff ? 1 : 0;
+    }
     if (SD_FASTBALLS[ptype]) {
-      var br = pd.breaks || {};
       var vals = [sdNum_(pd.startSpeed), sdNum_(br.spinRate), sdNum_(br.breakVerticalInduced), sdNum_(pd.extension)];
       if (vals[0] !== null) {
         var fb = pr.fb[ptype] || (pr.fb[ptype] = sdZeros_(SD_FB_FIELDS.length));
@@ -172,6 +178,8 @@ function sdMergePlayers_(dst, src) {
     a.v = sdAddVec_(a.v, b.v);
     Object.keys(b.fb).forEach(function (t) { a.fb[t] = a.fb[t] ? sdAddVec_(a.fb[t], b.fb[t]) : b.fb[t].slice(); });
     Object.keys(b.mix).forEach(function (t) { a.mix[t] = (a.mix[t] || 0) + b.mix[t]; });
+    a.pt = a.pt || {};
+    Object.keys(b.pt || {}).forEach(function (t) { a.pt[t] = a.pt[t] ? sdAddVec_(a.pt[t], b.pt[t]) : b.pt[t].slice(); });
   });
   return dst;
 }

@@ -28,6 +28,8 @@ Z_GRID = [1.5, 2.0, 2.5, 3.0]
 MIN_MULT = [0.5, 1.0, 1.5]          # x the spread (sd) of that metric's changes in the fit seasons
 MIX_MIN = [0.05, 0.10, 0.15]        # usage-share shift for a pitch-mix flag
 MIN_FLAGS_PER_SEASON = 30
+# Same evidence with a tenth of the flags (trends_pitch.py, 2026-12-15): show only the filtered signal.
+SUPERSEDED = {"p_mix_shift": "p_mix_gain_good"}
 BAT_FIT, BAT_HOLD = [2024], [2025, 2026]
 SAVANT_ROLES = ("B", "A", "S")   # Savant bat tracking starts in 2024: thin, and reported as such
 REPORT = os.path.join(http.CACHE_DIR, "statcast_trends_report.txt")
@@ -66,7 +68,7 @@ def _index(rows):
 
 def _cuts(name, fit_cell_rows):
     spec = trends.METRICS[name]
-    if spec["kind"] == "mix":
+    if spec["kind"] in ("mix", "mixgood"):
         return [{"z": 0.0, "min": m} for m in MIX_MIN]
     deltas = [r["delta"] for r in fit_cell_rows]
     sd = statistics.pstdev(deltas) if len(deltas) > 1 else 0.0
@@ -74,7 +76,7 @@ def _cuts(name, fit_cell_rows):
 
 
 def _directions(spec):
-    return [1] if spec["kind"] == "mix" else [1, -1]
+    return [1] if spec["kind"] in ("mix", "mixgood") else [1, -1]
 
 
 def calibrate(fit_rows, hold_rows):
@@ -186,6 +188,10 @@ def main():
     fit_rows = [r for s in FIT for r in season_rows(s, a.force)] + _bat_rows(BAT_FIT)
     hold_rows = [r for s in HOLD for r in season_rows(s, a.force)] + _bat_rows(BAT_HOLD)
     cal = calibrate(fit_rows, hold_rows)
+    for old, new in SUPERSEDED.items():     # the board shows only "tested"; keep the old numbers for reference
+        if cal.get(new, {}).get("up", {}).get("verdict") == "tested" and cal.get(old, {}).get("up", {}).get("verdict") == "tested":
+            cal[old]["up"]["verdict"] = "superseded"
+            cal[old]["up"]["by"] = new
     text = report(cal, len(fit_rows), len(hold_rows))
     with open(REPORT, "w", encoding="utf-8") as fh:
         fh.write(text)

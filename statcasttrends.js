@@ -15,6 +15,10 @@ var ST_B_FIELDS = ['swings', 'bs_sum', 'sl_sum', 'hard_sw', 'sq_up', 'blast'];
 var ST_A_FIELDS = ['sw', 'aa_sum', 'adir_sum', 'tilt_sum', 'ideal_sum'];
 var ST_S_FIELDS = ['st_n', 'foot_sum', 'angle_sum', 'depth_sum', 'off_sum'];
 var ST_FASTBALLS = ['FF', 'SI', 'FC'];
+var ST_PT_FIELDS = ['n', 'spin_sum', 'spin_sq', 'sw', 'wh'];   // per pitch type (= trends.PT_FIELDS)
+// Whiffs per swing by pitch type, 2021-24 (= trends.LEAGUE_WHIFF). A pitch "is good" above this.
+var ST_LEAGUE_WHIFF = { CH: 0.3049, CU: 0.3103, FA: 0.0813, FC: 0.2393, FF: 0.2198, FS: 0.3526,
+  KC: 0.3321, SI: 0.147, SL: 0.3449, ST: 0.329, SV: 0.289 };
 var ST_Q90_SPREAD_MULT = 3.0;
 
 function stRate_(role, num, den, better, baseMin) {
@@ -50,6 +54,8 @@ var ST_METRICS = {
   p_zone_pct: stRate_('P', ['zone'], 'pitches', 1, 200),
   p_chase_pct: stRate_('P', ['chases'], 'ooz', 1, 100),
   p_mix_shift: { role: 'P', kind: 'mix', better: 0, base_min: 200 },
+  p2_spin: { role: 'P', kind: 'sec', better: 1, base_min: 100 },
+  p_mix_gain_good: { role: 'P', kind: 'mixgood', better: 0, base_min: 200 },
   b_bat_speed: stAvg_('B', 'swings', 'bs_sum', 1),
   b_swing_length: stAvg_('B', 'swings', 'sl_sum', 0),
   b_hard_swing_pct: stRate_('B', ['hard_sw'], 'swings', 1, 100),
@@ -136,11 +142,48 @@ function stShares_(rec) {
   return [out, tot];
 }
 
+// Most-thrown non-fastball in the pitch-type block (ties: later type code), or null.
+function stSecondaryType(rec) {
+  var pt = (rec && rec.pt) || {}, best = null;
+  Object.keys(pt).forEach(function (t) {
+    if (ST_FASTBALLS.indexOf(t) >= 0) return;
+    if (best === null || pt[t][0] > pt[best][0] || (pt[t][0] === pt[best][0] && t > best)) best = t;
+  });
+  return best;
+}
+
+function stMixGood_(spec, w, b) {
+  var pb = b.pt || {}, pw = w.pt || {}, nb = 0, nw = 0, types = {};
+  Object.keys(pb).forEach(function (t) { nb += pb[t][0]; types[t] = true; });
+  Object.keys(pw).forEach(function (t) { nw += pw[t][0]; types[t] = true; });
+  if (nb < spec.base_min || nw < spec.base_min / 2) return null;
+  var share = function (pt, t, n) { return (pt[t] ? pt[t][0] : 0) / n; };
+  var best = null, bestA = -1;
+  Object.keys(types).forEach(function (t) {
+    var a = Math.abs(share(pw, t, nw) - share(pb, t, nb));
+    if (a > bestA || (a === bestA && t > best)) { best = t; bestA = a; }
+  });
+  var d = share(pw, best, nw) - share(pb, best, nb);
+  var sw = (pw[best] ? pw[best][3] : 0) + (pb[best] ? pb[best][3] : 0);
+  var wh = (pw[best] ? pw[best][4] : 0) + (pb[best] ? pb[best][4] : 0);
+  var good = sw >= 30 && ST_LEAGUE_WHIFF[best] !== undefined && wh / sw > ST_LEAGUE_WHIFF[best];
+  return { delta: d > 0 && good ? d : 0, z: null, n_w: nw, n_b: nb, type: best };
+}
+
 // {delta, z, n_w, n_b[, type]} or null when either sample is too small.
 function stChange(name, windowRec, baseRec) {
   var spec = ST_METRICS[name];
   if (!windowRec || !baseRec) return null;
   var lo = spec.base_min;
+  if (spec.kind === 'mixgood') return stMixGood_(spec, windowRec, baseRec);
+  if (spec.kind === 'sec') {
+    var st = stSecondaryType(baseRec);
+    var sb = st ? (baseRec.pt || {})[st] : null, sw2 = st ? (windowRec.pt || {})[st] : null;
+    if (!sb || !sw2 || sb[0] < lo || sw2[0] < lo / 2) return null;
+    var mb = sb[1] / sb[0], mw = sw2[1] / sw2[0];
+    var sse = stSd_(sb[0], sb[1], sb[2]) * Math.sqrt(1 / sw2[0] + 1 / sb[0]);
+    return sse ? { delta: mw - mb, z: (mw - mb) / sse, n_w: sw2[0], n_b: sb[0], type: st } : null;
+  }
   if (spec.kind === 'mix') {
     var b = stShares_(baseRec), w = stShares_(windowRec);
     if (b[1] < lo || w[1] < lo / 2) return null;
@@ -175,7 +218,7 @@ function stChange(name, windowRec, baseRec) {
 function stFlag(name, ch, cut) {
   var spec = ST_METRICS[name];
   if (!ch) return 0;
-  if (spec.kind === 'mix') return ch.delta >= cut.min ? 1 : 0;
+  if (spec.kind === 'mix' || spec.kind === 'mixgood') return ch.delta >= cut.min ? 1 : 0;
   if ((ch.z !== null && ch.z !== undefined && Math.abs(ch.z) < cut.z) || Math.abs(ch.delta) < cut.min) return 0;
   var s = ch.delta > 0 ? 1 : -1;
   return spec.better === -1 ? -s : s;
@@ -195,6 +238,8 @@ function stAdd(a, b) {
     Object.keys(b.fb || {}).forEach(function (t) { out.fb[t] = out.fb[t] ? stAddVec_(out.fb[t], b.fb[t]) : b.fb[t].slice(); });
     out.mix = JSON.parse(JSON.stringify(a.mix || {}));
     Object.keys(b.mix || {}).forEach(function (t) { out.mix[t] = (out.mix[t] || 0) + b.mix[t]; });
+    out.pt = JSON.parse(JSON.stringify(a.pt || {}));
+    Object.keys(b.pt || {}).forEach(function (t) { out.pt[t] = out.pt[t] ? stAddVec_(out.pt[t], b.pt[t]) : b.pt[t].slice(); });
   }
   return out;
 }
@@ -223,6 +268,12 @@ function stSubtract(season, win, role) {
       var c = season.mix[t] - ((win.mix || {})[t] || 0);
       if (c > 0) out.mix[t] = c;
     });
+    out.pt = {};
+    Object.keys(season.pt || {}).forEach(function (t) {
+      var w = (win.pt || {})[t];
+      var vec = w ? season.pt[t].map(function (x, i) { return x - w[i]; }) : season.pt[t].slice();
+      if (vec[0] > 0) out.pt[t] = vec;
+    });
   }
   return out;
 }
@@ -245,7 +296,7 @@ var ST_LABELS = {
   h_chase_pct: ['chase%', 'pts'], h_whiff_pct: ['whiff%', 'pts'], h_zcontact_pct: ['zone contact%', 'pts'],
   p_fb_speed: ['velo', 'mph'], p_fb_spin: ['FB spin', 'rpm'], p_fb_ivb: ['FB rise', 'in'], p_fb_ext: ['extension', 'ft'],
   p_whiff_pct: ['whiff%', 'pts'], p_csw_pct: ['CSW%', 'pts'], p_zone_pct: ['zone%', 'pts'], p_chase_pct: ['chase%', 'pts'],
-  p_mix_shift: ['pitch mix', 'pts'], b_bat_speed: ['bat speed', 'mph'], b_swing_length: ['swing length', 'ft'],
+  p_mix_shift: ['pitch mix', 'pts'], p2_spin: ['spin', 'rpm'], p_mix_gain_good: ['more', 'pts'], b_bat_speed: ['bat speed', 'mph'], b_swing_length: ['swing length', 'ft'],
   b_hard_swing_pct: ['hard-swing%', 'pts'], b_squared_up_pct: ['squared-up%', 'pts'], b_blast_pct: ['blast%', 'pts'],
   a_attack_angle: ['attack angle', '°'], a_attack_direction: ['attack direction', '°'], a_swing_tilt: ['swing tilt', '°'],
   a_ideal_aa_pct: ['ideal attack angle%', 'pts'], s_foot_sep: ['foot separation', 'in'], s_stance_angle: ['stance angle', '°'],
@@ -260,9 +311,13 @@ function stBadgeText(flag, cal) {
   if (flag.text && flag.tier === 'early') return flag.text;
   var lab = ST_LABELS[flag.metric] || [flag.metric, ''];
   var unit = lab[1], kind = ST_METRICS[flag.metric].kind;
-  var x = (kind === 'rate' || kind === 'mix') ? flag.delta * 100 : flag.delta;
+  var x = (kind === 'rate' || kind === 'mix' || kind === 'mixgood') ? flag.delta * 100 : flag.delta;
   var num = stSigned_(x, unit === 'rpm' ? 0 : 1) + (unit === '°' ? '°' : ' ' + unit);
-  var what = flag.metric === 'p_mix_shift' ? lab[0] + ': ' + (flag.type || '?') + ' ' + num : lab[0] + ' ' + num;
+  var tp = flag.type || '?', what;
+  if (flag.metric === 'p_mix_shift') what = lab[0] + ': ' + tp + ' ' + num;
+  else if (flag.metric === 'p2_spin') what = tp + ' spin ' + num;                       // "SL spin +120 rpm"
+  else if (flag.metric === 'p_mix_gain_good') what = 'throwing more ' + tp + ' (a whiff pitch) ' + num;
+  else what = lab[0] + ' ' + num;
   if (flag.tier === 'watch') return (flag.dir > 0 ? '△ ' : '▽ ') + what + ' (untested)';
   var tail = cal ? ' (real ' + Math.round(100 * cal.real_pct) + '% vs ' + Math.round(100 * cal.base_pct) + '%)' : '';
   return (flag.dir > 0 ? '▲ ' : '▼ ') + what + tail;

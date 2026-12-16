@@ -801,3 +801,57 @@ offseason cut rows show $0 (last carried salary used); commissioner rows read `a
 **Accepted approximations:** per-season production lines (two stints on one team in a season are
 combined and flagged); moves are evaluated one at a time (impacts don't sum); buildStandings doesn't
 split ties into half points.
+
+## 10. Rolling Statcast trends (Hot board: Skill risers / fallers)
+
+**Question:** has a player's underlying skill changed in the last 14 or 30 days, and has a change like that
+historically carried into rest-of-season results?
+
+**Data.** Player-day count records (never averages, so any window is the sum of its days) from MLB game feeds,
+built daily by `scripts/statcastdaily.gs`. Savant bat tracking, swing path and stance boards are pulled
+weekly for the window and the before-window. Live files go in `data/statcast/`. The Python side is in
+`prospects-model/psmodel/trends.py` and `savant_bat.py`, and the JS mirror is `statcasttrends.js`. Parity is
+tested on 230 real cases, the game-feed records on a real game, and the Savant parsers on real boards.
+
+**Signal.** Window vs the player's own baseline (prior season plus this season before the window):
+- z = delta / se, flagged when |z| ≥ cut.z and |delta| ≥ cut.min;
+- EV90's se uses 3× the baseline Q95–Q85 spread;
+- the pitch-mix shift is the largest change in usage share.
+
+**Calibration** (`trends_run.py` writes `data/statcast_calibration.json`):
+- 8 checkpoints a season (May 1 to Aug 15).
+- Grid over z and min. Fit 2021–24, holdout 2025–26; Savant boards fit on 2024, holdout 2025–26.
+- Outcome: rest-of-season OPS change (ERA drop for pitchers) vs the pre-level. Graded against matched
+  unflagged controls (same season, checkpoint, metric, window, pre-level quintile, sample tercile).
+- "Tested" needs:
+  - a fit CI that excludes 0;
+  - a holdout that keeps at least 1/3 of the fit lift;
+  - holdout n ≥ 40.
+
+**Tested** (fit / holdout lift):
+- Hitters:
+  - EV90 up, 30-day: +.032 / +.029 OPS.
+  - EV90 down: −.015 / −.013.
+  - Bat speed up, 14-day: +.029 / +.015.
+  - Hard-swing% up: +.040 / +.021.
+  - Smaller: avg EV, LA down, hard-hit% up, barrel% down, whiff% down.
+- Pitchers:
+  - FB velocity up, 30-day: +.54 / +.25 ERA.
+  - CSW% down: −.28 / −.27.
+  - Pitch-mix shift ≥ .10: +.19 / +.23.
+
+**Early evidence** (`data/statcast_early.json`; 2027 is the first true holdout):
+- Stance angle back toward last season's (drifted 10°+, came back 7°+): +.054 OPS, n 100, 66% improved vs 50%.
+  - +.092 when last season's OPS beat this season's by .050+.
+  - Drifting further away: −.024.
+- EV90 up together with a stance change: +.059, n 42.
+
+**Untested.** Attack angle, swing tilt, attack direction, ideal-AA%, foot separation, stance angle, depth and
+plate distance alone are all weak. They show as △/▽ only when 30-day results moved the same way
+(OPS ±.050 / ERA ±1.00, ≥ 40 PA / 30 outs), at most 2 per player.
+
+**Known gaps.**
+- Average EV runs 0–1.5 mph under Savant (Savant imputes untracked balls). Harmless, since changes are measured
+  against the same source.
+- No Savant bat data before April 2024.
+- A game-feed correction after the daily run is not reflected in season totals (a rerun of a date is a no-op).

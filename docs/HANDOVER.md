@@ -30,32 +30,31 @@ For a new Claude Code chat picking up this project. Read this file first, then `
    - (f) **Other leagues' prices**: `data/avg_salaries.csv` (Ottoneu average salaries, ~24 similar 4x4
      leagues) and an "Other leagues" column on roster + targets. Display only.
 
-## Rolling Statcast trends (in progress, 2026-12-15)
+## Rolling Statcast trends (built 2026-12-15; goes live Opening Day 2027)
 
 - **Spec:** `docs/superpowers/specs/2026-12-15-statcast-trends-design.md`
 - **Plan:** `docs/superpowers/plans/2026-12-15-statcast-trends.md` (see its "Amendments" section)
-- **Ledger:** `.superpowers/sdd/2026-12-15-statcast-trends/progress.md` (git-ignored; rulings are there)
+- **Method and results:** the "Rolling Statcast trends" section of MODEL.md
 
-**Done (Tasks 1-5 plus extras):**
-- Player-day records from the game-feed cache, 2020-26.
-- Flag rule, 27 metrics.
-- Calibration on 2021-24, holdout 2025-26, in `data/statcast_calibration.json`.
-- Savant bat tracking, swing path and stance, fetched at 10s intervals (cached).
-- An early-evidence tier in `data/statcast_early.json`.
+**What it does:** `hot.html` gets a View switch (Production / Skill risers / Skill fallers) and a "skills"
+chip on production rows. Each player's last 14/30 days are compared with their own baseline (last season
+plus this season before the window). Three tiers:
+- tested: ▲/▼ with "real X% vs Y%";
+- early evidence: ↺ stance back toward last year's, ★ EV90 up with a stance change;
+- untested: △/▽, shown only when results moved the same way.
 
-**Tested signals:**
-- **Hitters:** EV90 up/down, bat speed up, hard-swing rate up.
-- **Pitchers:** FB velocity up, pitch-mix shift, CSW% down.
+To see it now, open `hot.html?replay=1` (the 2026-07-15 replay; Tatis shows the stance-return badge).
 
-**Early evidence (2027 is the holdout):**
-- Stance angle returning toward last season's: +.054 OPS; +.092 when last season was better.
-- EV90 up with a stance change.
+**User's steps before Opening Day 2027:**
+1. Paste `scripts/statcastdaily.gs` into the Apps Script project (same project as updaters.gs).
+2. Run `statcastDailyTest()` once. It logs 2026-07-12 and pushes nothing.
+3. Add triggers: daily about 7am ET on `statcastDaily`, weekly on Monday about 8am ET on `statcastWeekly`
+   (12 Savant requests, 10 s apart).
+4. `data/statcast/baseline_2027.json` is already built. Next winter, run
+   `python trends_live_files.py --baseline 2028`.
 
-**Swing path, stance and the other metrics** on their own are weak: show as untested.
-
-**Next: Tasks 6-10.** Live baseline/replay files, the JS flag rule with a parity test, the Apps Script daily
-job plus a weekly Savant job (bat, swing path and stance: 6 requests a week, 10 s apart), the Hot board
-badges and Risers/Fallers view, then docs. These are mostly mechanical.
+**Grading in 2027:** `python trends_run.py --seasons 2027` regrades the signals on 2027 data. The early-evidence
+tier is the one to watch: 2027 is its first true holdout.
 
 ## Open items, in priority order
 

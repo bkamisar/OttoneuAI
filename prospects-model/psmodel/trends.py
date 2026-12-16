@@ -15,6 +15,7 @@ H_FIELDS = ["pa", "ab", "h", "d2", "d3", "hr", "bb", "hbp", "sf",
 P_FIELDS = ["bf", "outs", "er", "h", "bb", "hbp", "k",
             "pitches", "swings", "whiffs", "called", "zone", "ooz", "chases"]
 FB_FIELDS = ["n", "speed_sum", "speed_sq", "spin_sum", "spin_sq", "ivb_sum", "ivb_sq", "ext_sum", "ext_sq"]
+B_FIELDS = ["swings", "bs_sum", "sl_sum", "hard_sw", "sq_up", "blast"]   # Savant bat tracking, summed over competitive swings
 FASTBALLS = ("FF", "SI", "FC")
 HARD_EV = 95.0
 PULL_DEG = 15.0
@@ -26,6 +27,7 @@ _P_BOX = [("bf", "battersFaced"), ("outs", "outs"), ("er", "earnedRuns"), ("h", 
           ("bb", "baseOnBalls"), ("hbp", "hitByPitch"), ("k", "strikeOuts")]
 _HI = {f: i for i, f in enumerate(H_FIELDS)}
 _PI = {f: i for i, f in enumerate(P_FIELDS)}
+_BI = {f: i for i, f in enumerate(B_FIELDS)}
 
 
 def _hitter(rec, pid):
@@ -215,12 +217,22 @@ METRICS = {
     "p_zone_pct": _rate("P", ["zone"], "pitches", 1, 200),
     "p_chase_pct": _rate("P", ["chases"], "ooz", 1, 100),
     "p_mix_shift": {"role": "P", "kind": "mix", "better": 0, "base_min": 200},
+    # Savant bat tracking (2024+): averages come without a spread, so no z-score
+    "b_bat_speed": {"role": "B", "kind": "avg", "n": "swings", "sum": "bs_sum", "better": 1, "base_min": 100},
+    "b_swing_length": {"role": "B", "kind": "avg", "n": "swings", "sum": "sl_sum", "better": 0, "base_min": 100},
+    "b_hard_swing_pct": _rate("B", ["hard_sw"], "swings", 1, 100),
+    "b_squared_up_pct": _rate("B", ["sq_up"], "swings", 1, 100),
+    "b_blast_pct": _rate("B", ["blast"], "swings", 1, 100),
 }
-Q90_SE = 1.71   # sd multiple for the standard error of a normal 90th percentile
+# EV90 noise: the standard error of a 90th percentile is about sqrt(.09/n) / density,
+# and the density near it is ~0.10 / (Q95 - Q85); so se ~= 3 * (Q95 - Q85) / sqrt(n).
+# The baseline's own upper-tail spread is used (the whole-sample sd was far too wide:
+# EV is bimodal, and EV90 never flagged in the first calibration run).
+Q90_SPREAD_MULT = 3.0
 
 
 def _fields(role):
-    return _HI if role == "H" else _PI
+    return {"H": _HI, "P": _PI, "B": _BI}[role]
 
 
 def primary_fb(rec):
@@ -230,9 +242,10 @@ def primary_fb(rec):
     return best if mix.get(best, 0) > 0 else None
 
 
-def _q90(xs):
+def _quantile(xs, q):
+    """Linear interpolation at q*(n-1) on the sorted sample (JS mirrors this exactly)."""
     s = sorted(xs)
-    pos = 0.9 * (len(s) - 1)
+    pos = q * (len(s) - 1)
     lo = int(pos)
     hi = min(lo + 1, len(s) - 1)
     return s[lo] + (s[hi] - s[lo]) * (pos - lo)
@@ -261,12 +274,16 @@ def metric_value(spec, rec, fb_type=None):
             return None, 0, None
         s, sq = rec["v"][f[spec["sum"]]], rec["v"][f[spec["sq"]]]
         return s / n, n, _sd(n, s, sq)
+    if k == "avg":
+        f = _fields(spec["role"])
+        n = rec["v"][f[spec["n"]]]
+        return (rec["v"][f[spec["sum"]]] / n, n, None) if n else (None, 0, None)
     if k == "q90":
         evs = rec.get("evs") or []
         if not evs:
             return None, 0, None
         n = len(evs)
-        return _q90(evs), n, _sd(n, sum(evs), sum(x * x for x in evs))
+        return _quantile(evs, 0.9), n, None
     if k == "fb":
         t = fb_type or primary_fb(rec)
         vec = (rec.get("fb") or {}).get(t) if t else None
@@ -301,11 +318,16 @@ def change(spec, window_rec, base_rec):
     vw, nw, _ = metric_value(spec, window_rec, fbt)
     if vb is None or vw is None or nb < lo or nw < lo / 2:
         return None
+    if spec["kind"] == "avg":
+        return {"delta": vw - vb, "z": None, "n_w": nw, "n_b": nb}
     inv = 1.0 / nw + 1.0 / nb
     if spec["kind"] == "rate":
         se = (vb * (1 - vb) * inv) ** 0.5
+    elif spec["kind"] == "q90":
+        evs = base_rec.get("evs") or []
+        se = Q90_SPREAD_MULT * (_quantile(evs, 0.95) - _quantile(evs, 0.85)) * inv ** 0.5
     else:
-        se = (Q90_SE if spec["kind"] == "q90" else 1.0) * sdb * inv ** 0.5
+        se = sdb * inv ** 0.5
     if not se:
         return None
     d = vw - vb
@@ -319,7 +341,7 @@ def flag(spec, ch, cut):
         return 0
     if spec["kind"] == "mix":
         return 1 if ch["delta"] >= cut["min"] else 0
-    if abs(ch["z"]) < cut["z"] or abs(ch["delta"]) < cut["min"]:
+    if (ch["z"] is not None and abs(ch["z"]) < cut["z"]) or abs(ch["delta"]) < cut["min"]:
         return 0
     s = 1 if ch["delta"] > 0 else -1
     return -s if spec["better"] == -1 else s
@@ -343,7 +365,11 @@ def baseline(prior, before):
     """Prior-season record plus this season's record before the window (either may be None)."""
     if prior is None or before is None:
         return copy.deepcopy(prior if prior is not None else before)
-    return _merge_p(prior, before) if "fb" in prior else _merge_h(prior, before)
+    if "fb" in prior:
+        return _merge_p(prior, before)
+    if "evs" in prior:
+        return _merge_h(prior, before)
+    return {"v": _add_vec(prior["v"], before["v"])}     # Savant bat-tracking record
 
 
 def sum_days(days, start, end):
@@ -508,6 +534,7 @@ def grade(rows, metric, win, cut, sign, boot=1000, seed=0):
 
 
 HOLD_MIN_N = 40
+HOLD_KEEP = 1 / 3     # the holdout must keep at least a third of the fit lift (same sign alone is a coin flip)
 
 
 def verdict(fit, hold, expect):
@@ -516,5 +543,6 @@ def verdict(fit, hold, expect):
         return "drop"
     ci = fit.get("lift_ci")
     ci_ok = ci is not None and (ci[0] > 0 if expect > 0 else ci[1] < 0)
-    hold_ok = hold.get("lift") is not None and expect * hold["lift"] > 0 and hold.get("n", 0) >= HOLD_MIN_N
+    hold_ok = (hold.get("lift") is not None and hold.get("n", 0) >= HOLD_MIN_N
+               and expect * hold["lift"] >= HOLD_KEEP * expect * fit["lift"])
     return "tested" if ci_ok and hold_ok else "weak"

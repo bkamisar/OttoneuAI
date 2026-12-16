@@ -28,6 +28,7 @@ Z_GRID = [1.5, 2.0, 2.5, 3.0]
 MIN_MULT = [0.5, 1.0, 1.5]          # x the spread (sd) of that metric's changes in the fit seasons
 MIX_MIN = [0.05, 0.10, 0.15]        # usage-share shift for a pitch-mix flag
 MIN_FLAGS_PER_SEASON = 30
+BAT_FIT, BAT_HOLD = [2024], [2025, 2026]   # Savant bat tracking starts in 2024: thin, and reported as such
 REPORT = os.path.join(http.CACHE_DIR, "statcast_trends_report.txt")
 CALIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "statcast_calibration.json")
 
@@ -86,7 +87,8 @@ def calibrate(fit_rows, hold_rows):
                 cell = fi.get((name, win), [])
                 for cut in _cuts(name, cell):
                     g = trends.grade(cell, name, win, cut, sign, boot=0)
-                    if g["n"] < MIN_FLAGS_PER_SEASON * len(FIT) or g["lift"] is None:
+                    n_fit = len(BAT_FIT) if spec["role"] == "B" else len(FIT)
+                    if g["n"] < MIN_FLAGS_PER_SEASON * n_fit or g["lift"] is None:
                         continue
                     # direction-neutral metrics (launch angle, mix) are judged by the size of the lift
                     expect = sign if spec["better"] != 0 else (1 if g["lift"] > 0 else -1)
@@ -113,7 +115,7 @@ def calibrate(fit_rows, hold_rows):
 def _fmt_lift(role, x):
     if x is None:
         return "    -"
-    return f"{x:+.3f}" if role == "H" else f"{x:+.2f}"
+    return f"{x:+.2f}" if role == "P" else f"{x:+.3f}"
 
 
 def report(cal, n_fit, n_hold):
@@ -123,7 +125,8 @@ def report(cal, n_fit, n_hold):
              "  hitters: OPS (+ = better); pitchers: ERA drop in runs (+ = better)",
              "real% = share of flagged players who moved the flagged way (improved for 'up', declined for 'down'); base% = same for controls",
              ""]
-    for role, title in (("H", "HITTERS"), ("P", "PITCHERS")):
+    for role, title in (("H", "HITTERS"), ("B", "HITTERS: SAVANT BAT TRACKING (fit 2024, holdout 2025-26)"),
+                        ("P", "PITCHERS")):
         lines.append(title)
         lines.append(f"{'metric':18} {'dir':4} {'win':>3} {'z':>4} {'min':>8}  {'fit n':>6} {'fit lift [95% CI]':>26}  "
                      f"{'hold n':>6} {'hold lift':>9}  {'real%':>5} {'base%':>5}  verdict")
@@ -142,6 +145,17 @@ def report(cal, n_fit, n_hold):
                              f"{100 * c['real_pct']:>5.0f} {100 * c['base_pct']:>5.0f}  {c['verdict']}")
         lines.append("")
     return "\n".join(lines)
+
+
+def _bat_rows(seasons):
+    """Rows from trends_bat.py, if it has run (bat metrics are then calibrated too)."""
+    out = []
+    for s in seasons:
+        path = os.path.join(trends_days.OUT_DIR, f"eval_bat_{s}.json")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as fh:
+                out.extend(json.load(fh))
+    return out
 
 
 def grade_live(seasons):
@@ -166,8 +180,8 @@ def main():
     if a.seasons:
         grade_live(a.seasons)
         return
-    fit_rows = [r for s in FIT for r in season_rows(s, a.force)]
-    hold_rows = [r for s in HOLD for r in season_rows(s, a.force)]
+    fit_rows = [r for s in FIT for r in season_rows(s, a.force)] + _bat_rows(BAT_FIT)
+    hold_rows = [r for s in HOLD for r in season_rows(s, a.force)] + _bat_rows(BAT_HOLD)
     cal = calibrate(fit_rows, hold_rows)
     text = report(cal, len(fit_rows), len(hold_rows))
     with open(REPORT, "w", encoding="utf-8") as fh:

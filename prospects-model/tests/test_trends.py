@@ -167,8 +167,8 @@ class Signal(unittest.TestCase):
         val, n, sd = trends.metric_value(m, hrec(bbe=30, evs=win_evs))
         self.assertAlmostEqual(val, 85 + 0.9 * 29, places=9)    # linear interpolation at 0.9*(n-1)
         ch = trends.change(m, hrec(bbe=30, evs=win_evs), hrec(bbe=60, evs=base_evs))
-        _, _, sd_b = trends.metric_value(m, hrec(bbe=60, evs=base_evs))
-        self.assertAlmostEqual(ch["z"], ch["delta"] / (1.71 * sd_b * (1 / 30 + 1 / 60) ** 0.5), places=9)
+        spread = trends._quantile(base_evs, 0.95) - trends._quantile(base_evs, 0.85)
+        self.assertAlmostEqual(ch["z"], ch["delta"] / (3.0 * spread * (1 / 30 + 1 / 60) ** 0.5), places=9)
 
     def test_no_flag_without_baseline(self):
         m = trends.METRICS["h_hard_pct"]
@@ -253,6 +253,7 @@ class Evaluation(unittest.TestCase):
         fit = {"n": 500, "lift": 0.02, "lift_ci": [0.005, 0.035]}
         self.assertEqual(trends.verdict(fit, {"n": 60, "lift": 0.01}, 1), "tested")
         self.assertEqual(trends.verdict(fit, {"n": 30, "lift": 0.01}, 1), "weak")
+        self.assertEqual(trends.verdict(fit, {"n": 60, "lift": 0.005}, 1), "weak")   # kept under a third of the fit lift
         self.assertEqual(trends.verdict(fit, {"n": 60, "lift": -0.01}, 1), "weak")
         self.assertEqual(trends.verdict({"n": 500, "lift": 0.02, "lift_ci": [-0.01, 0.05]}, {"n": 60, "lift": 0.01}, 1), "weak")
         self.assertEqual(trends.verdict({"n": 500, "lift": -0.02, "lift_ci": [-0.03, -0.01]}, {"n": 60, "lift": 0.01}, 1), "drop")

@@ -142,6 +142,11 @@ def build(cal):
         "hot with a skill-down flag trailed by −.020 / −.024. Same direction and size in both periods, "
         "but only ~135 / 60 such hitters, so the range touches zero: **weak**, not proven. Pitchers "
         "and 7-day hot streaks were too thin to read.",
+        "  - *Leads: hot plus a near-miss* (`trends_early.py --near`, report "
+        "`cache/statcast_leads_report.txt`): hot hitters whose EV, EV90 or hard-hit% moved the right way "
+        "past half the tested bar did no better than equally hot hitters with no move: +.018 / +.005 OPS "
+        "(158 / 87 hitters); at three-quarters of the bar, +.006 / +.006. Pitchers came out the wrong way. "
+        "**No signal: not built.** A near-miss adds nothing over the hot streak itself.",
         "",
     ]
     return "\n".join(L)

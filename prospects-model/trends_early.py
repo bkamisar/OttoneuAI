@@ -13,7 +13,9 @@ Phases (checkpointed in cache/trends/, --force to redo):
   1. eval7_<s>.json   7-day checkpoint rows (trends.checkpoint_rows, windows=(7,))
   2. winres_<s>.json  window results per checkpoint: {cp: {role: {pid: {7: [res, n], 14: [res, n]}}}}
   3. analysis -> cache/statcast_early_report.txt + cache/trends/early_calibration.json
-Usage: python trends_early.py [--force]
+C. Leads (--near): hot players with a skill-up move past half / three-quarters of the
+   tested cut but no full flag, vs equally hot players with no move.
+Usage: python trends_early.py [--force] [--near]
 """
 import argparse
 import json
@@ -214,6 +216,85 @@ def test_b(rows_by_season, wr, sets, hot_win):
     return out
 
 
+# ── C. Leads: hot, with a skill-up move short of the tested bar ──────────────
+NEAR_FRAC = (0.5, 0.75)
+
+
+def _near_sets(rows, sets, frac):
+    """(near, full, down) key sets. near = a tested skill-up metric moved the good way past frac x its cut
+    (z and min) in a 14- or 30-day window, without a full flag; full = a full tested up flag."""
+    spec_cut = {}
+    for role, d in sets.items():
+        for name, win, cut, sign in d["up"]:
+            spec_cut[name] = (cut, sign)
+    full, near, down = set(), set(), set()
+    flags = _player_flags(rows, sets)
+    for k, f in flags.items():
+        if f["up"]:
+            full.add(k)
+        if f["down"]:
+            down.add(k)
+    for r in rows:
+        sc = spec_cut.get(r["metric"])
+        if not sc or r["win"] not in (14, 30):
+            continue
+        cut, sign = sc
+        half = {"z": cut["z"] * frac, "min": cut["min"] * frac}
+        if trends.flag(FEED[r["metric"]], r, half) == sign:
+            near.add((r["season"], r["cp"], r["role"], r["pid"]))
+    return near - full, full, down
+
+
+def test_c(rows_by_season, wr, sets, hot_win, frac):
+    out = {}
+    for label, seasons in (("fit", tr.FIT), ("hold", tr.HOLD)):
+        rows = [r for s in seasons for r in rows_by_season[s]]
+        players = _players(rows)
+        hot, _, terc = _hotness(players, wr, hot_win)
+        near, full, down = _near_sets(rows, sets, frac)
+        for role in ("H", "P"):
+            h = {k for k in hot if k[2] == role and k not in down}
+            # leads vs hot players with no skill-up move at all (full flags left out of both sides)
+            out.setdefault(role, {})[label] = {
+                "lead": _compare(players, h - full, near, terc, 1000),
+                "full": _compare(players, h - near, full, terc, 1000),
+            }
+    return out
+
+
+def main_near():
+    seasons = tr.FIT + tr.HOLD
+    wr = {s: winres(s, False) for s in seasons}
+    base = {s: tr.season_rows(s) for s in seasons}
+    sets = _signal_sets(_committed())
+    res, L = {}, ["C. LEADS: hot hitters/pitchers with a skill-up move short of the tested bar",
+                  "   lead = a tested up metric past frac x its cut (z and min, 14/30-day) without a full flag;",
+                  "   compared with equally hot players with no skill-up move (matched on season, cp, level, sample, hotness)",
+                  f"   up signals used: H {[m for m, *_ in sets['H']['up']]}, P {[m for m, *_ in sets['P']['up']]}", ""]
+    for hw in HOT_WINS:
+        for frac in NEAR_FRAC:
+            key = f"hot{hw}_near{frac}"
+            res[key] = d = test_c(base, wr, sets, hw, frac)
+            L.append(f"  {key}")
+            for role, v in d.items():
+                for t in ("lead", "full"):
+                    f, h = v["fit"][t], v["hold"][t]
+                    ci = f.get("ci")
+                    ci_s = f"[{tr._fmt_lift(role, ci[0])}, {tr._fmt_lift(role, ci[1])}]" if ci else ""
+                    vd = _b_verdict(f, h, 1)
+                    v.setdefault("verdicts", {})[t] = vd
+                    L.append(f"   {role} {t:5} fit n {f.get('n', 0):>4}/{f.get('n_pool', 0):<5} lift {tr._fmt_lift(role, f.get('lift')):>7} {ci_s:>18}"
+                             f"  hit {100 * f.get('hit', 0):>3.0f}% vs {100 * f.get('ctrl_hit', 0):>3.0f}%"
+                             f" | hold n {h.get('n', 0):>4} lift {tr._fmt_lift(role, h.get('lift')):>7}"
+                             f"  hit {100 * h.get('hit', 0):>3.0f}% vs {100 * h.get('ctrl_hit', 0):>3.0f}%  {vd}")
+    text = "\n".join(L)
+    with open(os.path.join(http.CACHE_DIR, "statcast_leads_report.txt"), "w", encoding="utf-8") as fh:
+        fh.write(text)
+    with open(os.path.join(OUT, "leads_calibration.json"), "w", encoding="utf-8") as fh:
+        json.dump(res, fh, indent=1)
+    print(text)
+
+
 def _b_verdict(fit, hold, expect):
     if not fit.get("n") or not fit.get("lift") or expect * fit["lift"] <= 0:
         return "drop"
@@ -226,7 +307,10 @@ def _b_verdict(fit, hold, expect):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--near", action="store_true", help="only test C (leads)")
     a = ap.parse_args()
+    if a.near:
+        return main_near()
     seasons = tr.FIT + tr.HOLD
     print("phase 1: 7-day rows", flush=True)
     r7 = {s: eval7(s, a.force) for s in seasons}

@@ -854,6 +854,8 @@ tested on 230 real cases, the game-feed records on a real game, and the Savant p
   the same way.
   Hitter batted-ball metrics never reach the 25-ball window floor in 7 days, so 14 days is the earliest
   hitter read.
+- Leads (`--near`): hot plus a skill-up move past 1/2 or 3/4 of the tested cut, no full flag, vs equally hot
+  players with no move: hitters +.018 / +.005 and +.006 / +.006 OPS, pitchers wrong-way. No signal; not built.
 - Hot and backed (top 20% of 14-day results, matched on hotness too): skill-up flag +.022 / +.017 OPS vs
   other hot hitters; skill-down flag −.020 / −.024. Consistent but weak (fit CI touches 0, n 135 / 60).
 

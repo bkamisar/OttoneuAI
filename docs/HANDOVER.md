@@ -30,6 +30,33 @@ For a new Claude Code chat picking up this project. Read this file first, then `
    - (f) **Other leagues' prices**: `data/avg_salaries.csv` (Ottoneu average salaries, ~24 similar 4x4
      leagues) and an "Other leagues" column on roster + targets. Display only.
 
+## Rolling Statcast trends (in progress, 2026-12-15)
+
+- **Spec:** `docs/superpowers/specs/2026-12-15-statcast-trends-design.md`
+- **Plan:** `docs/superpowers/plans/2026-12-15-statcast-trends.md` (see its "Amendments" section)
+- **Ledger:** `.superpowers/sdd/2026-12-15-statcast-trends/progress.md` (git-ignored; rulings are there)
+
+**Done (Tasks 1-5 plus extras):**
+- Player-day records from the game-feed cache, 2020-26.
+- Flag rule, 27 metrics.
+- Calibration on 2021-24, holdout 2025-26, in `data/statcast_calibration.json`.
+- Savant bat tracking, swing path and stance, fetched at 10s intervals (cached).
+- An early-evidence tier in `data/statcast_early.json`.
+
+**Tested signals:**
+- **Hitters:** EV90 up/down, bat speed up, hard-swing rate up.
+- **Pitchers:** FB velocity up, pitch-mix shift, CSW% down.
+
+**Early evidence (2027 is the holdout):**
+- Stance angle returning toward last season's: +.054 OPS; +.092 when last season was better.
+- EV90 up with a stance change.
+
+**Swing path, stance and the other metrics** on their own are weak: show as untested.
+
+**Next: Tasks 6-10.** Live baseline/replay files, the JS flag rule with a parity test, the Apps Script daily
+job plus a weekly Savant job (bat, swing path and stance: 6 requests a week, 10 s apart), the Hot board
+badges and Risers/Fallers view, then docs. These are mostly mechanical.
+
 ## Open items, in priority order
 
 1. Browser check of the pages above.

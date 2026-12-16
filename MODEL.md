@@ -848,6 +848,13 @@ tested on 230 real cases, the game-feed records on a real game, and the Savant p
   - Secondary velocity, movement and whiff%: nothing.
   - Release height and side (arm slot): nothing.
 
+**Earlier flags** (`trends_early.py`, 2026-12-16, exploratory; nothing on the page changed):
+- 7-day window, same grid and rule: only fastball velocity up passes (+0.44 / +0.33 ERA, 59% vs 47%).
+  Hitter batted-ball metrics never reach the 25-ball window floor in 7 days, so 14 days is the earliest
+  hitter read.
+- Hot and backed (top 20% of 14-day results, matched on hotness too): skill-up flag +.022 / +.017 OPS vs
+  other hot hitters; skill-down flag −.020 / −.024. Consistent but weak (fit CI touches 0, n 135 / 60).
+
 **Early evidence** (`data/statcast_early.json`; 2027 is the first true holdout):
 - Stance angle back toward last season's (drifted 10°+, came back 7°+): +.054 OPS, n 100, 66% improved vs 50%.
   - +.092 when last season's OPS beat this season's by .050+.

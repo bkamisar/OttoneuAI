@@ -130,6 +130,18 @@ def build(cal):
         "- **Pitcher extras** (`trends_pitch.py`, 2026-12-15): secondary-pitch velocity, vertical "
         "and horizontal movement, secondary whiff%, and release height/side (arm slot) all came "
         "back weak or wrong-way. Not built.",
+        "- **Earlier flags** (`trends_early.py`, 2026-12-16; report in "
+        "`prospects-model/cache/statcast_early_report.txt`):",
+        "  - *7-day window.* Fastball velocity up passes at 7 days: +0.44 / +0.33 ERA, 59% vs 47% "
+        "improved, which is as strong as the 30-day version and fires up to three weeks sooner. "
+        "Nothing else passes. Hitter batted-ball metrics can't be read at 7 days at all: a week is "
+        "~15-20 batted balls, under the 25 the window needs, which is the noise floor working as "
+        "intended. For hitters, 14 days is the earliest read.",
+        "  - *Hot and backed* (top 20% of 14-day results vs own level, matched on hotness): a hot hitter "
+        "with a tested skill-up flag beat other hot hitters by +.022 OPS (2021-24) / +.017 (2025-26); "
+        "hot with a skill-down flag trailed by −.020 / −.024. Same direction and size in both periods, "
+        "but only ~135 / 60 such hitters, so the range touches zero: **weak**, not proven. Pitchers "
+        "and 7-day hot streaks were too thin to read.",
         "",
     ]
     return "\n".join(L)

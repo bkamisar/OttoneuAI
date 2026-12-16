@@ -68,6 +68,7 @@
           <button class="btn" data-view="UP">Skill risers</button>
           <button class="btn" data-view="DOWN">Skill fallers</button>
         </div>
+        <label class="toggle"><input type="checkbox" id="weakSig"> Show weaker signals</label>
       </div>
       <div><label>Window</label>
         <div class="btns" id="winBtns">
@@ -94,8 +95,9 @@
       &nbsp;·&nbsp; <b>🔥</b> = recent rate is beating this player's Steamer projection.
       <span id="stLegend" style="display:none"><br><b>Skills</b> (Statcast, last 14/30 days vs the player's own baseline):
       ▲/▼ = a change that historically carried into rest-of-season results — "real 60% vs 48%" means 60% of flagged players
-      improved afterwards vs 48% of similar unflagged players · ↺/★ = early evidence (small samples) · △/▽ = untested,
-      shown only when results moved the same way.</span>
+      improved afterwards vs 48% of similar unflagged players · ↺/★ = early evidence (small samples).
+      With <b>Show weaker signals</b>: ▴/▾ = weak (right direction historically, didn't hold up well enough in
+      2025–26) · △/▽ = untested swing-path / stance changes, shown only when results moved the same way.</span>
     </div>
   </div>
   <div id="root"></div>
@@ -111,7 +113,7 @@
     var controls = document.getElementById('controls');
 
     // View state
-    var state = { win: 15, owner: 'FA', marginal: false, pos: 'ALL', search: '', view: 'PROD' };  // owner: FA | ROSTERED | ALL
+    var state = { win: 15, owner: 'FA', marginal: false, pos: 'ALL', search: '', view: 'PROD', weak: false };  // owner: FA | ROSTERED | ALL
     var stFlags = null, stAsof = '';   // Statcast skill flags by MLB id (null = no data this season)
     var sortState = { H: { col: 'hotScore', dir: -1 }, SP: { col: 'hotScore', dir: -1 }, RP: { col: 'hotScore', dir: -1 } };
     var HOT_LIMIT = 25;                                   // rows per section before "Show all"
@@ -274,7 +276,7 @@
             if (r.marginal) td.appendChild(el('span', 'chip', 'thin'));
             if (!r.isFA) td.appendChild(el('span', 'chip', r.owner || 'rostered'));
             if (r.skills) {
-              var good = r.skills.filter(function (f) { return f.tier !== 'watch'; });
+              var good = r.skills.filter(function (f) { return state.weak || f.tier === 'tested' || f.tier === 'early'; });
               if (good.length) {
                 var up = good.filter(function (f) { return f.dir > 0; }).length, dn = good.length - up;
                 var ch = el('span', 'chip', (up ? '▲' + up : '') + (up && dn ? ' ' : '') + (dn ? '▼' + dn : '') + ' skills');
@@ -304,7 +306,7 @@
     // Statcast Risers / Fallers: one table, hitters and pitchers together, sorted by stRisersView.
     function renderSkills(dir) {
       var ownerOf = function (name) { return ownerMap[normalizeName(name)] || ''; };
-      var rows = stRisersView(stFlags, ownerOf, state.owner, dir).filter(function (r) {
+      var rows = stRisersView(stFlags, ownerOf, state.owner, dir, state.weak).filter(function (r) {
         return !state.search || normalizeName(r.name).indexOf(normalizeName(state.search)) !== -1;
       });
       root.appendChild(el('div', 'subsection-title', (dir > 0 ? 'Skill risers' : 'Skill fallers') +
@@ -374,6 +376,7 @@
       [].forEach.call(document.querySelectorAll('#viewBtns .btn'), function (b) {
         b.addEventListener('click', function () { state.view = b.dataset.view; render(); });
       });
+      document.getElementById('weakSig').addEventListener('change', function (e) { state.weak = e.target.checked; render(); });
       document.getElementById('marginal').addEventListener('change', function (e) { state.marginal = e.target.checked; render(); });
       document.getElementById('search').addEventListener('input', function (e) { state.search = e.target.value; render(); });
     }

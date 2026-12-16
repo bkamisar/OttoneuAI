@@ -319,7 +319,9 @@ function stBadgeText(flag, cal) {
   else if (flag.metric === 'p_mix_gain_good') what = 'throwing more ' + tp + ' (a whiff pitch) ' + num;
   else what = lab[0] + ' ' + num;
   if (flag.tier === 'watch') return (flag.dir > 0 ? '△ ' : '▽ ') + what + ' (untested)';
-  var tail = cal ? ' (real ' + Math.round(100 * cal.real_pct) + '% vs ' + Math.round(100 * cal.base_pct) + '%)' : '';
+  var real = cal ? 'real ' + Math.round(100 * cal.real_pct) + '% vs ' + Math.round(100 * cal.base_pct) + '%' : '';
+  if (flag.tier === 'weak') return (flag.dir > 0 ? '▴ ' : '▾ ') + what + ' (weak' + (real ? ': ' + real : '') + ')';
+  var tail = real ? ' (' + real + ')' : '';
   return (flag.dir > 0 ? '▲ ' : '▼ ') + what + tail;
 }
 
@@ -392,14 +394,19 @@ function stComputeFlags(input, calib, early) {
   Object.keys(cal).forEach(function (name) {
     ['up', 'down'].forEach(function (dk) {
       var c = cal[name][dk];
-      if (!c || c.verdict !== 'tested' || !recs[c.win]) return;
+      if (!c || !recs[c.win] || !ST_METRICS[name]) return;
       var spec = ST_METRICS[name], want = dk === 'up' ? 1 : -1;
+      // weak = right direction in the fit seasons, short of the holdout bar; swing path / stance
+      // (roles A, S) go through the untested rule below instead. drop / superseded never show.
+      var tier = c.verdict === 'tested' ? 'tested'
+        : (c.verdict === 'weak' && spec.role !== 'A' && spec.role !== 'S' ? 'weak' : null);
+      if (!tier) return;
       var group = recs[c.win][spec.role] || {};
       Object.keys(group).forEach(function (id) {
         var ch = stChange(name, group[id].w, group[id].base);
         if (stFlag(name, ch, c.cut) !== want) return;
-        if (name === 'h_ev90' && want === 1) ev90Up[id] = true;
-        add(id, spec.role, { tier: 'tested', metric: name, dir: c.expect, delta: ch.delta, type: ch.type || null,
+        if (tier === 'tested' && name === 'h_ev90' && want === 1) ev90Up[id] = true;
+        add(id, spec.role, { tier: tier, metric: name, dir: c.expect, delta: ch.delta, type: ch.type || null,
           win: c.win, edge: c.real_pct - c.base_pct }, c);
       });
     });
@@ -467,16 +474,17 @@ function stShift_(date, days) {
   return d.toISOString().slice(0, 10);
 }
 
-var ST_TIER_RANK = { tested: 0, early: 1, watch: 2 };
-var ST_MAX_WATCH = 2;   // untested badges shown per player
+var ST_TIER_RANK = { tested: 0, early: 1, weak: 2, watch: 3 };
+var ST_MAX_WATCH = 2;   // weak and untested badges shown per player (each)
 
 // Risers (dir 1) or fallers (dir -1). filter: 'FA' | 'ROSTERED' | 'ALL'; ownerOf(name) -> team or ''.
 // Players whose skills AND results moved the same way come first, then by tier and edge.
-function stRisersView(flagsById, ownerOf, filter, dir) {
+// showWeak: include the weaker signals (weak + untested); off by default.
+function stRisersView(flagsById, ownerOf, filter, dir, showWeak) {
   var rows = [];
   Object.keys(flagsById).forEach(function (id) {
     var p = flagsById[id];
-    var fl = p.flags.filter(function (f) { return f.dir === dir; });
+    var fl = p.flags.filter(function (f) { return f.dir === dir && (showWeak || ST_TIER_RANK[f.tier] <= 1); });
     if (!fl.length) return;
     var owner = ownerOf(p.name) || '';
     if (filter === 'FA' && owner) return;
@@ -484,8 +492,8 @@ function stRisersView(flagsById, ownerOf, filter, dir) {
     var back = fl.some(function (f) { return f.metric === 'stance_return'; });
     fl = fl.filter(function (f) { return !(back && f.tier === 'watch' && f.metric === 's_stance_angle'); });
     fl.sort(function (a, b) { return ST_TIER_RANK[a.tier] - ST_TIER_RANK[b.tier] || b.edge - a.edge; });
-    var nWatch = 0;
-    fl = fl.filter(function (f) { return f.tier !== 'watch' || ++nWatch <= ST_MAX_WATCH; });
+    var nLow = { weak: 0, watch: 0 };
+    fl = fl.filter(function (f) { return nLow[f.tier] === undefined || ++nLow[f.tier] <= ST_MAX_WATCH; });
     var results = p.results !== undefined ? p.results : (p.resultsUp ? 1 : 0);
     rows.push({ id: p.id, name: p.name, role: p.role, owner: owner, bothMoved: results === dir && ST_TIER_RANK[fl[0].tier] <= 1,
       tier: fl[0].tier, edge: fl[0].edge, flags: fl, badges: fl.map(function (f) { return f.text; }) });

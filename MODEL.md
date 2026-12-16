@@ -854,6 +854,12 @@ tested on 230 real cases, the game-feed records on a real game, and the Savant p
   - Drifting further away: −.024.
 - EV90 up together with a stance change: +.059, n 42.
 
+**On the page.** Tested signals and early evidence show by default. The **Show weaker signals** toggle adds:
+- "weak" metrics (▴/▾): right direction in 2021–24 but short of the holdout bar, like secondary spin;
+- the untested swing-path and stance changes (△/▽).
+
+Each of those is capped at 2 per player. "Drop" and "superseded" verdicts never show.
+
 **Untested.** Attack angle, swing tilt, attack direction, ideal-AA%, foot separation, stance angle, depth and
 plate distance alone are all weak. They show as △/▽ only when 30-day results moved the same way
 (OPS ±.050 / ERA ±1.00, ≥ 40 PA / 30 outs), at most 2 per player.

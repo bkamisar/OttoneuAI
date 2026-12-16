@@ -82,7 +82,7 @@ test('statcasttrends: replay of 2026-07-15 produces tested, early and watch flag
   assert.ok(tiers.has('tested'), 'no tested flags');
   assert.ok(players.every(p => p.name), 'a flagged player has no name');
   for (const p of players) for (const f of p.flags) {
-    assert.ok(['tested', 'early', 'watch'].includes(f.tier));
+    assert.ok(['tested', 'early', 'weak', 'watch'].includes(f.tier));
     assert.ok(typeof f.text === 'string' && f.text.length > 3);
   }
 });
@@ -105,7 +105,7 @@ test('risers view filters free agents', () => {
 
 test('skills-and-results-up sorts first', () => {
   const e = withTrends();
-  const rows = plainJs(e.call('stRisersView', fakeFlags, owner, 'ALL', 1));
+  const rows = plainJs(e.call('stRisersView', fakeFlags, owner, 'ALL', 1, true));
   assert.strictEqual(rows[0].name, 'Rostered Riser');       // results up + best tested edge
   assert.strictEqual(rows[1].name, 'Both Up');
   assert.strictEqual(rows[rows.length - 1].name, 'Watch Only');
@@ -125,7 +125,7 @@ test('risers view shows at most 2 watch badges and no stance watch beside stance
   const flags = { 9: { id: '9', role: 'H', name: 'Tinkerer', results: 1, flags: [
     { tier: 'early', metric: 'stance_return', dir: 1, edge: 0.16, text: '↺ back' },
     w('s_stance_angle'), w('a_attack_angle'), w('a_swing_tilt'), w('s_foot_sep')] } };
-  const row = plainJs(e.call('stRisersView', flags, () => '', 'ALL', 1))[0];
+  const row = plainJs(e.call('stRisersView', flags, () => '', 'ALL', 1, true))[0];
   assert.deepStrictEqual(row.badges, ['↺ back', '△ a_attack_angle', '△ a_swing_tilt']);
 });
 
@@ -135,4 +135,37 @@ test('pitcher badges: secondary spin and good-pitch mix gain read naturally', ()
     { real_pct: 0.48, base_pct: 0.42 }), '▲ SL spin +122 rpm (real 48% vs 42%)');
   assert.strictEqual(e.call('stBadgeText', { tier: 'tested', metric: 'p_mix_gain_good', dir: 1, delta: 0.183, type: 'ST', win: 14 },
     { real_pct: 0.46, base_pct: 0.44 }), '▲ throwing more ST (a whiff pitch) +18.3 pts (real 46% vs 44%)');
+});
+
+
+test('weaker signals (weak + untested) are hidden unless the toggle is on', () => {
+  const e = withTrends();
+  const flags = {
+    1: { id: '1', role: 'P', name: 'Tested Arm', results: 0, flags: [{ tier: 'tested', dir: 1, edge: 0.1, text: '▲ velo' }] },
+    2: { id: '2', role: 'P', name: 'Weak Arm', results: 0, flags: [{ tier: 'weak', dir: 1, edge: 0.06, text: '▴ SL spin' }] },
+    3: { id: '3', role: 'H', name: 'Watch Bat', results: 1, flags: [{ tier: 'watch', dir: 1, edge: 0, text: '△ tilt' }] },
+  };
+  const off = plainJs(e.call('stRisersView', flags, () => '', 'ALL', 1)).map(r => r.name);
+  assert.deepStrictEqual(off, ['Tested Arm']);
+  const on = plainJs(e.call('stRisersView', flags, () => '', 'ALL', 1, true)).map(r => r.name);
+  assert.deepStrictEqual(on, ['Tested Arm', 'Weak Arm', 'Watch Bat']);   // tested, then weak, then untested
+});
+
+test('weak badge names its evidence', () => {
+  const e = withTrends();
+  const txt = e.call('stBadgeText', { tier: 'weak', metric: 'p2_spin', dir: 1, delta: 121.6, type: 'SL', win: 30 },
+    { real_pct: 0.484, base_pct: 0.418 });
+  assert.strictEqual(txt, '▴ SL spin +122 rpm (weak: real 48% vs 42%)');
+});
+
+test('replay: weak flags come only from weak verdicts, never drop or superseded', () => {
+  const e = withTrends();
+  const cal = readData('statcast_calibration.json');
+  const out = plainJs(e.call('stComputeFlags', replayInput(), cal, readData('statcast_early.json')));
+  const weak = Object.values(out).flatMap(p => p.flags.filter(f => f.tier === 'weak'));
+  assert.ok(weak.length > 0, 'no weak flags in the replay');
+  for (const f of weak) {
+    const c = cal.metrics[f.metric][f.dir === 1 ? 'up' : 'down'] || cal.metrics[f.metric].up;
+    assert.ok(Object.values(cal.metrics[f.metric]).some(x => x.verdict === 'weak'), f.metric);
+  }
 });

@@ -28,7 +28,8 @@ Z_GRID = [1.5, 2.0, 2.5, 3.0]
 MIN_MULT = [0.5, 1.0, 1.5]          # x the spread (sd) of that metric's changes in the fit seasons
 MIX_MIN = [0.05, 0.10, 0.15]        # usage-share shift for a pitch-mix flag
 MIN_FLAGS_PER_SEASON = 30
-BAT_FIT, BAT_HOLD = [2024], [2025, 2026]   # Savant bat tracking starts in 2024: thin, and reported as such
+BAT_FIT, BAT_HOLD = [2024], [2025, 2026]
+SAVANT_ROLES = ("B", "A", "S")   # Savant bat tracking starts in 2024: thin, and reported as such
 REPORT = os.path.join(http.CACHE_DIR, "statcast_trends_report.txt")
 CALIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "statcast_calibration.json")
 
@@ -87,7 +88,7 @@ def calibrate(fit_rows, hold_rows):
                 cell = fi.get((name, win), [])
                 for cut in _cuts(name, cell):
                     g = trends.grade(cell, name, win, cut, sign, boot=0)
-                    n_fit = len(BAT_FIT) if spec["role"] == "B" else len(FIT)
+                    n_fit = len(BAT_FIT) if spec["role"] in SAVANT_ROLES else len(FIT)
                     if g["n"] < MIN_FLAGS_PER_SEASON * n_fit or g["lift"] is None:
                         continue
                     # direction-neutral metrics (launch angle, mix) are judged by the size of the lift
@@ -126,7 +127,8 @@ def report(cal, n_fit, n_hold):
              "real% = share of flagged players who moved the flagged way (improved for 'up', declined for 'down'); base% = same for controls",
              ""]
     for role, title in (("H", "HITTERS"), ("B", "HITTERS: SAVANT BAT TRACKING (fit 2024, holdout 2025-26)"),
-                        ("P", "PITCHERS")):
+                        ("A", "HITTERS: SWING PATH / ATTACK ANGLE (fit 2024, holdout 2025-26)"),
+                        ("S", "HITTERS: BATTING STANCE (fit 2024, holdout 2025-26)"), ("P", "PITCHERS")):
         lines.append(title)
         lines.append(f"{'metric':18} {'dir':4} {'win':>3} {'z':>4} {'min':>8}  {'fit n':>6} {'fit lift [95% CI]':>26}  "
                      f"{'hold n':>6} {'hold lift':>9}  {'real%':>5} {'base%':>5}  verdict")
@@ -148,13 +150,14 @@ def report(cal, n_fit, n_hold):
 
 
 def _bat_rows(seasons):
-    """Rows from trends_bat.py, if it has run (bat metrics are then calibrated too)."""
+    """Rows from trends_bat.py / trends_swing.py, if they have run (those metrics are then calibrated too)."""
     out = []
     for s in seasons:
-        path = os.path.join(trends_days.OUT_DIR, f"eval_bat_{s}.json")
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as fh:
-                out.extend(json.load(fh))
+        for kind in ("bat", "swing"):
+            path = os.path.join(trends_days.OUT_DIR, f"eval_{kind}_{s}.json")
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as fh:
+                    out.extend(json.load(fh))
     return out
 
 

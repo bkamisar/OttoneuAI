@@ -12,7 +12,7 @@ import hashlib
 import io
 
 from . import http
-from .trends import B_FIELDS
+from .trends import A_FIELDS, B_FIELDS, S_FIELDS
 
 URL = ("https://baseballsavant.mlb.com/leaderboard/bat-tracking?dateStart={start}&dateEnd={end}"
        "&gameType=Regular&minSwings=1&minGroupSwings=1&seasonStart={season}&seasonEnd={season}"
@@ -62,3 +62,54 @@ def bat_window(season, start, end, _seen=None):
                                  f"-- date range ignored?")
         _seen.setdefault(key, (start, end))
     return parse_bat(text)
+
+
+SWING_URL = ("https://baseballsavant.mlb.com/leaderboard/bat-tracking/swing-path-attack-angle?dateStart={start}"
+             "&dateEnd={end}&gameType=Regular&minSwings=1&seasonStart={season}&seasonEnd={season}&type=batter&csv=true")
+STANCE_URL = ("https://baseballsavant.mlb.com/visuals/batting-stance?dateStart={start}&dateEnd={end}"
+              "&gameType=Regular&minSwings=1&seasonStart={season}&seasonEnd={season}&type=batter&csv=true")
+
+
+def _csv_rows(text):
+    return list(csv.DictReader(io.StringIO(text.lstrip("\ufeff"))))
+
+
+def parse_swing(text):
+    """({player_id: {"v": A_FIELDS sums}}, {player_id: side}). A switch hitter keeps only
+    the side he swung from most in this range, so a shifting platoon mix can't fake a
+    change in his swing."""
+    best = {}
+    for r in _csv_rows(text):
+        n = _f(r.get("competitive_swings"))
+        if n > 0 and n > best.get(r["id"], (0, None))[0]:
+            best[r["id"]] = (n, r)
+    recs, sides = {}, {}
+    for pid, (n, r) in best.items():
+        vals = {"sw": n, "aa_sum": _f(r["attack_angle"]) * n, "adir_sum": _f(r["attack_direction"]) * n,
+                "tilt_sum": _f(r["swing_tilt"]) * n, "ideal_sum": _f(r["ideal_attack_angle_rate"]) * n}
+        recs[str(pid)] = {"v": [vals[f] for f in A_FIELDS]}
+        sides[str(pid)] = r["side"]
+    return recs, sides
+
+
+def parse_stance(text, swing_recs, sides):
+    """{player_id: {"v": S_FIELDS sums}}: the stance board has no counts, so each player's
+    averages are weighted by his competitive swings (same range, same side) from the
+    swing-path board. Players missing there are skipped."""
+    out = {}
+    for r in _csv_rows(text):
+        pid = str(r["id"])
+        if pid not in swing_recs or sides.get(pid) != r.get("side"):
+            continue
+        n = swing_recs[pid]["v"][A_FIELDS.index("sw")]
+        vals = {"st_n": n, "foot_sum": _f(r["avg_foot_sep"]) * n, "angle_sum": _f(r["avg_stance_angle"]) * n,
+                "depth_sum": _f(r["avg_batter_y_position"]) * n, "off_sum": _f(r["avg_batter_x_position"]) * n}
+        out[pid] = {"v": [vals[f] for f in S_FIELDS]}
+    return out
+
+
+def swing_stance_window(season, start, end):
+    """(swing-path records, stance records) for one date range: 2 requests, cached."""
+    sw, sides = parse_swing(http.fetch_text(SWING_URL.format(season=season, start=start, end=end), ".csv"))
+    st = parse_stance(http.fetch_text(STANCE_URL.format(season=season, start=start, end=end), ".csv"), sw, sides)
+    return sw, st

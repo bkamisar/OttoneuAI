@@ -16,6 +16,8 @@ P_FIELDS = ["bf", "outs", "er", "h", "bb", "hbp", "k",
             "pitches", "swings", "whiffs", "called", "zone", "ooz", "chases"]
 FB_FIELDS = ["n", "speed_sum", "speed_sq", "spin_sum", "spin_sq", "ivb_sum", "ivb_sq", "ext_sum", "ext_sq"]
 B_FIELDS = ["swings", "bs_sum", "sl_sum", "hard_sw", "sq_up", "blast"]   # Savant bat tracking, summed over competitive swings
+A_FIELDS = ["sw", "aa_sum", "adir_sum", "tilt_sum", "ideal_sum"]          # Savant swing path / attack angle, x competitive swings
+S_FIELDS = ["st_n", "foot_sum", "angle_sum", "depth_sum", "off_sum"]      # Savant batting stance, x the same swings
 FASTBALLS = ("FF", "SI", "FC")
 HARD_EV = 95.0
 PULL_DEG = 15.0
@@ -28,6 +30,8 @@ _P_BOX = [("bf", "battersFaced"), ("outs", "outs"), ("er", "earnedRuns"), ("h", 
 _HI = {f: i for i, f in enumerate(H_FIELDS)}
 _PI = {f: i for i, f in enumerate(P_FIELDS)}
 _BI = {f: i for i, f in enumerate(B_FIELDS)}
+_AI = {f: i for i, f in enumerate(A_FIELDS)}
+_SI = {f: i for i, f in enumerate(S_FIELDS)}
 
 
 def _hitter(rec, pid):
@@ -223,6 +227,15 @@ METRICS = {
     "b_hard_swing_pct": _rate("B", ["hard_sw"], "swings", 1, 100),
     "b_squared_up_pct": _rate("B", ["sq_up"], "swings", 1, 100),
     "b_blast_pct": _rate("B", ["blast"], "swings", 1, 100),
+    # Savant swing path (attack angle) and batting stance: averages, direction-neutral
+    "a_attack_angle": {"role": "A", "kind": "avg", "n": "sw", "sum": "aa_sum", "better": 0, "base_min": 100},
+    "a_attack_direction": {"role": "A", "kind": "avg", "n": "sw", "sum": "adir_sum", "better": 0, "base_min": 100},
+    "a_swing_tilt": {"role": "A", "kind": "avg", "n": "sw", "sum": "tilt_sum", "better": 0, "base_min": 100},
+    "a_ideal_aa_pct": _rate("A", ["ideal_sum"], "sw", 1, 100),
+    "s_foot_sep": {"role": "S", "kind": "avg", "n": "st_n", "sum": "foot_sum", "better": 0, "base_min": 100},
+    "s_stance_angle": {"role": "S", "kind": "avg", "n": "st_n", "sum": "angle_sum", "better": 0, "base_min": 100},
+    "s_depth": {"role": "S", "kind": "avg", "n": "st_n", "sum": "depth_sum", "better": 0, "base_min": 100},
+    "s_off_plate": {"role": "S", "kind": "avg", "n": "st_n", "sum": "off_sum", "better": 0, "base_min": 100},
 }
 # EV90 noise: the standard error of a 90th percentile is about sqrt(.09/n) / density,
 # and the density near it is ~0.10 / (Q95 - Q85); so se ~= 3 * (Q95 - Q85) / sqrt(n).
@@ -232,7 +245,7 @@ Q90_SPREAD_MULT = 3.0
 
 
 def _fields(role):
-    return {"H": _HI, "P": _PI, "B": _BI}[role]
+    return {"H": _HI, "P": _PI, "B": _BI, "A": _AI, "S": _SI}[role]
 
 
 def primary_fb(rec):

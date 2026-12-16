@@ -62,6 +62,13 @@
   <div id="err"></div>
   <div id="controls" style="display:none">
     <div class="filter-bar">
+      <div id="viewWrap" style="display:none"><label>View</label>
+        <div class="btns" id="viewBtns">
+          <button class="btn" data-view="PROD">Production</button>
+          <button class="btn" data-view="UP">Skill risers</button>
+          <button class="btn" data-view="DOWN">Skill fallers</button>
+        </div>
+      </div>
       <div><label>Window</label>
         <div class="btns" id="winBtns">
           <button class="btn" data-win="7">7d</button>
@@ -85,12 +92,17 @@
     <div class="legend">
       <b>Hot</b> = recent production ranked within the group (R/HR/OBP/SLG for hitters, K/HR9/ERA/WHIP for pitchers) — higher is hotter, ~0 is average.
       &nbsp;·&nbsp; <b>🔥</b> = recent rate is beating this player's Steamer projection.
+      <span id="stLegend" style="display:none"><br><b>Skills</b> (Statcast, last 14/30 days vs the player's own baseline):
+      ▲/▼ = a change that historically carried into rest-of-season results — "real 60% vs 48%" means 60% of flagged players
+      improved afterwards vs 48% of similar unflagged players · ↺/★ = early evidence (small samples) · △/▽ = untested,
+      shown only when results moved the same way.</span>
     </div>
   </div>
   <div id="root"></div>
 
   <script src="shared.js"></script>
   <script src="hotboard.js"></script>
+  <script src="statcasttrends.js"></script>
   <script>
   (function () {
     var root  = document.getElementById('root');
@@ -99,7 +111,8 @@
     var controls = document.getElementById('controls');
 
     // View state
-    var state = { win: 15, owner: 'FA', marginal: false, pos: 'ALL', search: '' };  // owner: FA | ROSTERED | ALL
+    var state = { win: 15, owner: 'FA', marginal: false, pos: 'ALL', search: '', view: 'PROD' };  // owner: FA | ROSTERED | ALL
+    var stFlags = null, stAsof = '';   // Statcast skill flags by MLB id (null = no data this season)
     var sortState = { H: { col: 'hotScore', dir: -1 }, SP: { col: 'hotScore', dir: -1 }, RP: { col: 'hotScore', dir: -1 } };
     var HOT_LIMIT = 25;                                   // rows per section before "Show all"
     var expanded = { H: false, SP: false, RP: false };   // per-section expand state
@@ -169,6 +182,7 @@
         var proj = isHit ? projHitMap[normalizeName(p.name)] : projPitMap[normalizeName(p.name)];
         var row = {
           name: p.name, team: p.team || '', pos: p.pos || '', isFA: isFA, owner: owner, marginal: !meets,
+          skills: stFlags && stFlags[String(p.id)] ? stFlags[String(p.id)].flags : null,
           hotScore: hotScoreFor(w, poolStats, isHit ? 'H' : 'P'),
           badge: hotBreakoutBadge(isHit ? 'H' : 'P', w, proj)
         };
@@ -259,6 +273,15 @@
             td.appendChild(el('span', 'pname', r.name));
             if (r.marginal) td.appendChild(el('span', 'chip', 'thin'));
             if (!r.isFA) td.appendChild(el('span', 'chip', r.owner || 'rostered'));
+            if (r.skills) {
+              var good = r.skills.filter(function (f) { return f.tier !== 'watch'; });
+              if (good.length) {
+                var up = good.filter(function (f) { return f.dir > 0; }).length, dn = good.length - up;
+                var ch = el('span', 'chip', (up ? '▲' + up : '') + (up && dn ? ' ' : '') + (dn ? '▼' + dn : '') + ' skills');
+                ch.title = good.map(function (f) { return f.text; }).join('\n');
+                td.appendChild(ch);
+              }
+            }
           } else {
             td.textContent = c.cell ? c.cell(r) : (r[c.key] == null ? '' : String(r[c.key]));
           }
@@ -278,11 +301,50 @@
       }
     }
 
+    // Statcast Risers / Fallers: one table, hitters and pitchers together, sorted by stRisersView.
+    function renderSkills(dir) {
+      var ownerOf = function (name) { return ownerMap[normalizeName(name)] || ''; };
+      var rows = stRisersView(stFlags, ownerOf, state.owner, dir).filter(function (r) {
+        return !state.search || normalizeName(r.name).indexOf(normalizeName(state.search)) !== -1;
+      });
+      root.appendChild(el('div', 'subsection-title', (dir > 0 ? 'Skill risers' : 'Skill fallers') +
+        ' as of ' + stAsof + ' (' + rows.length + ')'));
+      if (!rows.length) { root.appendChild(el('div', 'empty-notice', 'None match the current filters.')); return; }
+      var wrap = el('div', 'tbl-wrap'), table = el('table'), thead = el('thead'), htr = el('tr');
+      ['Name', 'Type', 'Owner', 'What changed'].forEach(function (h) { htr.appendChild(el('th', null, h)); });
+      thead.appendChild(htr); table.appendChild(thead);
+      var tb = el('tbody');
+      var shown = expanded.SK ? rows : rows.slice(0, HOT_LIMIT);
+      shown.forEach(function (r) {
+        var tr = el('tr'), td = el('td');
+        td.appendChild(el('span', 'pname', r.name || ('#' + r.id)));
+        if (r.bothMoved) td.appendChild(el('span', 'chip', dir > 0 ? 'results up too' : 'results down too'));
+        tr.appendChild(td);
+        tr.appendChild(el('td', null, r.role === 'P' ? 'P' : 'H'));
+        tr.appendChild(el('td', null, r.owner || 'FA'));
+        var bd = el('td');
+        r.badges.forEach(function (b) { bd.appendChild(el('div', null, b)); });
+        tr.appendChild(bd);
+        tb.appendChild(tr);
+      });
+      table.appendChild(tb); wrap.appendChild(table); root.appendChild(wrap);
+      if (rows.length > HOT_LIMIT) {
+        var more = el('button', 'btn', expanded.SK ? 'Show top ' + HOT_LIMIT + ' ▴' : 'Show all ' + rows.length + ' ▾');
+        more.addEventListener('click', function () { expanded.SK = !expanded.SK; render(); });
+        root.appendChild(more);
+      }
+    }
+
     function render() {
       clear(root);
-      renderTable('Hitters', 'H');
-      renderTable('Starting Pitchers', 'SP');
-      renderTable('Relief Pitchers', 'RP');
+      if (state.view === 'PROD' || !stFlags) {
+        renderTable('Hitters', 'H');
+        renderTable('Starting Pitchers', 'SP');
+        renderTable('Relief Pitchers', 'RP');
+      } else renderSkills(state.view === 'UP' ? 1 : -1);
+      [].forEach.call(document.querySelectorAll('#viewBtns .btn'), function (b) {
+        b.classList.toggle('active', b.dataset.view === state.view);
+      });
       [].forEach.call(document.querySelectorAll('#winBtns .btn'), function (b) {
         b.classList.toggle('active', +b.dataset.win === state.win);
       });
@@ -308,6 +370,9 @@
       });
       [].forEach.call(document.querySelectorAll('#ownerBtns .btn'), function (b) {
         b.addEventListener('click', function () { state.owner = b.dataset.owner; render(); });
+      });
+      [].forEach.call(document.querySelectorAll('#viewBtns .btn'), function (b) {
+        b.addEventListener('click', function () { state.view = b.dataset.view; render(); });
       });
       document.getElementById('marginal').addEventListener('change', function (e) { state.marginal = e.target.checked; render(); });
       document.getElementById('search').addEventListener('input', function (e) { state.search = e.target.value; render(); });
@@ -342,9 +407,49 @@
       stamp.textContent = 'Recent form · generated ' + ago(hot.generatedAt) +
         (r15.start ? ' · 15d window ' + r15.start + ' → ' + r15.end : '') +
         (Object.keys(ownerMap).length ? '' : ' · (roster not loaded — FA/Rostered filter disabled)');
+      await loadStatcast();
       wireControls();
       render();
     })();
+
+    // Statcast skill flags. Live: data/statcast/ for this season. ?replay=1: the 2026-07-15 replay set.
+    // Missing files (offseason, before Opening Day) leave the board as it was.
+    async function loadStatcast() {
+      var getJson = async function (url) {
+        var r = await fetch(url + '?t=' + Date.now());
+        if (!r.ok) throw new Error(url + ' ' + r.status);
+        return r.json();
+      };
+      try {
+        var calib = await getJson('./data/statcast_calibration.json');
+        var early = await getJson('./data/statcast_early.json').catch(function () { return null; });
+        var input;
+        if (/[?&]replay=1/.test(location.search)) {
+          var dir = './data/statcast_replay/', man = await getJson(dir + 'manifest.json');
+          var yr = man.asof.slice(0, 4);
+          input = { asof: man.asof,
+            baseline: await getJson(dir + 'baseline_' + yr + '.json'),
+            season: await getJson(dir + 'season_' + yr + '.json'),
+            savant: await getJson(dir + 'savant_' + yr + '.json').catch(function () { return null; }),
+            days: await Promise.all(man.days.map(function (d) { return getJson(dir + 'days/' + d + '.json'); })) };
+        } else {
+          var year = new Date().getFullYear(), base = './data/statcast/';
+          var season = await getJson(base + 'season_' + year + '.json');
+          var asof = stShift_(season.through, 1), from = stShift_(asof, -30);
+          var want = season.dates.filter(function (d) { return d >= from; });
+          input = { asof: asof, season: season,
+            baseline: await getJson(base + 'baseline_' + year + '.json'),
+            savant: await getJson(base + 'savant_' + year + '.json').catch(function () { return null; }),
+            days: await Promise.all(want.map(function (d) { return getJson(base + 'days/' + d + '.json'); })) };
+        }
+        stFlags = stComputeFlags(input, calib, early);
+        stAsof = input.asof;
+        document.getElementById('viewWrap').style.display = '';
+        document.getElementById('stLegend').style.display = '';
+      } catch (e) {
+        console.info('[hot] no Statcast trend data:', e.message);
+      }
+    }
   })();
   </script>
 </body>

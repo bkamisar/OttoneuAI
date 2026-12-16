@@ -237,3 +237,206 @@ function stSumDays(dayRecs) {
   });
   return out;
 }
+
+// ── The board: flags per player, badge text, Risers / Fallers ───────────────
+var ST_LABELS = {
+  h_ev: ['avg EV', 'mph'], h_ev90: ['EV90', 'mph'], h_la: ['launch angle', '°'], h_hard_pct: ['hard-hit%', 'pts'],
+  h_barrel_pct: ['barrel%', 'pts'], h_sweet_pct: ['sweet-spot%', 'pts'], h_pulled_air_pct: ['pulled-air%', 'pts'],
+  h_chase_pct: ['chase%', 'pts'], h_whiff_pct: ['whiff%', 'pts'], h_zcontact_pct: ['zone contact%', 'pts'],
+  p_fb_speed: ['velo', 'mph'], p_fb_spin: ['FB spin', 'rpm'], p_fb_ivb: ['FB rise', 'in'], p_fb_ext: ['extension', 'ft'],
+  p_whiff_pct: ['whiff%', 'pts'], p_csw_pct: ['CSW%', 'pts'], p_zone_pct: ['zone%', 'pts'], p_chase_pct: ['chase%', 'pts'],
+  p_mix_shift: ['pitch mix', 'pts'], b_bat_speed: ['bat speed', 'mph'], b_swing_length: ['swing length', 'ft'],
+  b_hard_swing_pct: ['hard-swing%', 'pts'], b_squared_up_pct: ['squared-up%', 'pts'], b_blast_pct: ['blast%', 'pts'],
+  a_attack_angle: ['attack angle', '°'], a_attack_direction: ['attack direction', '°'], a_swing_tilt: ['swing tilt', '°'],
+  a_ideal_aa_pct: ['ideal attack angle%', 'pts'], s_foot_sep: ['foot separation', 'in'], s_stance_angle: ['stance angle', '°'],
+  s_depth: ['depth in box', 'in'], s_off_plate: ['distance off plate', 'in']
+};
+var ST_SAVANT_KEY = { B: 'bat', A: 'swing', S: 'stance' };
+var ST_RESULTS_OPS = 0.050, ST_RESULTS_ERA = 1.00;   // "results up" in the same window (watch signals need it)
+
+function stSigned_(x, d) { return (x >= 0 ? '+' : '-') + Math.abs(x).toFixed(d); }
+
+function stBadgeText(flag, cal) {
+  if (flag.text && flag.tier === 'early') return flag.text;
+  var lab = ST_LABELS[flag.metric] || [flag.metric, ''];
+  var unit = lab[1], kind = ST_METRICS[flag.metric].kind;
+  var x = (kind === 'rate' || kind === 'mix') ? flag.delta * 100 : flag.delta;
+  var num = stSigned_(x, unit === 'rpm' ? 0 : 1) + (unit === '°' ? '°' : ' ' + unit);
+  var what = flag.metric === 'p_mix_shift' ? lab[0] + ': ' + (flag.type || '?') + ' ' + num : lab[0] + ' ' + num;
+  if (flag.tier === 'watch') return (flag.dir > 0 ? '△ ' : '▽ ') + what + ' (untested)';
+  var tail = cal ? ' (real ' + Math.round(100 * cal.real_pct) + '% vs ' + Math.round(100 * cal.base_pct) + '%)' : '';
+  return (flag.dir > 0 ? '▲ ' : '▼ ') + what + tail;
+}
+
+function stOutcome_(role, rec) {
+  if (!rec) return null;
+  if (role === 'H') {
+    var v = {}; ST_H_FIELDS.forEach(function (f, i) { v[f] = rec.v[i]; });
+    var d = v.ab + v.bb + v.hbp + v.sf;
+    if (!d || !v.ab) return null;
+    return { n: v.pa, val: (v.h + v.bb + v.hbp) / d + (v.h + v.d2 + 2 * v.d3 + 3 * v.hr) / v.ab };
+  }
+  var p = {}; ST_P_FIELDS.forEach(function (f, i) { p[f] = rec.v[i]; });
+  return p.outs ? { n: p.outs, val: 27 * p.er / p.outs } : null;
+}
+
+// +1 results up, -1 down, 0 neither, comparing a window with the player's baseline (OPS, or ERA for pitchers).
+function stResults_(role, w, base) {
+  var a = stOutcome_(role, w), b = stOutcome_(role, base);
+  if (!a || !b || a.n < (role === 'H' ? 40 : 30)) return 0;
+  if (role === 'H') return a.val >= b.val + ST_RESULTS_OPS ? 1 : (a.val <= b.val - ST_RESULTS_OPS ? -1 : 0);
+  return a.val <= b.val - ST_RESULTS_ERA ? 1 : (a.val >= b.val + ST_RESULTS_ERA ? -1 : 0);
+}
+
+// input: {asof, baseline, season, days: [day files], savant (optional)}; calib / early: the data/ JSON files.
+// Returns {id: {id, role: 'H'|'P', name, results, resultsUp, flags: [{tier, metric, dir, delta, win, edge, text}]}}.
+function stComputeFlags(input, calib, early) {
+  var cal = (calib && calib.metrics) || {}, eve = stShift_(input.asof, -1);
+  var base0 = input.baseline || {}, season = input.season || {}, sav = input.savant || null;
+  var names = {};
+  [base0.names || {}].concat((input.days || []).map(function (d) { return d.names || {}; })).forEach(function (m) {
+    Object.keys(m).forEach(function (id) { names[id] = m[id]; });
+  });
+  var recs = {};   // recs[win][role][id] = {w, base}
+  [14, 30].forEach(function (win) {
+    var start = stShift_(input.asof, -win);
+    var W = stSumDays((input.days || []).filter(function (d) { return d.date >= start && d.date <= eve; }));
+    recs[win] = { H: {}, P: {}, B: {}, A: {}, S: {} };
+    [['hitters', 'H'], ['pitchers', 'P']].forEach(function (gr) {
+      Object.keys(W[gr[0]]).forEach(function (id) {
+        var sz = (season[gr[0]] || {})[id];
+        var before = sz ? stSubtract(sz, W[gr[0]][id], gr[1]) : null;
+        recs[win][gr[1]][id] = { w: W[gr[0]][id], base: stBaseline(((base0[gr[0]] || {})[id]) || null, before) };
+      });
+    });
+    if (sav && sav.windows && sav.windows[win]) {
+      ['B', 'A', 'S'].forEach(function (role) {
+        var key = ST_SAVANT_KEY[role], ws = sav.windows[win][key] || {}, bs = (sav.before[win] || {})[key] || {};
+        var prior = ((base0.savant || {})[key]) || {};
+        Object.keys(ws).forEach(function (id) {
+          recs[win][role][id] = { w: ws[id], base: stBaseline(prior[id] || null, bs[id] || null), prior: prior[id], before: bs[id] };
+        });
+      });
+    }
+  });
+  var out = {};
+  function player(id, role) {
+    var r = role === 'P' ? 'P' : 'H';
+    if (!out[id]) {
+      var g = recs[30][r][id];
+      var res = g ? stResults_(r, g.w, g.base) : 0;
+      out[id] = { id: id, role: r, name: names[id] || '', results: res, resultsUp: res === 1, flags: [] };
+    }
+    return out[id];
+  }
+  function add(id, role, f, c) {
+    f.text = stBadgeText(f, c);
+    player(id, role).flags.push(f);
+  }
+  var ev90Up = {};
+  Object.keys(cal).forEach(function (name) {
+    ['up', 'down'].forEach(function (dk) {
+      var c = cal[name][dk];
+      if (!c || c.verdict !== 'tested' || !recs[c.win]) return;
+      var spec = ST_METRICS[name], want = dk === 'up' ? 1 : -1;
+      var group = recs[c.win][spec.role] || {};
+      Object.keys(group).forEach(function (id) {
+        var ch = stChange(name, group[id].w, group[id].base);
+        if (stFlag(name, ch, c.cut) !== want) return;
+        if (name === 'h_ev90' && want === 1) ev90Up[id] = true;
+        add(id, spec.role, { tier: 'tested', metric: name, dir: c.expect, delta: ch.delta, type: ch.type || null,
+          win: c.win, edge: c.real_pct - c.base_pct }, c);
+      });
+    });
+  });
+  var sig = (early && early.signals) || {};
+  var sr = sig.stance_return, eps = sig.ev90_plus_stance;
+  [14, 30].forEach(function (win) {
+    var group = recs[win].S || {};
+    Object.keys(group).forEach(function (id) {
+      var g = group[id], spec = ST_METRICS.s_stance_angle;
+      if (sr && g.prior && g.before) {
+        var P = stMetricValue(spec, g.prior), B = stMetricValue(spec, g.before), Wv = stMetricValue(spec, g.w);
+        var rule = sr.rule;
+        if (P[1] >= rule.min_swings_prior_and_before && B[1] >= rule.min_swings_prior_and_before && Wv[1] >= rule.min_swings_window) {
+          var away = Math.abs(B[0] - P[0]), back = Math.abs(Wv[0] - P[0]);
+          var has = out[id] && out[id].flags.some(function (f) { return f.metric === 'stance_return'; });
+          if (!has && away >= rule.away_min && back <= away - rule.back_min) {
+            add(id, 'S', { tier: 'early', metric: 'stance_return', dir: 1, delta: Wv[0] - B[0], win: win,
+              edge: (sr.improved_pct - sr.ctrl_improved_pct) / 100,
+              text: '↺ stance back toward last year\'s (early: +' + sr.lift_ops.toFixed(3).slice(1) + ' OPS, ' + sr.improved_pct + '% improve)' }, null);
+          }
+        }
+      }
+    });
+  });
+  if (eps) {
+    Object.keys(ev90Up).forEach(function (id) {
+      var changed = ['s_stance_angle', 's_foot_sep'].some(function (m) {
+        var g = (recs[30].S || {})[id];
+        var ch = g ? stChange(m, g.w, g.base) : null;
+        if (!ch || !cal[m]) return false;
+        var c = cal[m][ch.delta > 0 ? 'up' : 'down'];
+        return !!(c && c.cut && Math.abs(ch.delta) >= c.cut.min);
+      });
+      if (changed) {
+        add(id, 'S', { tier: 'early', metric: 'ev90_plus_stance', dir: 1, delta: 0, win: 30,
+          edge: (eps.improved_pct - eps.ctrl_improved_pct) / 100,
+          text: '★ EV90 up with a stance change (early: +' + eps.lift_ops.toFixed(3).slice(1) + ' OPS, ' + eps.improved_pct + '% improve)' }, null);
+      }
+    });
+  }
+  // Watch: swing-path / stance changes past their calibrated size, only alongside results moving the same way.
+  ['A', 'S'].forEach(function (role) {
+    var group = recs[30][role] || {};
+    Object.keys(group).forEach(function (id) {
+      var hr = recs[30].H[id];
+      var res = hr ? stResults_('H', hr.w, hr.base) : 0;
+      if (!res) return;
+      Object.keys(ST_METRICS).forEach(function (name) {
+        if (ST_METRICS[name].role !== role || !cal[name]) return;
+        var ch = stChange(name, group[id].w, group[id].base);
+        if (!ch) return;
+        var c = cal[name][ch.delta > 0 ? 'up' : 'down'];
+        if (!c || !c.cut || c.verdict === 'tested' || Math.abs(ch.delta) < c.cut.min) return;
+        add(id, role, { tier: 'watch', metric: name, dir: res, delta: ch.delta, win: 30, edge: 0 }, null);
+      });
+    });
+  });
+  return out;
+}
+
+function stShift_(date, days) {
+  var d = new Date(date + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+var ST_TIER_RANK = { tested: 0, early: 1, watch: 2 };
+var ST_MAX_WATCH = 2;   // untested badges shown per player
+
+// Risers (dir 1) or fallers (dir -1). filter: 'FA' | 'ROSTERED' | 'ALL'; ownerOf(name) -> team or ''.
+// Players whose skills AND results moved the same way come first, then by tier and edge.
+function stRisersView(flagsById, ownerOf, filter, dir) {
+  var rows = [];
+  Object.keys(flagsById).forEach(function (id) {
+    var p = flagsById[id];
+    var fl = p.flags.filter(function (f) { return f.dir === dir; });
+    if (!fl.length) return;
+    var owner = ownerOf(p.name) || '';
+    if (filter === 'FA' && owner) return;
+    if (filter === 'ROSTERED' && !owner) return;
+    var back = fl.some(function (f) { return f.metric === 'stance_return'; });
+    fl = fl.filter(function (f) { return !(back && f.tier === 'watch' && f.metric === 's_stance_angle'); });
+    fl.sort(function (a, b) { return ST_TIER_RANK[a.tier] - ST_TIER_RANK[b.tier] || b.edge - a.edge; });
+    var nWatch = 0;
+    fl = fl.filter(function (f) { return f.tier !== 'watch' || ++nWatch <= ST_MAX_WATCH; });
+    var results = p.results !== undefined ? p.results : (p.resultsUp ? 1 : 0);
+    rows.push({ id: p.id, name: p.name, role: p.role, owner: owner, bothMoved: results === dir && ST_TIER_RANK[fl[0].tier] <= 1,
+      tier: fl[0].tier, edge: fl[0].edge, flags: fl, badges: fl.map(function (f) { return f.text; }) });
+  });
+  rows.sort(function (a, b) {
+    return (b.bothMoved - a.bothMoved) || (ST_TIER_RANK[a.tier] - ST_TIER_RANK[b.tier]) || (b.edge - a.edge);
+  });
+  return rows;
+}

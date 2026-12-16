@@ -58,3 +58,73 @@ test('statcasttrends: season minus window equals the before-window sums', () => 
     }
   }
 });
+
+// ── Task 9: flags for the board and the Risers / Fallers view ─────────────────
+const DATA = path.join(__dirname, '..', '..', 'data');
+const readData = f => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
+function replayInput() {
+  const man = readData('statcast_replay/manifest.json');
+  return {
+    asof: man.asof,
+    baseline: readData('statcast_replay/baseline_2026.json'),
+    season: readData('statcast_replay/season_2026.json'),
+    days: man.days.map(d => readData(`statcast_replay/days/${d}.json`)),
+    savant: readData('statcast_replay/savant_2026.json'),
+  };
+}
+
+test('statcasttrends: replay of 2026-07-15 produces tested, early and watch flags with names', () => {
+  const e = withTrends();
+  const out = plainJs(e.call('stComputeFlags', replayInput(), readData('statcast_calibration.json'), readData('statcast_early.json')));
+  const players = Object.values(out);
+  const tiers = new Set(players.flatMap(p => p.flags.map(f => f.tier)));
+  assert.ok(players.length > 20, 'flagged players: ' + players.length);
+  assert.ok(tiers.has('tested'), 'no tested flags');
+  assert.ok(players.every(p => p.name), 'a flagged player has no name');
+  for (const p of players) for (const f of p.flags) {
+    assert.ok(['tested', 'early', 'watch'].includes(f.tier));
+    assert.ok(typeof f.text === 'string' && f.text.length > 3);
+  }
+});
+
+function plainJs(x) { return JSON.parse(JSON.stringify(x)); }
+const fakeFlags = {
+  1: { id: '1', role: 'H', name: 'Free Agent Riser', resultsUp: false, flags: [{ tier: 'tested', dir: 1, edge: 0.12, text: '▲ EV90 +3.0 (real 60% vs 48%)' }] },
+  2: { id: '2', role: 'H', name: 'Rostered Riser', resultsUp: true, flags: [{ tier: 'tested', dir: 1, edge: 0.05, text: '▲ EV90 +3.0 (real 60% vs 48%)' }] },
+  3: { id: '3', role: 'H', name: 'Both Up', resultsUp: true, flags: [{ tier: 'tested', dir: 1, edge: 0.02, text: '▲ bat speed +1.5 (real 52% vs 48%)' }] },
+  4: { id: '4', role: 'H', name: 'Watch Only', resultsUp: true, flags: [{ tier: 'watch', dir: 1, edge: 0, text: '△ attack angle +4.0 (untested)' }] },
+};
+const owner = name => (name === 'Rostered Riser' ? 'Some Team' : '');
+
+test('risers view filters free agents', () => {
+  const e = withTrends();
+  const rows = plainJs(e.call('stRisersView', fakeFlags, owner, 'FA', 1));
+  assert.ok(rows.every(r => r.name !== 'Rostered Riser'));
+  assert.ok(rows.some(r => r.name === 'Free Agent Riser'));
+});
+
+test('skills-and-results-up sorts first', () => {
+  const e = withTrends();
+  const rows = plainJs(e.call('stRisersView', fakeFlags, owner, 'ALL', 1));
+  assert.strictEqual(rows[0].name, 'Rostered Riser');       // results up + best tested edge
+  assert.strictEqual(rows[1].name, 'Both Up');
+  assert.strictEqual(rows[rows.length - 1].name, 'Watch Only');
+});
+
+test('watch badge says untested', () => {
+  const e = withTrends();
+  const txt = e.call('stBadgeText', { tier: 'watch', metric: 'a_attack_angle', dir: 1, delta: 4.04, win: 14 }, null);
+  assert.ok(/untested/.test(txt), txt);
+  const tested = e.call('stBadgeText', { tier: 'tested', metric: 'h_ev90', dir: 1, delta: 3.04, win: 30 }, { real_pct: 0.6, base_pct: 0.48 });
+  assert.strictEqual(tested, '▲ EV90 +3.0 mph (real 60% vs 48%)');
+});
+
+test('risers view shows at most 2 watch badges and no stance watch beside stance return', () => {
+  const e = withTrends();
+  const w = m => ({ tier: 'watch', metric: m, dir: 1, edge: 0, text: '△ ' + m });
+  const flags = { 9: { id: '9', role: 'H', name: 'Tinkerer', results: 1, flags: [
+    { tier: 'early', metric: 'stance_return', dir: 1, edge: 0.16, text: '↺ back' },
+    w('s_stance_angle'), w('a_attack_angle'), w('a_swing_tilt'), w('s_foot_sep')] } };
+  const row = plainJs(e.call('stRisersView', flags, () => '', 'ALL', 1))[0];
+  assert.deepStrictEqual(row.badges, ['↺ back', '△ a_attack_angle', '△ a_swing_tilt']);
+});

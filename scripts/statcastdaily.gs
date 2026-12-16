@@ -2,8 +2,8 @@
  * statcastdaily.gs — Rolling Statcast trends: daily game-feed records + weekly Savant boards.
  *
  * Paste into the SAME Apps Script project as updaters.gs / hotstats.gs. Reuses that project's
- * pushFile(token, path, content, message), getFileSha(), GITHUB_OWNER / GITHUB_REPO and the
- * GITHUB_TOKEN script property — do NOT redefine them. Everything here is sd* / SD_*.
+ * GITHUB_OWNER / GITHUB_REPO and the GITHUB_TOKEN script property — do NOT redefine them. Pushes go
+ * through its own sdPush_ (size-safe sha lookup). Everything here is sd* / SD_*.
  *
  * Writes (same layout as prospects-model/trends_live_files.py):
  *   data/statcast/days/<date>.json      one day of player records (+ names)
@@ -189,6 +189,12 @@ function sdAddToSeason(season, day, year) {
   return s;
 }
 
+// Regular-season games happen March through October; the daily job is a no-op otherwise.
+function sdSeasonMonth(date) {
+  var m = Number(date.slice(5, 7));
+  return m >= 3 && m <= 10;
+}
+
 function sdShift(date, days) {
   var d = new Date(date + 'T12:00:00Z');
   d.setUTCDate(d.getUTCDate() + days);
@@ -284,6 +290,25 @@ function sdGetRaw_(token, path) {
   return r.getContentText();
 }
 
+// Sha for any size. getFileSha in updaters.gs uses the default media type, which GitHub refuses for
+// files over 1 MB (the season file passes that by August), and a PUT without a sha then fails.
+function sdSha_(token, path) {
+  var r = UrlFetchApp.fetch('https://api.github.com/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/contents/' + path,
+    { headers: { Authorization: 'token ' + token, Accept: 'application/vnd.github.object' }, muteHttpExceptions: true });
+  return r.getResponseCode() === 200 ? JSON.parse(r.getContentText()).sha : null;
+}
+function sdPush_(token, path, text, message) {
+  var payload = { message: message, content: Utilities.base64Encode(text, Utilities.Charset.UTF_8),
+    committer: { name: 'Apps Script Bot', email: 'bot@example.com' } };
+  var sha = sdSha_(token, path);
+  if (sha) payload.sha = sha;
+  var r = UrlFetchApp.fetch('https://api.github.com/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/contents/' + path,
+    { method: 'put', headers: { Authorization: 'token ' + token, 'Content-Type': 'application/json' },
+      payload: JSON.stringify(payload), muteHttpExceptions: true });
+  var code = r.getResponseCode();
+  if (code !== 200 && code !== 201) throw new Error('GitHub push failed (' + code + ') ' + path + ': ' + r.getContentText().slice(0, 200));
+}
+
 function sdFetchJson_(url) {
   var r = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) throw new Error('fetch failed (' + r.getResponseCode() + ') ' + url);
@@ -321,6 +346,7 @@ function sdBuildDay_(date) {
 function sdRunDaily_(push, onlyDate) {
   var token = sdToken_();
   var yesterday = sdShift(Utilities.formatDate(new Date(), SD_TZ, 'yyyy-MM-dd'), -1);
+  if (!onlyDate && !sdSeasonMonth(yesterday)) { Logger.log('Off-season: nothing to do.'); return null; }
   var year = Number((onlyDate || yesterday).slice(0, 4));
   var seasonPath = 'data/statcast/season_' + year + '.json';
   var text = onlyDate ? null : sdGetRaw_(token, seasonPath);
@@ -343,10 +369,10 @@ function sdRunDaily_(push, onlyDate) {
     season = sdAddToSeason(season, day, year);
     day.names = names;
     Logger.log(date + ': ' + Object.keys(day.hitters).length + ' hitters, ' + Object.keys(day.pitchers).length + ' pitchers');
-    if (push) pushFile(token, 'data/statcast/days/' + date + '.json', JSON.stringify(day), 'Statcast day ' + date);
+    if (push) sdPush_(token, 'data/statcast/days/' + date + '.json', JSON.stringify(day), 'Statcast day ' + date);
   });
   if (push && season && dates.length) {
-    pushFile(token, seasonPath, JSON.stringify(season), 'Statcast season through ' + season.through);
+    sdPush_(token, seasonPath, JSON.stringify(season), 'Statcast season through ' + season.through);
   }
   return season;
 }
@@ -387,7 +413,7 @@ function sdRunWeekly_(push) {
     }
   });
   Logger.log('Savant windows as of ' + today + ': 14-day bat rows ' + Object.keys(out.windows[14].bat).length);
-  if (push) pushFile(token, 'data/statcast/savant_' + year + '.json', JSON.stringify(out), 'Statcast Savant ' + today);
+  if (push) sdPush_(token, 'data/statcast/savant_' + year + '.json', JSON.stringify(out), 'Statcast Savant ' + today);
   return out;
 }
 

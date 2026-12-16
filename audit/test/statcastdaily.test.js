@@ -62,3 +62,10 @@ test('statcastdaily: Savant ranges match the Python checkpoint ranges', () => {
     30: { window: ['2026-06-15', '2026-07-14'], before: ['2026-03-26', '2026-06-14'] },
   });
 });
+
+test('statcastdaily: no runs Nov-Feb (no regular-season games), runs March-October', () => {
+  const get = loadGs();
+  const on = get('sdSeasonMonth');
+  assert.deepStrictEqual(['2027-03-25', '2027-07-12', '2027-10-01', '2027-11-02', '2028-01-15', '2028-02-28'].map(d => on(d)),
+    [true, true, true, false, false, false]);
+});

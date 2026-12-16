@@ -435,6 +435,9 @@
             season: await getJson(dir + 'season_' + yr + '.json'),
             savant: await getJson(dir + 'savant_' + yr + '.json').catch(function () { return null; }),
             days: await Promise.all(man.days.map(function (d) { return getJson(dir + 'days/' + d + '.json'); })) };
+          // Replay is for the skills views; the Production tables are today's (empty offseason) data.
+          state.view = 'UP';
+          stamp.textContent = 'REPLAY of ' + man.asof + ' Statcast flags · Production view shows today\'s data, not the replay';
         } else {
           var year = new Date().getFullYear(), base = './data/statcast/';
           var season = await getJson(base + 'season_' + year + '.json');

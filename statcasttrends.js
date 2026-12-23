@@ -7,7 +7,8 @@
 
 var ST_H_FIELDS = ['pa', 'ab', 'h', 'd2', 'd3', 'hr', 'bb', 'hbp', 'sf',
   'pitches', 'swings', 'whiffs', 'zone', 'zswings', 'zcontact', 'ooz', 'chases',
-  'bbe', 'ev_sum', 'ev_sq', 'la_sum', 'la_sq', 'hard', 'barrels', 'sweet', 'pulled_air'];
+  'bbe', 'ev_sum', 'ev_sq', 'la_sum', 'la_sq', 'hard', 'barrels', 'sweet', 'pulled_air',
+  'air_bbe', 'air_ev_sum', 'air_ev_sq'];   // fly balls + line drives
 var ST_P_FIELDS = ['bf', 'outs', 'er', 'h', 'bb', 'hbp', 'k',
   'pitches', 'swings', 'whiffs', 'called', 'zone', 'ooz', 'chases'];
 var ST_FB_FIELDS = ['n', 'speed_sum', 'speed_sq', 'spin_sum', 'spin_sq', 'ivb_sum', 'ivb_sq', 'ext_sum', 'ext_sq'];
@@ -24,8 +25,8 @@ var ST_Q90_SPREAD_MULT = 3.0;
 function stRate_(role, num, den, better, baseMin) {
   return { role: role, kind: 'rate', num: num, den: den, better: better, base_min: baseMin };
 }
-function stMean_(role, n, s, sq, better) {
-  return { role: role, kind: 'mean', n: n, sum: s, sq: sq, better: better, base_min: 50 };
+function stMean_(role, n, s, sq, better, baseMin) {
+  return { role: role, kind: 'mean', n: n, sum: s, sq: sq, better: better, base_min: baseMin || 50 };
 }
 function stFb_(field, better) {
   return { role: 'P', kind: 'fb', i: ST_FB_FIELDS.indexOf(field + '_sum'), better: better, base_min: 50 };
@@ -45,6 +46,7 @@ var ST_METRICS = {
   h_chase_pct: stRate_('H', ['chases'], 'ooz', -1, 100),
   h_whiff_pct: stRate_('H', ['whiffs'], 'swings', -1, 100),
   h_zcontact_pct: stRate_('H', ['zcontact'], 'zswings', 1, 100),
+  h_air_ev: stMean_('H', 'air_bbe', 'air_ev_sum', 'air_ev_sq', 1, 30),   // fly-ball / line-drive exit velo
   p_fb_speed: stFb_('speed', 1),
   p_fb_speed7: Object.assign(stFb_('speed', 1), { windows: [7] }),   // velocity reads fast: 7-day windows only
   p_fb_spin: stFb_('spin', 1),
@@ -293,7 +295,7 @@ function stSumDays(dayRecs) {
 // ── The board: flags per player, badge text, Risers / Fallers ───────────────
 var ST_LABELS = {
   h_ev: ['avg EV', 'mph'], h_ev90: ['EV90', 'mph'], h_la: ['launch angle', '°'], h_hard_pct: ['hard-hit%', 'pts'],
-  h_barrel_pct: ['barrel%', 'pts'], h_sweet_pct: ['sweet-spot%', 'pts'], h_pulled_air_pct: ['pulled-air%', 'pts'],
+  h_barrel_pct: ['barrel%', 'pts'], h_sweet_pct: ['sweet-spot%', 'pts'], h_pulled_air_pct: ['pulled-air%', 'pts'], h_air_ev: ['fly-ball EV', 'mph'],
   h_chase_pct: ['chase%', 'pts'], h_whiff_pct: ['whiff%', 'pts'], h_zcontact_pct: ['zone contact%', 'pts'],
   p_fb_speed: ['velo', 'mph'], p_fb_speed7: ['velo (7d)', 'mph'], p_fb_spin: ['FB spin', 'rpm'], p_fb_ivb: ['FB rise', 'in'], p_fb_ext: ['extension', 'ft'],
   p_whiff_pct: ['whiff%', 'pts'], p_csw_pct: ['CSW%', 'pts'], p_zone_pct: ['zone%', 'pts'], p_chase_pct: ['chase%', 'pts'],

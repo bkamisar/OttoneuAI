@@ -22,7 +22,8 @@ var SD_MAX_DAYS_PER_RUN = 3;          // catch-up after missed runs, bounded to 
 var SD_SAVANT_SLEEP_MS = 10000;       // 10 s between Savant requests (user's rule)
 var SD_H_FIELDS = ['pa', 'ab', 'h', 'd2', 'd3', 'hr', 'bb', 'hbp', 'sf',
   'pitches', 'swings', 'whiffs', 'zone', 'zswings', 'zcontact', 'ooz', 'chases',
-  'bbe', 'ev_sum', 'ev_sq', 'la_sum', 'la_sq', 'hard', 'barrels', 'sweet', 'pulled_air'];
+  'bbe', 'ev_sum', 'ev_sq', 'la_sum', 'la_sq', 'hard', 'barrels', 'sweet', 'pulled_air',
+  'air_bbe', 'air_ev_sum', 'air_ev_sq'];   // fly balls + line drives
 var SD_P_FIELDS = ['bf', 'outs', 'er', 'h', 'bb', 'hbp', 'k',
   'pitches', 'swings', 'whiffs', 'called', 'zone', 'ooz', 'chases'];
 var SD_FB_FIELDS = ['n', 'speed_sum', 'speed_sq', 'spin_sum', 'spin_sq', 'ivb_sum', 'ivb_sq', 'ext_sum', 'ext_sq'];
@@ -105,6 +106,11 @@ function sdAddPitch_(rec, batter, pitcher, side, e) {
       var co = hd.coordinates || {};
       var ang = sdAngle(sdNum_(co.coordX), sdNum_(co.coordY), side);
       sdInc_(v, H, 'pulled_air', ang !== null && ang < -15.0 && !!SD_AIR[hd.trajectory]);
+      if (SD_AIR[hd.trajectory]) {
+        sdInc_(v, H, 'air_bbe', 1);
+        v[H.indexOf('air_ev_sum')] += ev;
+        v[H.indexOf('air_ev_sq')] += ev * ev;
+      }
     }
   }
   if (pitcher !== null && pitcher !== undefined) {

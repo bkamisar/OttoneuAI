@@ -67,6 +67,9 @@ class DayRecords(unittest.TestCase):
         self.assertEqual(h(r, 1, "barrels"), 1)
         self.assertEqual(h(r, 1, "sweet"), 1.0)
         self.assertEqual(h(r, 1, "pulled_air"), 1)
+        self.assertEqual(h(r, 1, "air_bbe"), 1)          # fly ball / line drive exit velo
+        self.assertEqual(h(r, 1, "air_ev_sum"), 101.0)
+        self.assertEqual(h(r, 1, "air_ev_sq"), 101.0 ** 2)
         self.assertEqual(r["hitters"]["1"]["evs"], [101.0])
         self.assertEqual(h(r, 2, "zone"), 1)
         self.assertEqual(h(r, 2, "swings"), 0)

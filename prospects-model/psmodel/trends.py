@@ -11,7 +11,8 @@ from . import metrics, pbp, spray, tracking
 
 H_FIELDS = ["pa", "ab", "h", "d2", "d3", "hr", "bb", "hbp", "sf",
             "pitches", "swings", "whiffs", "zone", "zswings", "zcontact", "ooz", "chases",
-            "bbe", "ev_sum", "ev_sq", "la_sum", "la_sq", "hard", "barrels", "sweet", "pulled_air"]
+            "bbe", "ev_sum", "ev_sq", "la_sum", "la_sq", "hard", "barrels", "sweet", "pulled_air",
+            "air_bbe", "air_ev_sum", "air_ev_sq"]      # fly balls + line drives
 P_FIELDS = ["bf", "outs", "er", "h", "bb", "hbp", "k",
             "pitches", "swings", "whiffs", "called", "zone", "ooz", "chases"]
 FB_FIELDS = ["n", "speed_sum", "speed_sq", "spin_sum", "spin_sq", "ivb_sum", "ivb_sq", "ext_sum", "ext_sq"]
@@ -91,6 +92,10 @@ def _add_pitch(rec, batter, pitcher, side, e):
             co = hd.get("coordinates") or {}
             ang = spray.angle({"hc_x": _num(co.get("coordX")), "hc_y": _num(co.get("coordY")), "bat_side": side})
             v[_HI["pulled_air"]] += (ang is not None and ang < -PULL_DEG and hd.get("trajectory") in spray.AIR)
+            if hd.get("trajectory") in spray.AIR:
+                v[_HI["air_bbe"]] += 1
+                v[_HI["air_ev_sum"]] += ev
+                v[_HI["air_ev_sq"]] += ev * ev
 
     if pitcher is not None:
         pr = _pitcher(rec, str(pitcher))
@@ -233,6 +238,8 @@ METRICS = {
     "h_chase_pct": _rate("H", ["chases"], "ooz", -1, 100),
     "h_whiff_pct": _rate("H", ["whiffs"], "swings", -1, 100),
     "h_zcontact_pct": _rate("H", ["zcontact"], "zswings", 1, 100),
+    # Exit velo on fly balls and line drives only (trends_hyp.py, 2026-12-23: tested both ways).
+    "h_air_ev": _mean("H", "air_bbe", "air_ev_sum", "air_ev_sq", 1, base_min=30),
     "p_fb_speed": _fb("speed", 1),
     # Velocity reads fast: graded on 7-day windows only (trends_early.py, 2026-12-16).
     "p_fb_speed7": {**_fb("speed", 1), "windows": (7,)},

@@ -158,6 +158,13 @@ test('weak badge names its evidence', () => {
   assert.strictEqual(txt, '▴ SL spin +122 rpm (weak: real 48% vs 42%)');
 });
 
+test('fly-ball EV badge reads naturally', () => {
+  const e = withTrends();
+  const txt = e.call('stBadgeText', { tier: 'tested', metric: 'h_air_ev', dir: 1, delta: 2.14, win: 30 },
+    { real_pct: 0.58, base_pct: 0.52 });
+  assert.strictEqual(txt, '▲ fly-ball EV +2.1 mph (real 58% vs 52%)');
+});
+
 test('7-day velo badge says it is a 7-day read', () => {
   const e = withTrends();
   const txt = e.call('stBadgeText', { tier: 'tested', metric: 'p_fb_speed7', dir: 1, delta: 1.44, win: 7 },

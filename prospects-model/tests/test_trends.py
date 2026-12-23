@@ -101,6 +101,10 @@ class DayRecords(unittest.TestCase):
         self.assertEqual(p(r, 9, "er"), 1)
         self.assertEqual(p(r, 9, "outs"), 0)
         self.assertEqual(p(r, 9, "bf"), 2)
+        # contact allowed (luck gap): the 101-mph barrel off pitcher 9
+        self.assertEqual(p(r, 9, "bip_a"), 1)
+        self.assertEqual(p(r, 9, "hard_a"), 1)
+        self.assertEqual(p(r, 9, "barrels_a"), 1)
 
     def test_doubleheader_adds(self):
         r = trends.day_records(game())

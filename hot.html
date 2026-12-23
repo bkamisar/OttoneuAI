@@ -67,6 +67,8 @@
           <button class="btn" data-view="PROD">Production</button>
           <button class="btn" data-view="UP">Skill risers</button>
           <button class="btn" data-view="DOWN">Skill fallers</button>
+          <button class="btn" data-view="BUY" id="buyBtn" style="display:none">Buy low</button>
+          <button class="btn" data-view="SELL" id="sellBtn" style="display:none">Sell high</button>
         </div>
         <label class="toggle"><input type="checkbox" id="weakSig"> Show weaker signals</label>
       </div>
@@ -93,6 +95,10 @@
     <div class="legend">
       <b>Hot</b> = recent production ranked within the group (R/HR/OBP/SLG for hitters, K/HR9/ERA/WHIP for pitchers) — higher is hotter, ~0 is average.
       &nbsp;·&nbsp; <b>🔥</b> = recent rate is beating this player's Steamer projection.
+      <span id="luckLegend" style="display:none"><br><b>Buy low / Sell high</b> (season to date): results vs what the
+      player's skills say they should be — contact quality, walks, whiffs, chases (pitchers: strikeouts, walks, hard
+      contact and barrels allowed, whiffs, CSW). "OPS .590, skills say .735" = results well below skills: historically
+      they beat hitters with the same OPS the rest of the way ("real 79% vs 76%"); sell high is the reverse.</span>
       <span id="stLegend" style="display:none"><br><b>Skills</b> (Statcast, last 7/14/30 days vs the player's own baseline):
       ▲/▼ = a change that historically carried into rest-of-season results — "real 60% vs 48%" means 60% of flagged players
       improved afterwards vs 48% of similar unflagged players · ↺/★ = early evidence (small samples).
@@ -114,7 +120,7 @@
 
     // View state
     var state = { win: 15, owner: 'FA', marginal: false, pos: 'ALL', search: '', view: 'PROD', weak: false };  // owner: FA | ROSTERED | ALL
-    var stFlags = null, stAsof = '';   // Statcast skill flags by MLB id (null = no data this season)
+    var stFlags = null, stAsof = '', stLuck = null;   // stLuck: buy-low / sell-high flags   // Statcast skill flags by MLB id (null = no data this season)
     var sortState = { H: { col: 'hotScore', dir: -1 }, SP: { col: 'hotScore', dir: -1 }, RP: { col: 'hotScore', dir: -1 } };
     var HOT_LIMIT = 25;                                   // rows per section before "Show all"
     var expanded = { H: false, SP: false, RP: false };   // per-section expand state
@@ -337,9 +343,39 @@
       }
     }
 
+    // Buy low / Sell high: season-to-date results vs skills (stLuckFlags).
+    function renderLuck(kind) {
+      var ownerOf = function (name) { return ownerMap[normalizeName(name)] || ''; };
+      var rows = stLuckView(stLuck, ownerOf, state.owner, kind).filter(function (r) {
+        return !state.search || normalizeName(r.name).indexOf(normalizeName(state.search)) !== -1;
+      });
+      root.appendChild(el('div', 'subsection-title', (kind === 'buy' ? 'Buy low' : 'Sell high') +
+        ' as of ' + stAsof + ' (' + rows.length + ')'));
+      if (!rows.length) { root.appendChild(el('div', 'empty-notice', 'None match the current filters.')); return; }
+      var wrap = el('div', 'tbl-wrap'), table = el('table'), thead = el('thead'), htr = el('tr');
+      ['Name', 'Type', 'Owner', 'Results vs skills'].forEach(function (h) { htr.appendChild(el('th', null, h)); });
+      thead.appendChild(htr); table.appendChild(thead);
+      var tb = el('tbody');
+      (expanded.LK ? rows : rows.slice(0, HOT_LIMIT)).forEach(function (r) {
+        var tr = el('tr');
+        tr.appendChild(el('td', null, r.name || ('#' + r.id)));
+        tr.appendChild(el('td', null, r.role));
+        tr.appendChild(el('td', null, r.owner || 'FA'));
+        tr.appendChild(el('td', null, r.badges[0]));
+        tb.appendChild(tr);
+      });
+      table.appendChild(tb); wrap.appendChild(table); root.appendChild(wrap);
+      if (rows.length > HOT_LIMIT) {
+        var more = el('button', 'btn', expanded.LK ? 'Show top ' + HOT_LIMIT + ' ▴' : 'Show all ' + rows.length + ' ▾');
+        more.addEventListener('click', function () { expanded.LK = !expanded.LK; render(); });
+        root.appendChild(more);
+      }
+    }
+
     function render() {
       clear(root);
-      if (state.view === 'PROD' || !stFlags) {
+      if ((state.view === 'BUY' || state.view === 'SELL') && stLuck) renderLuck(state.view === 'BUY' ? 'buy' : 'sell');
+      else if (state.view === 'PROD' || !stFlags) {
         renderTable('Hitters', 'H');
         renderTable('Starting Pitchers', 'SP');
         renderTable('Relief Pitchers', 'RP');
@@ -449,6 +485,11 @@
             days: await Promise.all(want.map(function (d) { return getJson(base + 'days/' + d + '.json'); })) };
         }
         stFlags = stComputeFlags(input, calib, early);
+        var luck = await getJson('./data/statcast_luck.json').catch(function () { return null; });
+        if (luck) {
+          stLuck = stLuckFlags(input, luck);
+          ['buyBtn', 'sellBtn', 'luckLegend'].forEach(function (id) { document.getElementById(id).style.display = ''; });
+        }
         stAsof = input.asof;
         document.getElementById('viewWrap').style.display = '';
         document.getElementById('stLegend').style.display = '';

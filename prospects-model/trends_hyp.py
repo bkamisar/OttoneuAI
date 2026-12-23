@@ -204,11 +204,14 @@ def luck_rows(season, days, force):
                     x = feat(rec)
                     if x is None or oy[key] is None or orr[key] is None:
                         continue
+                    xp = trends.luck_features(role, rec)
+                    if xp is None:
+                        continue
                     rows.append({"season": season, "cp": cp, "role": role, "pid": pid, "n": oy["n"], "y": oy[key],
-                                 "ros": orr[key], "x": x, "hr_ytd": oy.get("hr_rate"),
+                                 "ros": orr[key], "x": x, "xp": xp, "hr_ytd": oy.get("hr_rate"),
                                  "lucky": _lucky_share(rec) if role == "P" else None})
         return rows
-    return _cached(os.path.join(OUT, f"luck_{season}.json"), force, build)
+    return _cached(os.path.join(OUT, f"luck2_{season}.json"), force, build)
 
 
 def _strata(rows):
@@ -223,15 +226,46 @@ def _strata(rows):
                 r[name] = min(k - 1, i * k // len(order))
 
 
+def _skey(r):
+    """Control stratum; with --prior also last season's level tercile (or 'none')."""
+    return (r["season"], r["cp"], r["role"], r["q"], r["nb"], r.get("pb"))
+
+
+PRIOR_MIN = {"H": 200, "P": 150}     # PA / outs last season to count as a prior level
+
+
+def add_prior(rows):
+    """r["pb"] = last season's OPS / ERA tercile within season, checkpoint, role; 3 = no prior level."""
+    prior = {}
+    for s in {r["season"] for r in rows}:
+        tot = trends.sum_days(trends_days.load_days(s - 1), "0000", "9999")
+        for role, g in (("H", "hitters"), ("P", "pitchers")):
+            for pid, rec in tot[g].items():
+                o = trends.outcome(role, rec)
+                val = o["ops"] if role == "H" else o["era"]
+                if val is not None and o["n"] >= PRIOR_MIN[role]:
+                    prior[(s, role, pid)] = val
+    groups = {}
+    for r in rows:
+        r["prior"] = prior.get((r["season"], r["role"], r["pid"]))
+        groups.setdefault((r["season"], r["cp"], r["role"]), []).append(r)
+    for g in groups.values():
+        have = sorted((r for r in g if r["prior"] is not None), key=lambda r: r["prior"])
+        for i, r in enumerate(have):
+            r["pb"] = min(2, i * 3 // len(have))
+        for r in g:
+            r.setdefault("pb", 3)
+
+
 def _grade_flags(rows, flagged, boot):
     pool = {}
     for r in rows:
         if id(r) not in flagged:
-            pool.setdefault((r["season"], r["cp"], r["role"], r["q"], r["nb"]), []).append(r["imp"])
+            pool.setdefault(_skey(r), []).append(r["imp"])
     pairs = []
     for r in rows:
         if id(r) in flagged:
-            xs = pool.get((r["season"], r["cp"], r["role"], r["q"], r["nb"]))
+            xs = pool.get(_skey(r))
             if xs:
                 pairs.append((r, sum(xs) / len(xs), sum(x > 0 for x in xs) / len(xs)))
     if not pairs:
@@ -255,12 +289,24 @@ def _grade_flags(rows, flagged, boot):
 LUCK_GRID = {"H": [0.04, 0.06, 0.08, 0.10, 0.12], "P": [0.5, 0.75, 1.0, 1.5, 2.0]}
 
 
-def luck_test(fit, hold):
+H_FEAT = ["bb_rate", "bip_rate", "hard_pct", "barrel_pct", "sweet_pct", "avg_ev", "xba", "whiff_pct", "chase_pct", "ev90"]
+P_FEAT = ["k_rate", "bb_rate", "hard_allowed", "barrels_allowed", "xba_allowed", "whiff_pct", "csw_pct"]
+# Board feature set: trends.luck_features (what the daily records hold; no xBA table there).
+
+
+def luck_test(fit, hold, drop=None):
     out = {}
     for role in ("H", "P"):
         f = [r for r in fit if r["role"] == role]
         h = [r for r in hold if r["role"] == role]
-        X = np.array([[1.0] + r["x"] for r in f])
+        if drop == "prod":
+            names, keep, col = trends.LUCK_FEATURES[role], list(range(len(trends.LUCK_FEATURES[role]))), "xp"
+        else:
+            names = H_FEAT if role == "H" else P_FEAT
+            keep = [i for i, n in enumerate(names) if n not in (drop or {}).get(role, set())]
+            col = "x"
+        xs = lambda r: [r[col][i] for i in keep]
+        X = np.array([[1.0] + xs(r) for r in f])
         y = np.array([r["y"] for r in f])
         w = np.sqrt(np.array([r["n"] for r in f], dtype=float))
         beta, *_ = np.linalg.lstsq(X * w[:, None], y * w, rcond=None)
@@ -268,10 +314,10 @@ def luck_test(fit, hold):
         r2 = 1 - np.average((y - pred) ** 2, weights=w ** 2) / np.average((y - np.average(y, weights=w ** 2)) ** 2, weights=w ** 2)
         for rows in (f, h):
             for r in rows:
-                r["xy"] = float(np.dot([1.0] + r["x"], beta))
+                r["xy"] = float(np.dot([1.0] + xs(r), beta))
                 r["gap"] = r["y"] - r["xy"]
                 r["imp"] = (r["ros"] - r["y"]) if role == "H" else (r["y"] - r["ros"])
-        res = {"r2_fit": float(r2), "beta": beta.tolist()}
+        res = {"r2_fit": float(r2), "beta": beta.tolist(), "features": [names[i] for i in keep]}
         # good results vs skills: hitters' OPS above expected, pitchers' ERA below expected (gap < 0)
         lucky_sign = 1 if role == "H" else -1
         tests = {"unlucky_buy": (lambda r, g: lucky_sign * r["gap"] <= -g, 1),
@@ -347,6 +393,30 @@ def _line(name, key, c, role, hr=False, extra=""):
             f" | hold n {h['n']:>5} lift {_fmt(role, h['lift'], hr):>7}  {rb}  {c['verdict']}{extra}")
 
 
+LUCK_OUT = os.path.join(os.path.dirname(tr.CALIB), "statcast_luck.json")
+
+
+def publish_luck(res):
+    """data/statcast_luck.json: the expected-OPS / ERA model and the buy / sell cuts that tested."""
+    out = {"generated": time.strftime("%Y-%m-%d"), "fit_seasons": tr.FIT, "hold_seasons": tr.HOLD,
+           "min": {"H": trends.GRADE_MIN["H"][1], "P": trends.GRADE_MIN["P"][1]}, "roles": {}}
+    for role, r in res.items():
+        sig = {}
+        for k in ("unlucky_buy", "lucky_sell"):
+            c = r.get(k, {})
+            if c.get("verdict") != "tested":
+                continue
+            src = c["hold"] if c["hold"]["n"] >= trends.HOLD_MIN_N else c["fit"]
+            real, base = src["hit_rate"], src["ctrl_hit_rate"]
+            if c["expect"] < 0:
+                real, base = 1 - real, 1 - base
+            sig[k] = {"cut": c["cut"], "expect": c["expect"], "lift_fit": c["fit"]["lift"], "lift_hold": c["hold"]["lift"],
+                      "real_pct": round(real, 3), "base_pct": round(base, 3)}
+        out["roles"][role] = {"features": r["features"], "beta": r["beta"], "r2": r["r2_fit"], "signals": sig}
+    with open(LUCK_OUT, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
@@ -384,6 +454,11 @@ def main():
     _strata(lfit)
     _strata(lhold)
     lres = luck_test(lfit, lhold)
+    add_prior(lfit)
+    add_prior(lhold)
+    lres_prior = luck_test(lfit, lhold)
+    lres_prod = luck_test(lfit, lhold, "prod")
+    publish_luck(lres_prod)
 
     with open(tr.CALIB, encoding="utf-8") as fh:
         committed = json.load(fh)["metrics"]
@@ -406,11 +481,22 @@ def main():
         for k, c in res.items():
             if isinstance(c, dict) and "verdict" in c:
                 L.append(_line(k, "", c, role))
+    L += ["", "3b. LUCK GAP, controls also matched on last season's OPS / ERA tercile (or no prior season)"]
+    for role, res in lres_prior.items():
+        for k, c in res.items():
+            if isinstance(c, dict) and "verdict" in c:
+                L.append(_line(k, "", c, role))
+    L += ["", "3c. LUCK GAP, board feature set (no xBA), prior-season matching (published to data/statcast_luck.json)"]
+    for role, res in lres_prod.items():
+        L.append(f"  {role}: R^2 {res['r2_fit']:.2f}  features {res['features']}")
+        for k, c in res.items():
+            if isinstance(c, dict) and "verdict" in c:
+                L.append(_line(k, "", c, role))
     text = "\n".join(L)
     with open(REPORT, "w", encoding="utf-8") as fh:
         fh.write(text)
     with open(RESULT, "w", encoding="utf-8") as fh:
-        json.dump({"hr": cal_hr, "new": cal_new, "luck": lres}, fh, indent=1)
+        json.dump({"hr": cal_hr, "new": cal_new, "luck": lres, "luck_prior": lres_prior}, fh, indent=1)
     print(text)
 
 

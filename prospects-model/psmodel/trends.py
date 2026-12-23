@@ -14,7 +14,8 @@ H_FIELDS = ["pa", "ab", "h", "d2", "d3", "hr", "bb", "hbp", "sf",
             "bbe", "ev_sum", "ev_sq", "la_sum", "la_sq", "hard", "barrels", "sweet", "pulled_air",
             "air_bbe", "air_ev_sum", "air_ev_sq"]      # fly balls + line drives
 P_FIELDS = ["bf", "outs", "er", "h", "bb", "hbp", "k",
-            "pitches", "swings", "whiffs", "called", "zone", "ooz", "chases"]
+            "pitches", "swings", "whiffs", "called", "zone", "ooz", "chases",
+            "bip_a", "hard_a", "barrels_a"]       # contact allowed (luck gap)
 FB_FIELDS = ["n", "speed_sum", "speed_sq", "spin_sum", "spin_sq", "ivb_sum", "ivb_sq", "ext_sum", "ext_sq"]
 B_FIELDS = ["swings", "bs_sum", "sl_sum", "hard_sw", "sq_up", "blast"]   # Savant bat tracking, summed over competitive swings
 A_FIELDS = ["sw", "aa_sum", "adir_sum", "tilt_sum", "ideal_sum"]          # Savant swing path / attack angle, x competitive swings
@@ -107,6 +108,12 @@ def _add_pitch(rec, batter, pitcher, side, e):
         v[_PI["zone"]] += in_zone
         v[_PI["ooz"]] += out_zone
         v[_PI["chases"]] += swing and out_zone
+        hda = e.get("hitData") or {}
+        eva, laa = _num(hda.get("launchSpeed")), _num(hda.get("launchAngle"))
+        if code in metrics.IN_PLAY and eva is not None:
+            v[_PI["bip_a"]] += 1
+            v[_PI["hard_a"]] += eva >= HARD_EV
+            v[_PI["barrels_a"]] += metrics.is_barrel(eva, laa)
         if ptype:
             pr["mix"][ptype] = pr["mix"].get(ptype, 0) + 1
         br = pd.get("breaks") or {}
@@ -468,6 +475,33 @@ def sum_days(days, start, end):
         for pid, r in rec["pitchers"].items():
             out["pitchers"][pid] = _merge_p(out["pitchers"][pid], r) if pid in out["pitchers"] else copy.deepcopy(r)
     return out
+
+
+# ── Luck gap: season-to-date results vs what the skill inputs imply ──────────
+LUCK_FEATURES = {"H": ["bb_rate", "bip_rate", "hard_pct", "barrel_pct", "sweet_pct", "avg_ev", "whiff_pct",
+                       "chase_pct", "ev90"],
+                 "P": ["k_rate", "bb_rate", "hard_allowed", "barrels_allowed", "whiff_pct", "csw_pct"]}
+
+
+def luck_features(role, rec):
+    """Skill inputs for the expected-OPS / ERA model (order = LUCK_FEATURES[role]); None if unmeasurable.
+    statcasttrends.js stLuckFeatures mirrors this exactly."""
+    if not rec:
+        return None
+    if role == "H":
+        v = dict(zip(H_FIELDS, rec["v"]))
+        pa, bbe = v["pa"], v["bbe"]
+        if not pa or not bbe or not v["swings"]:
+            return None
+        evs = rec.get("evs") or []
+        return [(v["bb"] + v["hbp"]) / pa, bbe / pa, v["hard"] / bbe, v["barrels"] / bbe, v["sweet"] / bbe,
+                v["ev_sum"] / bbe, v["whiffs"] / v["swings"], v["chases"] / v["ooz"] if v["ooz"] else 0.0,
+                _quantile(evs, 0.9) if evs else v["ev_sum"] / bbe]
+    v = dict(zip(P_FIELDS, rec["v"]))
+    if not v["bf"] or not v["bip_a"] or not v["pitches"] or not v["swings"]:
+        return None
+    return [v["k"] / v["bf"], (v["bb"] + v["hbp"]) / v["bf"], v["hard_a"] / v["bip_a"], v["barrels_a"] / v["bip_a"],
+            v["whiffs"] / v["swings"], (v["called"] + v["whiffs"]) / v["pitches"]]
 
 
 # ── Evaluation against past seasons ──────────────────────────────────────────

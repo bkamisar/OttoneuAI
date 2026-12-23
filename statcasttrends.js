@@ -10,7 +10,8 @@ var ST_H_FIELDS = ['pa', 'ab', 'h', 'd2', 'd3', 'hr', 'bb', 'hbp', 'sf',
   'bbe', 'ev_sum', 'ev_sq', 'la_sum', 'la_sq', 'hard', 'barrels', 'sweet', 'pulled_air',
   'air_bbe', 'air_ev_sum', 'air_ev_sq'];   // fly balls + line drives
 var ST_P_FIELDS = ['bf', 'outs', 'er', 'h', 'bb', 'hbp', 'k',
-  'pitches', 'swings', 'whiffs', 'called', 'zone', 'ooz', 'chases'];
+  'pitches', 'swings', 'whiffs', 'called', 'zone', 'ooz', 'chases',
+  'bip_a', 'hard_a', 'barrels_a'];   // contact allowed (luck gap)
 var ST_FB_FIELDS = ['n', 'speed_sum', 'speed_sq', 'spin_sum', 'spin_sq', 'ivb_sum', 'ivb_sq', 'ext_sum', 'ext_sq'];
 var ST_B_FIELDS = ['swings', 'bs_sum', 'sl_sum', 'hard_sw', 'sq_up', 'blast'];
 var ST_A_FIELDS = ['sw', 'aa_sum', 'adir_sum', 'tilt_sum', 'ideal_sum'];
@@ -353,10 +354,7 @@ function stResults_(role, w, base) {
 function stComputeFlags(input, calib, early) {
   var cal = (calib && calib.metrics) || {}, eve = stShift_(input.asof, -1);
   var base0 = input.baseline || {}, season = input.season || {}, sav = input.savant || null;
-  var names = {};
-  [base0.names || {}].concat((input.days || []).map(function (d) { return d.names || {}; })).forEach(function (m) {
-    Object.keys(m).forEach(function (id) { names[id] = m[id]; });
-  });
+  var names = stNames_(input);
   var recs = {};   // recs[win][role][id] = {w, base}
   [7, 14, 30].forEach(function (win) {
     var start = stShift_(input.asof, -win);
@@ -491,6 +489,80 @@ var ST_MAX_WATCH = 2;   // weak and untested badges shown per player (each)
 // Risers (dir 1) or fallers (dir -1). filter: 'FA' | 'ROSTERED' | 'ALL'; ownerOf(name) -> team or ''.
 // Players whose skills AND results moved the same way come first, then by tier and edge.
 // showWeak: include the weaker signals (weak + untested); off by default.
+// ── Luck gap: season-to-date results vs what the skill inputs imply (data/statcast_luck.json) ──
+// trends_hyp.py fits the expected-OPS / ERA model on 2021-24 and publishes only signals that tested.
+var ST_LUCK_FEATURES = {
+  H: ['bb_rate', 'bip_rate', 'hard_pct', 'barrel_pct', 'sweet_pct', 'avg_ev', 'whiff_pct', 'chase_pct', 'ev90'],
+  P: ['k_rate', 'bb_rate', 'hard_allowed', 'barrels_allowed', 'whiff_pct', 'csw_pct'] };
+
+// Mirrors psmodel/trends.py luck_features exactly (order = ST_LUCK_FEATURES[role]); null if unmeasurable.
+function stLuckFeatures(role, rec) {
+  if (!rec) return null;
+  var v = {};
+  if (role === 'H') {
+    ST_H_FIELDS.forEach(function (f, i) { v[f] = rec.v[i]; });
+    if (!v.pa || !v.bbe || !v.swings) return null;
+    var evs = rec.evs || [];
+    return [(v.bb + v.hbp) / v.pa, v.bbe / v.pa, v.hard / v.bbe, v.barrels / v.bbe, v.sweet / v.bbe,
+      v.ev_sum / v.bbe, v.whiffs / v.swings, v.ooz ? v.chases / v.ooz : 0,
+      evs.length ? stQuantile(evs, 0.9) : v.ev_sum / v.bbe];
+  }
+  ST_P_FIELDS.forEach(function (f, i) { v[f] = rec.v[i]; });
+  if (!v.bf || !v.bip_a || !v.pitches || !v.swings) return null;
+  return [v.k / v.bf, (v.bb + v.hbp) / v.bf, v.hard_a / v.bip_a, v.barrels_a / v.bip_a,
+    v.whiffs / v.swings, (v.called + v.whiffs) / v.pitches];
+}
+
+function stNames_(input) {
+  var names = {};
+  [((input.baseline || {}).names) || {}].concat((input.days || []).map(function (d) { return d.names || {}; }))
+    .forEach(function (m) { Object.keys(m).forEach(function (id) { names[id] = m[id]; }); });
+  return names;
+}
+
+function stLuckText(role, kind, actual, expected, sig) {
+  var f = role === 'H' ? function (x) { return x.toFixed(3).replace(/^0/, ''); } : function (x) { return x.toFixed(2); };
+  return (kind === 'buy' ? '⇧ buy low: ' : '⇩ sell high: ') + (role === 'H' ? 'OPS ' : 'ERA ') + f(actual) +
+    ', skills say ' + f(expected) + ' (real ' + Math.round(100 * sig.real_pct) + '% vs ' + Math.round(100 * sig.base_pct) + '%)';
+}
+
+// [{id, role, name, kind: 'buy'|'sell', actual, expected, gap, score, text}] from the season-to-date file.
+function stLuckFlags(input, luck) {
+  var out = [];
+  if (!luck || !luck.roles) return out;
+  var names = stNames_(input), season = input.season || {};
+  [['hitters', 'H'], ['pitchers', 'P']].forEach(function (gr) {
+    var role = gr[1], m = luck.roles[role];
+    if (!m || !m.signals) return;
+    var recs = season[gr[0]] || {}, buy = m.signals.unlucky_buy, sell = m.signals.lucky_sell;
+    Object.keys(recs).forEach(function (id) {
+      var o = stOutcome_(role, recs[id]);
+      if (!o || o.n < ((luck.min || {})[role] || 0)) return;
+      var x = stLuckFeatures(role, recs[id]);
+      if (!x) return;
+      var exp = m.beta[0];
+      x.forEach(function (xi, i) { exp += m.beta[i + 1] * xi; });
+      var good = role === 'H' ? o.val - exp : exp - o.val;      // > 0: results beat the skills
+      var kind = null, sig = null;
+      if (buy && good <= -buy.cut) { kind = 'buy'; sig = buy; }
+      else if (sell && good >= sell.cut) { kind = 'sell'; sig = sell; }
+      if (!kind) return;
+      out.push({ id: id, role: role, name: names[id] || '', kind: kind, actual: o.val, expected: exp,
+        gap: Math.abs(good), score: Math.abs(good) / sig.cut, text: stLuckText(role, kind, o.val, exp, sig) });
+    });
+  });
+  return out;
+}
+
+// Buy-low or sell-high rows for the board: owner filter (FA | ROSTERED | ALL), furthest past the cut first.
+function stLuckView(flags, ownerOf, filter, kind) {
+  return (flags || []).filter(function (f) { return f.kind === kind; }).map(function (f) {
+    return { id: f.id, name: f.name, role: f.role, owner: ownerOf(f.name) || '', score: f.score, badges: [f.text] };
+  }).filter(function (r) {
+    return !(filter === 'FA' && r.owner) && !(filter === 'ROSTERED' && !r.owner);
+  }).sort(function (a, b) { return b.score - a.score; });
+}
+
 function stRisersView(flagsById, ownerOf, filter, dir, showWeak) {
   var rows = [];
   Object.keys(flagsById).forEach(function (id) {

@@ -16,7 +16,7 @@ NAMES = {
     "h_la": "Average launch angle", "h_hard_pct": "Hard-hit% (95+ mph)",
     "h_barrel_pct": "Barrel%", "h_sweet_pct": "Sweet-spot% (LA 8-32)",
     "h_pulled_air_pct": "Pulled air-ball%", "h_chase_pct": "Chase%",
-    "h_whiff_pct": "Whiff%", "h_zcontact_pct": "Zone contact%",
+    "h_whiff_pct": "Whiff%", "h_zcontact_pct": "Zone contact%", "h_air_ev": "Fly-ball / line-drive exit velo",
     "p_fb_speed": "Fastball velocity", "p_fb_speed7": "Fastball velocity (7-day read)", "p_fb_spin": "Fastball spin",
     "p_fb_ivb": "Fastball induced vertical break", "p_fb_ext": "Extension",
     "p_whiff_pct": "Whiff%", "p_csw_pct": "CSW% (called + swinging strikes)",
@@ -156,8 +156,14 @@ def build(cal):
         "(buy low); .120+ above expected trailed by −.075 / −.071 (sell high). Pitchers 1.5+ runs of "
         "ERA worse than expected: +1.05 / +1.12 ERA better afterwards; 1.5+ better than expected: "
         "−0.67 / −0.58. All four **tested**. Pitcher List's 'lucky outs' share alone: weak.",
-        "  - **Fly-ball / line-drive exit velo** (the Dynasty Dugout idea): up +.022 / +.021 OPS, down "
-        "−.016 / −.013. Both **tested** — as good as EV90 and better than all-batted-ball EV.",
+        "    - Still tested when controls are also matched on last season's level (hitters +.050 / +.027 "
+        "buy, −.065 / −.058 sell), so it is mostly new information, not 'good players having a bad year'.",
+        "    - **On the board as Buy low / Sell high** (`data/statcast_luck.json`, refit on stats the daily "
+        "job collects, no xBA): hitters 120 OPS points under skills → +.055 / +.029; 100 over → −.060 / "
+        "−.045; pitchers 2 runs of ERA over skills → +1.69 / +1.53; 1 run under → −0.71 / −0.51. "
+        "Minimum 100 PA / 30 IP season to date.",
+        "  - **Fly-ball / line-drive exit velo** (the Dynasty Dugout idea): tested both ways and now a "
+        "live signal ('fly-ball EV' in the hitter table above).",
         "  - **Barrels per PA:** weak. **Launch-angle tightness:** nothing.",
         "  - **Graded on HR rate instead of OPS:** EV90 up +0.42 / +0.53 HR per 100 PA (71% vs 52%), "
         "fly-ball EV up +0.26 / +0.26, hard-swing% up +0.58 / +0.52, hard-hit% up +0.19 / +0.18 — all "

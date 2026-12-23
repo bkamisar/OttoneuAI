@@ -1,6 +1,6 @@
 # Statcast signals: what we tested and what held up
 
-Generated 2026-12-16 from `data/statcast_calibration.json` by `prospects-model/trends_guide.py`. Rerun after any regrade. Method: MODEL.md §10.
+Generated 2026-12-23 from `data/statcast_calibration.json` by `prospects-model/trends_guide.py`. Rerun after any regrade. Method: MODEL.md §10.
 
 ## How to read this
 
@@ -10,7 +10,7 @@ Generated 2026-12-16 from `data/statcast_calibration.json` by `prospects-model/t
 - **Followed through** = share of flagged players whose results moved the predicted way, vs the matched controls (holdout years when 40+ flags, else fit years). It can disagree with the lift, which also counts how far results moved.
 - **Verdicts.** *tested*: the fit range excludes zero AND the holdout keeps at least 1/3 of the fit lift with 40+ flags. *weak*: right direction in the fit years but misses that bar. *drop*: wrong direction even in the fit years. *superseded*: replaced by a sharper version.
 
-Counts: drop 1, superseded 1, tested 14, weak 52.
+Counts: drop 1, superseded 1, tested 16, weak 52.
 
 ## Bottom line
 
@@ -35,13 +35,15 @@ Counts: drop 1, superseded 1, tested 14, weak 52.
 | Sweet-spot% (LA 8-32) | up | 14d | **weak** | +.005 [-.011 to +.020] (164) | -.015 (78) | 41% vs 47% | Toggle (▴/▾) |
 | Sweet-spot% (LA 8-32) | down | 30d | **weak** | -.005 [-.015 to +.005] (543) | +.002 (246) | 55% vs 55% | Toggle (▴/▾) |
 | Pulled air-ball% | up | 30d | **weak** | +.021 [+.003 to +.039] (191) | +.001 (74) | 47% vs 46% | Toggle (▴/▾) |
-| Pulled air-ball% | down | 30d | **weak** | -.007 [-.026 to +.012] (134) | +.012 (65) | 54% vs 56% | Toggle (▴/▾) |
+| Pulled air-ball% | down | 30d | **weak** | -.007 [-.025 to +.012] (134) | +.012 (65) | 54% vs 56% | Toggle (▴/▾) |
 | Chase% | up | 30d | **weak** | +.009 [-.001 to +.019] (881) | +.013 (484) | 51% vs 47% | Toggle (▴/▾) |
 | Chase% | down | 14d | **weak** | -.009 [-.021 to +.002] (391) | -.004 (208) | 58% vs 56% | Toggle (▴/▾) |
 | Whiff% | up | 14d | **weak** | +.012 [-.002 to +.024] (255) | -.009 (124) | 44% vs 46% | Toggle (▴/▾) |
 | Whiff% | down | 14d | **tested** | -.016 [-.028 to -.004] (403) | -.006 (190) | 55% vs 56% | Always (▲/▼) |
 | Zone contact% | up | 14d | **weak** | +.010 [-.012 to +.032] (143) | -.007 (67) | 42% vs 47% | Toggle (▴/▾) |
 | Zone contact% | down | 14d | **weak** | -.014 [-.027 to -.003] (413) | +.007 (217) | 55% vs 58% | Toggle (▴/▾) |
+| Fly-ball / line-drive exit velo | up | 30d | **tested** | +.019 [+.004 to +.032] (393) | +.024 (174) | 58% vs 51% | Always (▲/▼) |
+| Fly-ball / line-drive exit velo | down | 30d | **tested** | -.019 [-.032 to -.007] (326) | -.012 (155) | 59% vs 56% | Always (▲/▼) |
 
 ## Hitters - bat tracking (Savant, fit 2024, holdout 2025-26)
 
@@ -123,6 +125,8 @@ Counts: drop 1, superseded 1, tested 14, weak 52.
   - *Leads: hot plus a near-miss* (`trends_early.py --near`, report `cache/statcast_leads_report.txt`): hot hitters whose EV, EV90 or hard-hit% moved the right way past half the tested bar did no better than equally hot hitters with no move: +.018 / +.005 OPS (158 / 87 hitters); at three-quarters of the bar, +.006 / +.006. Pitchers came out the wrong way. **No signal: not built.** A near-miss adds nothing over the hot streak itself.
 - **Expert-article hypotheses** (`trends_hyp.py`, 2026-12-23; report `prospects-model/cache/statcast_hyp_report.txt`). Sources: Dynasty Dugout Statcast 101 (exit velocity; barrels and launch angle) and Pitcher List's Out% review.
   - **Luck gap: the strongest result we have.** Season-to-date OPS vs an expected OPS built from skill inputs (contact quality, xBA, walk, whiff and ball-in-play rates; R² .62). Hitters .120+ below expected beat hitters with the same OPS by +.054 / +.039 the rest of the way (buy low); .120+ above expected trailed by −.075 / −.071 (sell high). Pitchers 1.5+ runs of ERA worse than expected: +1.05 / +1.12 ERA better afterwards; 1.5+ better than expected: −0.67 / −0.58. All four **tested**. Pitcher List's 'lucky outs' share alone: weak.
-  - **Fly-ball / line-drive exit velo** (the Dynasty Dugout idea): up +.022 / +.021 OPS, down −.016 / −.013. Both **tested** — as good as EV90 and better than all-batted-ball EV.
+    - Still tested when controls are also matched on last season's level (hitters +.050 / +.027 buy, −.065 / −.058 sell), so it is mostly new information, not 'good players having a bad year'.
+    - **On the board as Buy low / Sell high** (`data/statcast_luck.json`, refit on stats the daily job collects, no xBA): hitters 120 OPS points under skills → +.055 / +.029; 100 over → −.060 / −.045; pitchers 2 runs of ERA over skills → +1.69 / +1.53; 1 run under → −0.71 / −0.51. Minimum 100 PA / 30 IP season to date.
+  - **Fly-ball / line-drive exit velo** (the Dynasty Dugout idea): tested both ways and now a live signal ('fly-ball EV' in the hitter table above).
   - **Barrels per PA:** weak. **Launch-angle tightness:** nothing.
   - **Graded on HR rate instead of OPS:** EV90 up +0.42 / +0.53 HR per 100 PA (71% vs 52%), fly-ball EV up +0.26 / +0.26, hard-swing% up +0.58 / +0.52, hard-hit% up +0.19 / +0.18 — all tested. Barrel% up +0.21 / +0.20 but weak (range touches 0): **EV90 beats barrel rate for home runs** on the same data. For pitcher strikeouts (K% points): velo up +2.0 / +2.0, whiff% up +2.0 / +0.9, CSW% up +1.1 / +1.2 — all tested, though their ERA verdicts were weaker. About 70 cells were graded here, so expect a few chance passes (e.g. stance foot separation for HR).

@@ -25,7 +25,8 @@ var SD_H_FIELDS = ['pa', 'ab', 'h', 'd2', 'd3', 'hr', 'bb', 'hbp', 'sf',
   'bbe', 'ev_sum', 'ev_sq', 'la_sum', 'la_sq', 'hard', 'barrels', 'sweet', 'pulled_air',
   'air_bbe', 'air_ev_sum', 'air_ev_sq'];   // fly balls + line drives
 var SD_P_FIELDS = ['bf', 'outs', 'er', 'h', 'bb', 'hbp', 'k',
-  'pitches', 'swings', 'whiffs', 'called', 'zone', 'ooz', 'chases'];
+  'pitches', 'swings', 'whiffs', 'called', 'zone', 'ooz', 'chases',
+  'bip_a', 'hard_a', 'barrels_a'];   // contact allowed (luck gap)
 var SD_FB_FIELDS = ['n', 'speed_sum', 'speed_sq', 'spin_sum', 'spin_sq', 'ivb_sum', 'ivb_sq', 'ext_sum', 'ext_sq'];
 var SD_B_FIELDS = ['swings', 'bs_sum', 'sl_sum', 'hard_sw', 'sq_up', 'blast'];
 var SD_A_FIELDS = ['sw', 'aa_sum', 'adir_sum', 'tilt_sum', 'ideal_sum'];
@@ -123,6 +124,12 @@ function sdAddPitch_(rec, batter, pitcher, side, e) {
     sdInc_(v, P, 'zone', inZone);
     sdInc_(v, P, 'ooz', outZone);
     sdInc_(v, P, 'chases', swing && outZone);
+    var hda = e.hitData || {}, eva = sdNum_(hda.launchSpeed), laa = sdNum_(hda.launchAngle);
+    if (SD_IN_PLAY[code] && eva !== null) {
+      sdInc_(v, P, 'bip_a', 1);
+      sdInc_(v, P, 'hard_a', eva >= 95.0);
+      sdInc_(v, P, 'barrels_a', sdIsBarrel(eva, laa));
+    }
     if (ptype) pr.mix[ptype] = (pr.mix[ptype] || 0) + 1;
     var br = pd.breaks || {}, spin = sdNum_(br.spinRate);
     // pitch-type block: [n, spin_sum, spin_sq, swings, whiffs] for pitches with speed, spin and both breaks

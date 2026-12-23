@@ -859,7 +859,12 @@ tested on 230 real cases, the game-feed records on a real game, and the Savant p
 - Hot and backed (top 20% of 14-day results, matched on hotness too): skill-up flag +.022 / +.017 OPS vs
   other hot hitters; skill-down flag −.020 / −.024. Consistent but weak (fit CI touches 0, n 135 / 60).
 
-**Expert-article hypotheses** (`trends_hyp.py`, 2026-12-23, exploratory; nothing on the page yet):
+**Expert-article hypotheses** (`trends_hyp.py`, 2026-12-23). Shipped from it: the `h_air_ev` signal (new hitter
+fields air_bbe / air_ev_sum / air_ev_sq) and the **Buy low / Sell high** views. Those use `data/statcast_luck.json`:
+an expected-OPS / ERA linear model on `trends.luck_features` (new pitcher fields bip_a / hard_a / barrels_a),
+fitted on 2021–24 and graded with controls also matched on last season's level. Cuts: hitters −.120 / +.100 OPS vs
+expected, pitchers +2.0 / −1.0 ERA; min 100 PA / 90 outs. JS mirror `stLuckFeatures` / `stLuckFlags`, parity fixture
+`trends_luck_fixture.py`. Regrade: `python trends_hyp.py` (republishes the model). Details:
 - Luck gap (season-to-date result vs expected from skill inputs, fitted on 2021–24, matched on same
   season-to-date result quintile): hitters ±.120 OPS → +.054 / +.039 (buy) and −.075 / −.071 (sell);
   pitchers ±1.5 ERA → +1.05 / +1.12 and −0.67 / −0.58. All tested. Lucky-out share alone: weak.

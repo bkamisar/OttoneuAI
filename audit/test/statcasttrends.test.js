@@ -158,6 +158,63 @@ test('weak badge names its evidence', () => {
   assert.strictEqual(txt, '▴ SL spin +122 rpm (weak: real 48% vs 42%)');
 });
 
+// ── Luck gap (buy low / sell high) ──
+const LUCK_FX = path.join(__dirname, 'fixtures', 'statcast_luck_parity.json');
+
+test('luck features match Python on real replay players', () => {
+  const e = withTrends();
+  const fx = JSON.parse(fs.readFileSync(LUCK_FX, 'utf8'));
+  assert.strictEqual(JSON.stringify(plainJs(e.get('ST_LUCK_FEATURES'))), JSON.stringify(fx.names));
+  assert.ok(fx.cases.length >= 20);
+  for (const c of fx.cases) {
+    const js = plainJs(e.call('stLuckFeatures', c.role, c.rec));
+    assert.strictEqual(js === null, c.x === null, c.id);
+    if (js) js.forEach((x, i) => assert.ok(close(x, c.x[i], 1e-9), `${c.id} ${i}`));
+  }
+});
+
+function luckModel(e) {
+  const nH = plainJs(e.get('ST_LUCK_FEATURES')).H.length, nP = plainJs(e.get('ST_LUCK_FEATURES')).P.length;
+  const sig = (buy, sell) => ({ unlucky_buy: { cut: buy, expect: 1, real_pct: 0.79, base_pct: 0.76 },
+                                lucky_sell: { cut: sell, expect: -1, real_pct: 0.93, base_pct: 0.80 } });
+  return { min: { H: 100, P: 90 }, roles: {
+    H: { beta: [0.7].concat(Array(nH).fill(0)), signals: sig(0.12, 0.10) },
+    P: { beta: [4.0].concat(Array(nP).fill(0)), signals: sig(2.0, 1.0) } } };
+}
+function hitter(e, ab, h, hr, pa) {
+  const F = plainJs(e.get('ST_H_FIELDS')), val = { pa: pa || ab + 20, ab: ab, h: h, hr: hr, bb: 20, bbe: ab - 40, swings: 300,
+    whiffs: 60, ooz: 200, chases: 50, hard: 50, barrels: 10, sweet: 40, ev_sum: (ab - 40) * 89 };
+  return { v: F.map(f => val[f] || 0), evs: [100, 95, 90] };
+}
+
+test('luck view: results far below skills = buy low, far above = sell high, small samples skipped', () => {
+  const e = withTrends();
+  const input = { season: { hitters: { 1: hitter(e, 180, 30, 2), 2: hitter(e, 180, 60, 15), 3: hitter(e, 180, 45, 6),
+                                       4: hitter(e, 60, 5, 0, 80) }, pitchers: {} },
+                  baseline: { names: { 1: 'Cold Guy', 2: 'Hot Guy', 3: 'Fine Guy', 4: 'Tiny Sample' } }, days: [] };
+  const fl = plainJs(e.call('stLuckFlags', input, luckModel(e)));
+  const by = Object.fromEntries(fl.map(f => [f.name, f]));
+  assert.strictEqual(by['Cold Guy'].kind, 'buy');
+  assert.strictEqual(by['Hot Guy'].kind, 'sell');
+  assert.ok(!by['Fine Guy'] && !by['Tiny Sample']);
+  assert.match(by['Cold Guy'].text, /^⇧ buy low: OPS \.\d{3}, skills say \.700 \(real 79% vs 76%\)$/);
+  assert.match(by['Hot Guy'].text, /^⇩ sell high: OPS \.\d{3}, skills say \.700 \(real 93% vs 80%\)$/);
+});
+
+test('luck view filters by owner and side, biggest gaps first', () => {
+  const e = withTrends();
+  // score = gap / cut, so hitters (OPS) and pitchers (ERA) rank on one scale
+  const flags = [{ id: '1', role: 'H', name: 'A', kind: 'buy', gap: 0.15, score: 1.25, text: 'a' },
+                 { id: '2', role: 'P', name: 'B', kind: 'buy', gap: 3.0, score: 1.5, text: 'b' },
+                 { id: '3', role: 'H', name: 'C', kind: 'buy', gap: 0.30, score: 2.5, text: 'c' },
+                 { id: '4', role: 'H', name: 'D', kind: 'sell', gap: 0.20, score: 2.0, text: 'd' }];
+  const owner = n => (n === 'C' ? 'Team X' : '');
+  const fa = plainJs(e.call('stLuckView', flags, owner, 'FA', 'buy')).map(r => r.name);
+  assert.deepStrictEqual(fa, ['B', 'A']);
+  const all = plainJs(e.call('stLuckView', flags, owner, 'ALL', 'buy')).map(r => r.name);
+  assert.ok(all.includes('C') && !all.includes('D'));
+});
+
 test('fly-ball EV badge reads naturally', () => {
   const e = withTrends();
   const txt = e.call('stBadgeText', { tier: 'tested', metric: 'h_air_ev', dir: 1, delta: 2.14, win: 30 },

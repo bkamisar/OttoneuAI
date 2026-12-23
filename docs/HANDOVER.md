@@ -45,6 +45,14 @@ plus this season before the window). Three tiers:
 
 To see it now, open `hot.html?replay=1` (the 2026-07-15 replay; Tatis shows the stance-return badge).
 
+**Pre-season script update (one session with Claude, March 2027).** The user does all the Apps Script work in one
+pass, with Claude checking each script against the repo copy. The steps below, plus:
+- `statcastdaily.gs` changed after the first paste: on 2026-12-23 it gained fly-ball EV fields (hitters) and
+  contact-allowed fields (pitchers). Paste the current repo version. An old copy leaves the fly-ball badge and
+  pitcher Buy low / Sell high empty.
+- Swap the Apps Script GitHub token for a fine-grained one: OttoneuAI repo only, contents read/write, 1-year expiry.
+- Confirm every other `.gs` file in `scripts/` matches what is pasted in Apps Script.
+
 **User's steps before Opening Day 2027:**
 1. Paste `scripts/statcastdaily.gs` into the Apps Script project (same project as updaters.gs).
 2. Run `statcastDailyTest()` once. It logs 2026-07-12 and pushes nothing.

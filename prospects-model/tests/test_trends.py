@@ -152,6 +152,16 @@ class Signal(unittest.TestCase):
         self.assertAlmostEqual(ch["z"], 0.2 / (0.24 * (1 / 50 + 1 / 100)) ** 0.5, places=9)
         self.assertEqual((ch["n_w"], ch["n_b"]), (50, 100))
 
+    def test_sd_change_launch_angle_spread(self):
+        m = {"role": "H", "kind": "sd", "n": "bbe", "sum": "la_sum", "sq": "la_sq", "better": -1, "base_min": 50}
+        # window: 50 balls, sd 20 (mean 10); baseline: 100 balls, sd 30 (mean 10)
+        w = hrec(bbe=50, la_sum=500, la_sq=50 * (100 + 400))
+        b = hrec(bbe=100, la_sum=1000, la_sq=100 * (100 + 900))
+        ch = trends.change(m, w, b)
+        self.assertAlmostEqual(ch["delta"], -10.0, places=9)
+        self.assertAlmostEqual(ch["z"], -10.0 / (30 * ((1 / 50 + 1 / 100) / 2) ** 0.5), places=9)
+        self.assertEqual(trends.flag(m, ch, {"z": 1.0, "min": 5.0}), 1)    # tighter = better
+
     def test_mean_change_uses_baseline_sd(self):
         m = trends.METRICS["p_fb_speed"]
         base = prec(fb={"FF": fbvec([94.0, 96.0] * 30)}, mix={"FF": 60}, pitches=60)

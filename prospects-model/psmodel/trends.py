@@ -313,6 +313,12 @@ def metric_value(spec, rec, fb_type=None):
             return None, 0, None
         s, sq = rec["v"][f[spec["sum"]]], rec["v"][f[spec["sq"]]]
         return s / n, n, _sd(n, s, sq)
+    if k == "sd":      # spread of a measure (launch-angle tightness); value = the sd itself
+        f = _fields(spec["role"])
+        n = rec["v"][f[spec["n"]]]
+        if not n:
+            return None, 0, None
+        return _sd(n, rec["v"][f[spec["sum"]]], rec["v"][f[spec["sq"]]]), n, None
     if k == "avg":
         f = _fields(spec["role"])
         n = rec["v"][f[spec["n"]]]
@@ -393,6 +399,8 @@ def change(spec, window_rec, base_rec):
     inv = 1.0 / nw + 1.0 / nb
     if spec["kind"] == "rate":
         se = (vb * (1 - vb) * inv) ** 0.5
+    elif spec["kind"] == "sd":
+        se = vb * (inv / 2) ** 0.5        # se of a sample sd ~ sd / sqrt(2n)
     elif spec["kind"] == "q90":
         evs = base_rec.get("evs") or []
         se = Q90_SPREAD_MULT * (_quantile(evs, 0.95) - _quantile(evs, 0.85)) * inv ** 0.5

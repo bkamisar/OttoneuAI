@@ -859,6 +859,15 @@ tested on 230 real cases, the game-feed records on a real game, and the Savant p
 - Hot and backed (top 20% of 14-day results, matched on hotness too): skill-up flag +.022 / +.017 OPS vs
   other hot hitters; skill-down flag −.020 / −.024. Consistent but weak (fit CI touches 0, n 135 / 60).
 
+**Expert-article hypotheses** (`trends_hyp.py`, 2026-12-23, exploratory; nothing on the page yet):
+- Luck gap (season-to-date result vs expected from skill inputs, fitted on 2021–24, matched on same
+  season-to-date result quintile): hitters ±.120 OPS → +.054 / +.039 (buy) and −.075 / −.071 (sell);
+  pitchers ±1.5 ERA → +1.05 / +1.12 and −0.67 / −0.58. All tested. Lucky-out share alone: weak.
+- Fly-ball/line-drive EV change: tested both ways (+.022 / +.021, −.016 / −.013). Barrels/PA weak;
+  launch-angle sd nothing.
+- On HR rate: EV90 up +0.42 / +0.53 HR/100 PA beats barrel% (+0.21 / +0.20, weak). On pitcher K%: velo,
+  whiff% and CSW% up all tested.
+
 **Early evidence** (`data/statcast_early.json`; 2027 is the first true holdout):
 - Stance angle back toward last season's (drifted 10°+, came back 7°+): +.054 OPS, n 100, 66% improved vs 50%.
   - +.092 when last season's OPS beat this season's by .050+.

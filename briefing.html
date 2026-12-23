@@ -82,7 +82,10 @@
     function sectionTitle(t) { return el('div', 'section-title', t); }
     function safeLink(text, href) {
       var a = el('a', 'newsitem', text || href || 'link');
-      if (href) { a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      // Feed links are untrusted: only http(s), so a "javascript:" link can never run on this site.
+      if (href && /^https?:\/\//i.test(String(href).trim())) {
+        a.href = String(href).trim(); a.target = '_blank'; a.rel = 'noopener noreferrer';
+      }
       return a;
     }
     function ordinal(n) {

@@ -12,8 +12,10 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..');
 const ARGS = process.argv.slice(2);
+const Y1MODE = (ARGS.find(a => a.startsWith('--y1=')) || '--y1=file').slice(5);   // file | aged | blend
 const SEASON = ARGS[0] === '--season';
-const FILES = SEASON ? ARGS.slice(1) : [ARGS[0] || path.join(ROOT, 'data', 'external', 'rotographs_dynasty_2026-12.csv')];
+const POS = ARGS.filter(a => !a.startsWith('--'));
+const FILES = SEASON ? POS : [POS[0] || path.join(ROOT, 'data', 'external', 'rotographs_dynasty_2026-12.csv')];
 const LIST = FILES[0];
 
 const store = new Map();
@@ -23,6 +25,7 @@ const ctx = { Date, Math, JSON, Set, Map, Object, Array, Number, String, parseFl
   window: { location: { hostname: 'local', pathname: '/', protocol: 'http:' } }, document: { getElementById: () => null },
   fetch: async u => {
     const p = path.join(ROOT, u.replace(/^\.\//, '').split('?')[0]);
+    if (process.argv.includes('--steamer-only') && /proj_zips_/.test(p)) return { ok: false, status: 404 };   // skip the offseason ZiPS blend
     if (!fs.existsSync(p)) return { ok: false, status: 404 };
     const t = fs.readFileSync(p, 'utf8');
     return { ok: true, status: 200, text: async () => t, json: async () => JSON.parse(t), headers: { get: () => null } };
@@ -54,6 +57,7 @@ function spearman(xs, ys) {
 (async () => {
   await vm.runInContext('autoLoadFromRepo()', ctx);
   const ours = vm.runInContext(`(function () {
+    var __unused = 0;
     var merged = matchPlayers(loadData('ottoneu_roster'), loadData('ottoneu_proj_hitting'), loadData('ottoneu_proj_pitching'));
     var h1 = loadData('ottoneu_proj_hitting_y1'), p1 = loadData('ottoneu_proj_pitching_y1');
     if (h1 || p1) merged = attachYearProjections(merged, h1, p1, 'proj_y1');
@@ -69,11 +73,14 @@ function spearman(xs, ys) {
     var soon = loadData('ottoneu_prospect_soon') || {};
     var flags = {}; (loadData('ottoneu_proj_flags') || []).forEach(function (f) { flags[(f.Name || f.name || '')] = true; });
     var seqW = dynastyWeights(w.y1, w.y2, DYNASTY_YEARS);
+    var Y1MODE = '` + Y1MODE + `';
     return merged.map(function (p) {
       var k = p.fgId || p.name, v = vmap[k] || {}, pr = pros[p.name];
       var age = ageInSeason(ages[p.name], s0);
       if (age == null && pr && pr.age) age = Math.floor(+pr.age) + 1;
-      var seq = [v.projectedValue || 0, (v1[k] || {}).projectedValue || 0];
+      var y1file = (v1[k] || {}).projectedValue || 0, y1aged = (v.projectedValue || 0) * ageStep(age == null ? null : age + 1, p.type);
+      var y1 = Y1MODE === 'aged' ? y1aged : Y1MODE === 'blend' ? (y1file + y1aged) / 2 : y1file;
+      var seq = [v.projectedValue || 0, y1];
       seq[2] = p.proj_y2 ? ((v2[k] || {}).projectedValue || 0) : seq[1] * ageStep(age == null ? null : age + 2, p.type);
       for (var t = 3; t < DYNASTY_YEARS; t++) seq[t] = seq[t - 1] * ageStep(age == null ? null : age + t, p.type);
       var raw = seq.reduce(function (s, x, i) { return s + Math.max(0, x) * seqW[i]; }, 0);
@@ -85,6 +92,18 @@ function spearman(xs, ys) {
   })()`, ctx);
 
   if (SEASON) return seasonReport(ours);
+  const SHOW = (ARGS.find(a => a.startsWith('--show=')) || '').slice(7);
+  if (SHOW && SHOW !== 'jumps') {   // --show=Name;Name : one line per named player
+    const want = SHOW.split(';').map(norm);
+    ours.filter(o => want.includes(norm(o.name))).forEach(o => console.log(`  ${Y1MODE.padEnd(5)} ${o.name.padEnd(22)} 2027 $${o.y27.toFixed(0).padStart(3)}  2028 $${o.y28.toFixed(0).padStart(3)}  raw $${o.raw.toFixed(0).padStart(3)}  dyn $${o.dyn.toFixed(0).padStart(3)}`));
+    return;
+  }
+  if (SHOW === 'jumps') {   // players whose 2028 line is far above 2027: where the 2028 source matters most
+    const j = ours.filter(o => o.y28 > o.y27 * 1.3 && o.y28 >= 12).sort((a, b) => (b.y28 - b.y27) - (a.y28 - a.y27));
+    console.log(`2028 source: ${Y1MODE}; ${j.length} players with 2028 >= 1.3x 2027 and >= $12`);
+    j.slice(0, 40).forEach(o => console.log(`  ${o.name.padEnd(24)} ${o.type} age ${o.age}  2027 $${o.y27.toFixed(0).padStart(3)}  2028 $${o.y28.toFixed(0).padStart(3)}  raw $${o.raw.toFixed(0).padStart(3)}  dyn $${o.dyn.toFixed(0).padStart(3)}  ${o.team.slice(0, 18)}`));
+    return;
+  }
   const list = readList(LIST);
   const byName = new Map(ours.map(o => [norm(o.name), o]));
   const matched = [], unmatched = [];
@@ -92,7 +111,7 @@ function spearman(xs, ys) {
 
   const out = [];
   const log = s => out.push(s);
-  log(`External list: ${path.basename(LIST)} (${list.length} players); matched to league rosters: ${matched.length}`);
+  log(`External list: ${path.basename(LIST)} (${list.length} players); matched to league rosters: ${matched.length}; 2028 season from: ${Y1MODE}`);
   const corr = (rows, key) => spearman(rows.map(r => r.value), rows.map(r => r.o[key]));
   const groups = {
     all: matched, hitters: matched.filter(r => r.o.type === 'H'), pitchers: matched.filter(r => r.o.type === 'P'),

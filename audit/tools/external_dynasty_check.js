@@ -56,6 +56,25 @@ function spearman(xs, ys) {
 
 (async () => {
   await vm.runInContext('autoLoadFromRepo()', ctx);
+  if (ARGS.includes('--pa28=real')) {
+    // What-if: 2028 hitter playing time = 2027 PA x the real next-season PA ratio for that age (MLB 2015-26,
+    // regulars with 300+ PA), when ZiPS's 2028 PA is higher. Counting stats scale with PA; rates stay.
+    const real = JSON.parse(fs.readFileSync(path.join(ROOT, 'prospects-model', 'cache', 'real_growth_by_age.json'), 'utf8'));
+    ctx.REAL_PA = Object.fromEntries(Object.entries(real).map(([a, v]) => [a, v.pa_ratio]));
+    vm.runInContext(`(function () {
+      var y0 = loadData('ottoneu_proj_hitting'), y1 = loadData('ottoneu_proj_hitting_y1'), ages = loadData('ottoneu_ages') || {};
+      var m0 = {}; y0.forEach(function (p) { m0[p.name] = p; });
+      saveData('ottoneu_proj_hitting_y1', y1.map(function (q) {
+        var p = m0[q.name], age = ageInSeason(ages[normalizeName(q.name)] || ages[q.name], 2028);
+        if (!p || !p.proj || !q.proj || !(p.proj.pa > 0) || age == null) return q;
+        var cap = p.proj.pa * (REAL_PA[Math.min(Math.max(age, 22), 35)] || 1);
+        if (!(q.proj.pa > cap)) return q;
+        var f = cap / q.proj.pa, b = Object.assign({}, q.proj);
+        ['pa', 'ab', 'h', 'bb', 'hbp', 'hr', 'r', 'sf', 'tb', 'd2', 'd3'].forEach(function (k) { if (typeof b[k] === 'number') b[k] *= f; });
+        return Object.assign({}, q, { proj: b });
+      }));
+    })()`, ctx);
+  }
   const ours = vm.runInContext(`(function () {
     var __unused = 0;
     var merged = matchPlayers(loadData('ottoneu_roster'), loadData('ottoneu_proj_hitting'), loadData('ottoneu_proj_pitching'));

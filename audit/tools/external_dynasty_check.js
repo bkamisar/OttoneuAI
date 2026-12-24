@@ -1,5 +1,7 @@
 // Compare our dynasty values with an external dynasty list (CSV: rank,name,pos,age,value).
 // Usage:  node audit/tools/external_dynasty_check.js [data/external/<list>.csv]
+//         node audit/tools/external_dynasty_check.js --season <hitters.csv> <pitchers.csv>
+//           (single-season Ottoneu dollar lists: compared with our 2027 projectedValue, same $ scale)
 // Loads data/ the way the pages do (shared.js autoLoadFromRepo with a local fetch shim),
 // values every rostered player with calculateDynastyValues, and reports:
 //   - rank agreement (Spearman) overall and by group,
@@ -9,7 +11,10 @@
 // "ours_raw" = the same seasons ignoring salary, which is what most external lists measure.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..');
-const LIST = process.argv[2] || path.join(ROOT, 'data', 'external', 'rotographs_dynasty_2026-12.csv');
+const ARGS = process.argv.slice(2);
+const SEASON = ARGS[0] === '--season';
+const FILES = SEASON ? ARGS.slice(1) : [ARGS[0] || path.join(ROOT, 'data', 'external', 'rotographs_dynasty_2026-12.csv')];
+const LIST = FILES[0];
 
 const store = new Map();
 const ctx = { Date, Math, JSON, Set, Map, Object, Array, Number, String, parseFloat, parseInt, isNaN, Promise, setTimeout,
@@ -29,8 +34,11 @@ const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
   .replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, '').replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
 
 function readList(file) {
-  const lines = fs.readFileSync(file, 'utf8').trim().split(/\r?\n/).slice(1);
-  return lines.map(l => { const [rank, name, pos, age, value] = l.split(','); return { rank: +rank, name, pos, age: +age, value: +value }; });
+  const lines = fs.readFileSync(file, 'utf8').trim().split(/\r?\n/);
+  const head = lines[0].split(',');
+  return lines.slice(1).map(l => { const v = l.split(','), r = {}; head.forEach((h, i) => { r[h] = v[i]; });
+    return { rank: +r.rank, name: r.name, pos: r.pos || '', age: r.age ? +r.age : null, value: +r.value,
+      aav: r.aav ? +r.aav : null, pt: r.pa ? +r.pa : (r.ip ? +r.ip : null) }; });
 }
 
 function spearman(xs, ys) {
@@ -76,6 +84,7 @@ function spearman(xs, ys) {
     });
   })()`, ctx);
 
+  if (SEASON) return seasonReport(ours);
   const list = readList(LIST);
   const byName = new Map(ours.map(o => [norm(o.name), o]));
   const matched = [], unmatched = [];
@@ -125,3 +134,46 @@ function spearman(xs, ys) {
   fs.writeFileSync(outFile, text + '\n');
   console.log(text);
 })().catch(e => { console.error(e.stack); process.exit(1); });
+
+// Single-season Ottoneu lists (same scoring, same $ scale): compare with our 2027 value.
+function seasonReport(ours) {
+  const byName = new Map(ours.map(o => [norm(o.name), o]));
+  const out = [], log = s => out.push(s);
+  const rows = [];
+  for (const f of FILES) for (const e of readList(f)) {
+    const o = byName.get(norm(e.name));
+    // Their calculator credits every SP-eligible arm with the SP position bonus, so 40-90 IP swingmen
+    // show ~$15-30. Flag them and leave them out of the summary numbers.
+    const swing = /SP\/RP/.test(e.pos) && e.pt != null && e.pt < 100;
+    rows.push({ ...e, o, swing, file: path.basename(f) });
+  }
+  const m = rows.filter(r => r.o && !r.swing);
+  log(`Single-season lists: ${FILES.map(f => path.basename(f)).join(', ')}`);
+  log(`${rows.length} players; on a league roster: ${rows.filter(r => r.o).length}; swingmen left out (SP/RP under 100 IP): ${rows.filter(r => r.swing).length}`);
+  const sum = (a, f) => a.reduce((s, r) => s + f(r), 0);
+  const corr = a => spearman(a.map(r => r.value), a.map(r => r.o.y27));
+  const mad = a => sum(a, r => Math.abs(r.o.y27 - r.value)) / a.length;
+  const bias = a => sum(a, r => r.o.y27 - r.value) / a.length;
+  log('\n2027 value: ours vs theirs                 n    rank agreement   avg |gap|   avg (ours - theirs)');
+  const grp = { all: m, hitters: m.filter(r => r.o.type === 'H'), pitchers: m.filter(r => r.o.type === 'P'),
+    'starters (SP)': m.filter(r => r.o.type === 'P' && !r.o.rp), relievers: m.filter(r => r.o.rp),
+    'their top 50 by $': m.filter(r => r.value >= m.map(x => x.value).sort((a, b) => b - a)[49]) };
+  for (const [g, a] of Object.entries(grp)) if (a.length > 2)
+    log(`  ${g.padEnd(30)} ${String(a.length).padStart(4)}      ${corr(a).toFixed(2)}          $${mad(a).toFixed(1).padStart(4)}      ${bias(a) >= 0 ? '+' : '-'}$${Math.abs(bias(a)).toFixed(1)}`);
+  const withAav = m.filter(r => r.aav);
+  log(`\nMarket check (their AAV = average Ottoneu salary across leagues), n ${withAav.length}:`);
+  log(`  rank agreement AAV vs their $: ${spearman(withAav.map(r => r.aav), withAav.map(r => r.value)).toFixed(2)}   AAV vs our $: ${spearman(withAav.map(r => r.aav), withAav.map(r => r.o.y27)).toFixed(2)}`);
+  const tag = r => [r.o.prospect ? `prospect FV${r.o.fv}` : '', r.o.flag ? 'playing-time flag' : '', r.o.rp ? 'RP' : '', r.o.age >= 32 ? 'age ' + r.o.age : ''].filter(Boolean).join(', ');
+  const fmt = r => `  ${r.name.padEnd(24)} ${r.o.type} theirs $${r.value.toFixed(1).padStart(5)} (${r.pt} ${r.o.type === 'H' ? 'PA' : 'IP'})  ours $${r.o.y27.toFixed(1).padStart(5)}  gap ${(r.o.y27 - r.value >= 0 ? '+' : '-')}$${Math.abs(r.o.y27 - r.value).toFixed(1).padStart(4)}  salary $${r.o.salary}  ${tag(r)}`;
+  log('\nWe value much HIGHER for 2027:');
+  m.slice().sort((a, b) => (b.o.y27 - b.value) - (a.o.y27 - a.value)).slice(0, 25).forEach(r => log(fmt(r)));
+  log('\nWe value much LOWER for 2027:');
+  m.slice().sort((a, b) => (a.o.y27 - a.value) - (b.o.y27 - b.value)).slice(0, 25).forEach(r => log(fmt(r)));
+  log('\nNot on any league roster (top 15 by their $):');
+  rows.filter(r => !r.o).sort((a, b) => b.value - a.value).slice(0, 15).forEach(r => log(`  ${r.name.padEnd(24)} $${r.value.toFixed(1)}  ${r.pos}  AAV ${r.aav == null ? '-' : '$' + r.aav}`));
+  const text = out.join('\n');
+  const outFile = path.join(ROOT, 'audit', 'cache', 'external_season_check.txt');
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, text + '\n');
+  console.log(text);
+}

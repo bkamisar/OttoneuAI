@@ -432,6 +432,11 @@ async function autoLoadFromRepo() {
           } catch (e) { console.error('[autoLoad] blend failed:', x[0], e); }
         }
       });
+    // Next year's hitter playing time held to what real regulars keep (capNextYearPlayingTime).
+    try {
+      const now = loadData('ottoneu_proj_hitting'), next = loadData('ottoneu_proj_hitting_y1');
+      if (Array.isArray(next)) saveData('ottoneu_proj_hitting_y1', capNextYearPlayingTime(next, now, loadData('ottoneu_ages'), prospectSeason() + 1));
+    } catch (e) { console.error('[autoLoad] PA cap failed:', e); }
   }
 
   // Refine the stamped files' timestamps to the REAL last-commit time so the UI
@@ -551,6 +556,32 @@ function carryForwardYear(next, now, zipsNow, type) {
     });
     if (type === 'P') b.er = b.era * b.ip / 9;
     return Object.assign({}, p, { proj: b, carried: true });
+  });
+}
+
+// ── NEXT-YEAR PLAYING TIME CAP (hitters, offseason) ─────────────────────────────
+// ZiPS's year-after file gives 23-27-year-old hitters 20-30% more PA than this season; real
+// regulars (300+ PA, MLB 2015-26, 2020 skipped) kept 0.94-1.08x the next year
+// (prospects-model/growth_by_age.py, audit/tools/model_growth_check.js, 2026-12-24).
+// For a hitter with 300+ PA this season, next year's PA is capped at this season x the real
+// ratio for his age next season; counting stats scale with PA, rates stay. Never raises.
+// Part-timers are left alone (the measured group is regulars; a part-timer can win a job).
+const NEXT_YEAR_PA_RATIO = { 22: 1.16, 23: 1.08, 24: 0.99, 25: 1.00, 26: 0.96, 27: 0.94, 28: 0.93,
+  29: 0.91, 30: 0.94, 31: 0.89, 32: 0.83, 33: 0.84, 34: 0.90, 35: 0.82 };
+function capNextYearPlayingTime(next, now, ages, season) {
+  if (!Array.isArray(next) || !Array.isArray(now) || !ages) return next;
+  const m = {}, dup = {};
+  now.forEach(function(p) { if (m[p.name]) dup[p.name] = true; m[p.name] = p; });
+  return next.map(function(q) {
+    const p = m[q.name];
+    if (q.paCapped || !p || dup[q.name] || !p.proj || !q.proj || !(p.proj.pa >= 300)) return q;
+    const age = ageInSeason(ages[normalizeName(q.name)] || ages[q.name], season);
+    if (age == null) return q;
+    const cap = p.proj.pa * NEXT_YEAR_PA_RATIO[Math.min(Math.max(age, 22), 35)];
+    if (!(q.proj.pa > cap)) return q;
+    const f = cap / q.proj.pa, b = Object.assign({}, q.proj);
+    ['pa', 'ab', 'h', 'bb', 'hbp', 'hr', 'r', 'sf', 'tb', 'd2', 'd3'].forEach(function(k) { if (typeof b[k] === 'number') b[k] *= f; });
+    return Object.assign({}, q, { proj: b, paCapped: true });
   });
 }
 

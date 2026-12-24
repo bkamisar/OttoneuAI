@@ -161,6 +161,24 @@ players worth $15+ cleared at 0.71x (hitters 0.76, n=14; pitchers 0.56, n=4); pl
 aging; season 2 is now aged from season 1 (see "Six seasons with aging" in §4). Ohtani's pitching innings do not count
 against his team's innings budget (a few dollars).
 
+### Next-year playing-time cap for hitters (2026-12-24)
+
+The year-after ZiPS file gave hitters aged 23–27 20–30% more PA than this season. Real regulars (300+ PA, MLB
+2015–26, 2020 skipped) kept 0.94–1.08× the next year. Rate growth was only slightly generous and the measure is
+biased low by regression, so rates are left alone. `capNextYearPlayingTime` (offseason load, after the
+carry-forward) caps next year's PA at this season's PA × `NEXT_YEAR_PA_RATIO` for the player's age next season.
+It applies only to hitters with 300+ PA this season, and counting stats scale with PA. Part-timers are untouched
+(the measured group is regulars). It never raises PA.
+
+Effect:
+- Agreement with the RotoGraphs dynasty list (salary-free): 0.68→0.70 overall, hitters 0.61→0.63, prospects
+  0.47→0.50.
+- 2027 values are unchanged.
+- Dynasty values: Shaw $71→$42 (dynasty, with salary) and Mayo $79→$61. Langford is about the same: his jump
+  was small, and the cap trims nearly every regular.
+
+Evidence: `prospects-model/growth_by_age.py`, `audit/tools/model_growth_check.js`.
+
 ### Wholesale review (2026-12-14) — five changes, each tested on real results first
 
 **This section supersedes older text where they differ** (pitcher rates in the blend, the K clamp on tool

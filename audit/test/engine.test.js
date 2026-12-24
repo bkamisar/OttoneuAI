@@ -400,3 +400,19 @@ test('your keep/cut plan: stored per team; fieldedRoster never re-adds your cuts
   assert.ok(kept({ benchA: 'keep' }).includes('benchA'));       // your keep wins
   assert.ok(!kept({ c: 'cut' }).includes('c'));                 // your cut stays cut, though he helps
 });
+
+test('capNextYearPlayingTime: a regular\'s next-year PA is capped at what real regulars his age keep; only cuts; once', () => {
+  const e = loadEngine();
+  const now = [bat('reg', 500, 0.34, 20), bat('part', 200, 0.33, 6), bat('vet', 600, 0.35, 30), bat('noage', 500, 0.3, 10)];
+  const next = [bat('reg', 650, 0.35, 28), bat('part', 550, 0.34, 20), bat('vet', 500, 0.34, 22), bat('noage', 650, 0.3, 13)];
+  const ages = { reg: '2002-03-01', part: '2004-03-01', vet: '1995-03-01' };   // 2028 ages 26, 24, 33
+  const out = e.call('capNextYearPlayingTime', next, now, ages, 2028);
+  const cap = 500 * e.get('NEXT_YEAR_PA_RATIO')[26];
+  assert.ok(Math.abs(out[0].proj.pa - cap) < 1e-9);
+  assert.ok(Math.abs(out[0].proj.hr - 28 * cap / 650) < 1e-9);                 // counting stats scale with PA
+  assert.strictEqual(out[0].proj.obp, 0.35);                                  // rates unchanged
+  assert.strictEqual(out[1], next[1]);                                        // part-timer (<300 PA now): left alone
+  assert.strictEqual(out[2], next[2]);                                        // already below the cap: never raised
+  assert.strictEqual(out[3], next[3]);                                        // no birth date: left alone
+  assert.strictEqual(e.call('capNextYearPlayingTime', out, now, ages, 2028)[0], out[0]);   // idempotent
+});

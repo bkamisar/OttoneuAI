@@ -20,7 +20,7 @@ const LIST = FILES[0];
 
 const store = new Map();
 const ctx = { Date, Math, JSON, Set, Map, Object, Array, Number, String, parseFloat, parseInt, isNaN, Promise, setTimeout,
-  console: { log() {}, warn() {}, error() {} },
+  console: { log() {}, warn() {}, error(...a) { if (process.env.DBG) process.stderr.write(a.join(' ') + '\n'); } },
   localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
   window: { location: { hostname: 'local', pathname: '/', protocol: 'http:' } }, document: { getElementById: () => null },
   fetch: async u => {

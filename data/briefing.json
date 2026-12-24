@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-23T10:09:01.605Z",
- "dateLabel": "Wednesday, December 23",
+ "generatedAt": "2026-12-24T10:09:01.361Z",
+ "dateLabel": "Thursday, December 24",
  "teamId": "10759",
  "yesterday": {
   "note": "No games yesterday.",
@@ -9,36 +9,25 @@
  },
  "news": {
   "transactions": [
-   "12/21 — RHP Abner Uribe assigned to Tigres del Licey.",
    "12/22 — C Keibert Ruiz assigned to Leones del Caracas."
   ],
   "flagged": [
    {
-    "name": "Abner Uribe",
-    "reason": "transaction",
-    "items": []
-   },
-   {
     "name": "Keibert Ruiz",
     "reason": "transaction",
-    "items": [
-     {
-      "title": "Are the Washington Nationals good enough behind the plate? - Yahoo Sports",
-      "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNdDB3OVdCRTdEVUlqLUpBbTJBcHZOTkVlUlBEVzczM19YMms4OGlIMkRlZWdNZlNzSlBFcmZpbGMxNGtYUzBKbTVUZFRNTzZCRnY5ZFpVb3hWUW5RYVJZOFRuT3AxXzViQkNxNC1oV2hOTFZmUXBERExQOERiU1MzX3lZbFpleWc5cjBsaGx6MF9lcTkwc19N?oc=5"
-     }
-    ]
+    "items": []
    },
    {
     "name": "Juan Soto",
     "reason": "",
     "items": [
      {
-      "title": "MLB lockout talks skip owners’ push to hold free agents below Juan Soto’s $51 million a year - Bushwick Daily",
-      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOOW9jV2lucC1hMDdpYmIzZ25SZDJVN3phQ0VHN25ka0tCX2tHOEJsUExHSzMzWGk2ckxsQ3U0R28zVXdQbVdXb1dFbmhTTnVhWFBjTUMzVjlsQXRCTEp0eDk3S3VwX1JwS3VKekY5eHNyY2U0NEg3MTNjeGhlVndtRU0tZVFyV1AzQ0xTMWo0TlJQZkZGUzNjelVrVXFGNFFoal92YjF2aU1ZZHVCTi1YcHpiamxpLVQySloxdHh3?oc=5"
+      "title": "Juan Soto Undecided on Joining Vladimir Guerrero Jr. in Dominican League During MLB Lockout - Yahoo Sports",
+      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPUGpMUmdyalItMzVWd19GOGM3bnZTVFN1RzlMVVdoZ3ZVTG1HVllTY0lFZ2RsUjk5RVEzSnpobC1ETnJqT1lwZElRdWN6SWxZQnpwbVloV0Z3TDdNdERVcGh6OVlCN3NQZ2FEc3hqQlNuT2o2TWRRMjNYT3lmOHEtQjd3anRiWGtLNjJoSnBjSVVVSzA?oc=5"
      },
      {
-      "title": "David Samson takes aim at Scott Boras over MLB salary cap, names Juan Soto and Tarik Skubal - The Times of India",
-      "link": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxQcXNsVXdNWmNvV2ZOTzNRTzV5S2VDTWpNY3dLVk8xekZfNjhQU2pLUFFsX3M0MGI1YnlSYjhsYWE4N251YWp5LUFFcVByZmxYb1lkRkJpMGktZU9RUXBwNnVuOGhuZlVfTG1Gamw2Nl9OeVc0cXBYaHI1SkdkbXZOVEFPRWJocFFlOWtVNU9ISWtMQkNyUW5sek5fMUR2ZXBkUVpRdEZZdnFITU5HTkFfWThVcE44SncyRTZIZEM2STJkMEdKaG1sZGxhMkxCeVF5Tm1oRkVFVnpUMzF1b1lSRWc2LWtnLWVHT3VmclpPaFllbFpielHSAfsBQVVfeXFMT1I0cXhaMklBM2JZU3VER0lwU2ZuTG81SElDc3dGTXprS0tyU2xxNHZYVFdhakgxRFRkV0Uxdm55eWgzTWJnUDhoSHlncndOYmNybmhrVUMxYlhFejAtUUVoajd2MlBFQUhITEl1a09GWjdOYTNDUHczRkM2cnVGbVRjeXpUWmNaU0FkUVpGUS0tMjd6SUpaX2xFWXhFOGtrTWpaZW5zR1BqZXBQU2JyN3otQlAySGUtTkZpZk1BMGxCazk1UUhIUHM3V2p6UWt1bVRvRF9iVS1tSzlwWC02SnotZjJ0WEp4OWdMcHU3aEZlU3kwTUZhQk1kSmc?oc=5"
+      "title": "MLB lockout talks skip owners’ push to hold free agents below Juan Soto’s $51 million a year - Bushwick Daily",
+      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOOW9jV2lucC1hMDdpYmIzZ25SZDJVN3phQ0VHN25ka0tCX2tHOEJsUExHSzMzWGk2ckxsQ3U0R28zVXdQbVdXb1dFbmhTTnVhWFBjTUMzVjlsQXRCTEp0eDk3S3VwX1JwS3VKekY5eHNyY2U0NEg3MTNjeGhlVndtRU0tZVFyV1AzQ0xTMWo0TlJQZkZGUzNjelVrVXFGNFFoal92YjF2aU1ZZHVCTi1YcHpiamxpLVQySloxdHh3?oc=5"
      }
     ]
    },
@@ -77,20 +66,6 @@
      {
       "title": "Junior Caminero Correctly Ranked as Best Third Baseman in Baseball - Yahoo Sports",
       "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQQzlEMlFoSnNMTk1wYzRZMXJNdVJPcUJKbUlDNERWNmVEWXJpdmV2bjVQXzkzeng1WGxCUnEzQ3JqMlFEN0V2NmJOQjdJV3pwT0w0UURkdXlqMlZxU0hvazllWF9XNFJydUpldUN6OGZhVVVkeGRBRVNjcEYtSG1Ud21mZlBLMzdwcHJnTHpGS3BNcE1H?oc=5"
-     },
-     {
-      "title": "MLB: The Five Hispanic Players Who Shined in Major League Baseball - voz.us",
-      "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPMXk0TmJWS2huSlU0U0hLSFozWVUxYjRyejkzTTJIa0ltV0VWeGQ3MUFtZVBKNV9tME56SkNHUXA0Y21qWFg2WnE1ZGFiLUhkbXFaR0dLdFpkeFRhLUF6bjB5RmtlV0hFdlk1b0ZSc0ljeW5CdGM3OWdQMzdSY1FhVzN3al9DdXlpRkRlQ3RzWm15V3d2TVViZnF2N0pCYU4yWjFNYmlEUzBFNG5LVXVnRmpPWDR6R0EzSTBjMWpnUXB0UHlOajBxcg?oc=5"
-     }
-    ]
-   },
-   {
-    "name": "George Springer",
-    "reason": "",
-    "items": [
-     {
-      "title": "Could Boston Red Sox turn George Springer's uncertain Toronto Blue Jays future into their biggest opportu - The Times of India",
-      "link": "https://news.google.com/rss/articles/CBMilAJBVV95cUxPRkN0eU5hNWxDLXlhbmVGcmx2Q1BFSHFUSkRPWlB2ZTc4cjV1eVNwY3FwMzdhSkd5VFlvTFZXZWE3dVh2bVd6R3U3MWloWGVkc1NyT29OdmY1REczUXUyX01iUjZTblpEVElaTDJFVHhmWHBFeDBYclktNWRPSVZjbTlZSHJTMmdnMDB4T1lPa2pQMlFFX19jenRFNlJVRjFOcEE1OUpLVVFJU2phUHp0Wl9qbDNlTndTMGFFM2dIQmZjaXNEMS1VdnZSYktrVVRYakxNLXk0RVJNYWl6SU4tN2xlWXlXZ041dnpWNVE3TkVONHBPX2RoSURpTndzNHRSdDI1YWVYT0dJZkNhWTRlTXdRMDLSAZoCQVVfeXFMUFpKcU44QTZsVEc1TlhtY0c4WktIYUxmRTVGaWZoa1BpNUt6cURHXzZmUUhpQmZ6WEp1UF9SZWJkNTR0Mm1tbk1QTkhLMTBGcWhVX05SSlIzTTZEUEMtVmhKcWxvQlo1ckkyazNvWmtMLWlBY1U5UVd4TWhaVU9xQU1kQmtvOElUMDF5aWxBU3B1OHV5dWJnQVozYnZQWE5oZTc4SGluVnFCVUVoVXJqeUVmLXVsYUY3bXVHQnFSUldEWGJXY1o0cWlLTVdxRlgtT2R3RGhvMWt5b2NmU0ZpWk1GQWgxZjJFMHZ4ZlM5ZFhXM0hMQTJqa2g3RUgxaGR3R3kyU1M0RzR1bHhnbjVPY1dOeXhzaEphcWpn?oc=5"
      }
     ]
    },
@@ -115,10 +90,6 @@
      {
       "title": "Hunter Brown Walk Rate Is The First Job For The Astros Pitching Coach - roundtable.io",
       "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNWmtFZG90bktVY1lQS1o3ckh5ek1LR3NSNWV6X2VkVVlWVjhiMXIzOGRTNHkwSXA4ZXBEZTlhUktqeDBCZjJYUG9wMkIzenAtaHZDQjZKVV9ZMGlSMWcxci1NQll1MWlHZHo2cHZPQVN1c3YtV2tXVHZMcVRSTk1NUFFaTFUwNm9MVnkwM2Z5bG5BRmlUNk5KTGNxYlNYWEt0Sm1iWFNhQ0JHZVRjeDBVRE5WcmJYTUN2?oc=5"
-     },
-     {
-      "title": "Francisco Alvarez or Hunter Brown: Who Should I Start? Fantasy Baseball (2026) - RotoBaller",
-      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPSWJJMFlMQnR4S29Wclo3MzZPejFjWVptY1RDd1hVZFhyQUR3TUk2cmlJY3F1RlZOaDByaDI0WTBpT05vdE9XRDhpUFNzWDdjazQ1cjlYQTZQdlRnZmJFS09tRTlHWmZPTm1jT3dtcEwtVEM2ejl4emhEMDFZTTdpRmc3NWhEODQyd1BvTlVnSkpCVjIyd1VZaTNLbWdBcVlYWmlzXw?oc=5"
      }
     ]
    },
@@ -127,26 +98,22 @@
     "reason": "",
     "items": [
      {
-      "title": "Cam Schlittler Reacts To New York Yankees Signing Former All-Star Pitcher - Heavy.com",
-      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPNUlGaHdiQldCb1lJLUUtQXF6YkxOakZZM1lwQ09jYmhkNXBDLWxsYU9EeWZkSGVmSjFVcjRvdW40Z1R5NjBmTmpGQzMzMDdZQWp3MWxRdm9iMFpfNEh2bjFQVkUtZUZ2dHFER24zaU4zS29vNUJ2am1HemhNSjZOZFNZOEJZTzlFbkdpYWlB?oc=5"
+      "title": "2026 Topps Chrome Update MLB Debut Patch Tracker: Which 1/1 Cards Have Been Pulled? - Cardlines",
+      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQeWhaZjhPOXZWcXhPODN3VjQwNVpwc3RfQVA3ZnhfYm5GdEVabFN3SEdZcTRBb19ybDNXLTBOa2VILUE3T3M3Nmx2ZmlCZFQ4N2tWN3FtbHJDOXZRMnowUk9idE14dGVVQXVSN2xqWUViUzBQSExvM2Q3aUxaTUdzbjdR?oc=5"
      },
      {
-      "title": "Cam Schlittler Reacts To New York Yankees Losing 5-Year Player To Tigers - Heavy.com",
-      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNZXBwem45ZjZlWW9GUTg3Ym45RkxJZVkxTl9rVEZCSDNQb2FqemYySEpxMUFMbWtaVlloeUZpeTVXSlRFVnJuZEk2LVMwR1JfWVZDLTBUSzFxc2xvWG5MTHdjTlBacTlsZUg4Zm9YNkVNVnhwck5IYlVLdGhTX3c4OU5CQjY?oc=5"
+      "title": "Cam Schlittler Reacts To New York Yankees Signing Former All-Star Pitcher - Heavy.com",
+      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPNUlGaHdiQldCb1lJLUUtQXF6YkxOakZZM1lwQ09jYmhkNXBDLWxsYU9EeWZkSGVmSjFVcjRvdW40Z1R5NjBmTmpGQzMzMDdZQWp3MWxRdm9iMFpfNEh2bjFQVkUtZUZ2dHFER24zaU4zS29vNUJ2am1HemhNSjZOZFNZOEJZTzlFbkdpYWlB?oc=5"
      }
     ]
    },
    {
-    "name": "Zach Neto",
+    "name": "Jhoan Duran",
     "reason": "",
     "items": [
      {
-      "title": "Three Mock Trades for Los Angeles Angels Shortstop Zach Neto - Just Baseball",
-      "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBmb0xxYVNTZnV0cDlRcEpRZjhxLXJpZ0FMcFlrNThicTRCUEtMSHNEOWk4Mjg0Y0YwbTBLQTVtejRMY1VSVnE0bllzeWhXWmdFcE8yRDZsSFM3S0F0M21PU1RUYmh6SFEydEJFZ3NiZnlFeEhQcGgxUDV1WDR2ZUE?oc=5"
-     },
-     {
-      "title": "5 Possible Pirates Post-Lockout Trade Targets - Pittsburgh Baseball Now",
-      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPTmI0cldDTnVINV9BUmhPU0ZCNy1PTi01VnUtellVdUJOMWU3MU9wM1NaNlV3bTJIX1RUNnE3SWMxUFMwcEJlYmtXOG5aRHhOYmhMLXdUWWlhNV9GeU1UR29lTk12MDBpclF4UGFhZ0pPYWN3NkI1dHB5ZllqTEpFNFdhejJ6UEdnQUJGeXltMXhHNkxq?oc=5"
+      "title": "Phillies Land All-Star Closer Jhoan Duran Ahead Of MLB Trade Deadline 👀🔥 #jhoanduran Trophée Calder - Fathom Journal",
+      "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE12YUU2QzAtYnVaZEVXa0NUV0RQX3A4OUpPMF96cEptRl9ZcWh0REFCOVVsV3dtZmJpdDQtRC14QlRCczQ1ZlRFcTRzUng1dFQtQVk1WVlJR2t5UGNB?oc=5"
      }
     ]
    },
@@ -155,12 +122,8 @@
     "reason": "",
     "items": [
      {
-      "title": "Sal Stewart or William Contreras: Who Should I Start? Fantasy Baseball (2026) - RotoBaller",
-      "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNY3pnTVdDd3RwblF5OWRXV1dwei1tVElQQmxTaUJFMUVheXBMbUdGeW5FcXo2RXNfTGFSTGp5Uzdaai1pVXB2OVdHcVFIdXhkZGpyTkJ2NDFNSDN4aXE1SWU1Q2ItUEtKTXFIOVJiTk5MaTVnUjdmM3RDNHdYWnVvb3lHdGtoZU92X1N2TEJ3S20xdUFYT29aV0kzdFNVdnVidm1B?oc=5"
-     },
-     {
-      "title": "Reds' Sal Stewart wins National League Rookie of the Year award - WKRC",
-      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNQjNONkRsU1ppUmVSRDFPaXhELU4zQnZNTFFnU3o4dmtPTngybHp2N1h0MHRvZXJGYXBIelM1SkhpbEdpY3BUM3BMZ2xxdTNkRDVNNUdreExuUmQ5TVlEUmZWUDNQN2libndVVTVjZWh1NjRFdkkxdVBLY3lXeWs1d2xrNmpyY3VJWHppcjB6UHluaGpaT2VHZndGTDRJSEtkemE0MjdaaWZ3ZFI3YUNwblJmdjV1OTFPbGpj?oc=5"
+      "title": "Sal and the Meat Grinder - Baseball Prospectus",
+      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOM09pbmVsZmM5ZTRWRHlZN050bUJMYzhGUkU5azhjQkVLcWtSd2FhNmRzRmRuNjFwa1hjWmRaR3RmZHA2am1wUVk0dFRTVi1TRTVJdFFNcEsxdkQtVWZPSGpkWDUtNnFKYXBxS2YyNmVidHE2c1ZOU2dyMXVzZ09pV1ozbUhSSXc?oc=5"
      }
     ]
    },
@@ -175,6 +138,16 @@
      {
       "title": "How Drake Baldwin is Becoming the Braves' Most Reliable Bat - Sports Illustrated",
       "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNZThTZnhoVTh5ZVVRTmhlbW1EdjI1dVk4bng0QV9WZzhyN1JoLTZ0TDg3LWQyVmthMTl6T0o1MzY2Wmc3V0Z6WE9NSzRtdWNKLXFyTG14aklpaGY0empMNjBiNjNCZjYtOVE0SnBGMXd2ODJzMGRwNXBFekQwMTBUNHQzcTFYMXAtZ2pkTld2M3QzYzdpYk9pTQ?oc=5"
+     }
+    ]
+   },
+   {
+    "name": "Lawrence Butler",
+    "reason": "",
+    "items": [
+     {
+      "title": "Athletics 2026 Season In Review: Lawrence Butler - Yahoo Sports",
+      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOSGZNTm1IeHFtYUFvU2lraHZjQ2tPX3d6LVhTUEhtVW54RzF3RzlSOWx5ZzFZUXh6U1BqWl9JRVlwa09xUEhfZGU1NGE4bk5qQlBTOEhtOGw1SnBsWlZzYWc2ME0zempLcktnRW83VGlmMnppUU8zQjM2djFUVnloY0Y4UV81YkZmUjlCek9MQUZrV3Zw?oc=5"
      }
     ]
    },
@@ -197,8 +170,8 @@
       "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPUk5wYklOOEJjNjVrY1k3X1dHaU5OM1VRX0o2UlJfRzQ3ekdTVFFyQWVXWF80dlRDelRVU2phdmEwOEkyUkQ0RzlSZGRWVmtVR25BZkdhbk93UzRxdU1yNkJhTUstWFQzY1JBU0YzMmdYYnJLdHpMWFBYTldSaEY2cExKN1pJdnhYbkIxV3cwOHR4X1YybTNuQjM1bTRUN2ItTVN4NA?oc=5"
      },
      {
-      "title": "Yankees' Adrian Morejon Miss Was a Blessing in Disguise - Yahoo Sports",
-      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPMlFwR2ZnTUExaS1zbkdibXZzcEVQNlBsZG1KM29KLUtmd2dWUHZOWmZ5cmlKbUJBU2ZULTdwNzlXV0FYZk1MSWtoZjh3cl9zZ055OWJvV1A4aHBzaE81bXV2eWkzRm1OLS03SWRlZ3VLcEFrQ0NmU0RPeDNpZnF2WFN0MFZmZjdSMGtNb1pBdnRIeFE?oc=5"
+      "title": "Adrian Morejon Keeps $15 Million From Blue Jays Even if Lockout Wipes Out 2027 - Yahoo Sports",
+      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNNldVWWVHY05XcWlQQVJnbTMtTGR3dURjbngyMzBkam1uZXBXVG4zNnozY0pucS1WcGJ0MVhLeEdKX0NsTkZmX1NVZXJyai04b3FmM3VnZ1FRNFZwbWdENDY4TFBXS0JKZ2x2V3kyWTBDOEpkTW9tbnpBbGRiUkMwdzg5MDVvcDlpS19tQw?oc=5"
      }
     ]
    },
@@ -207,12 +180,12 @@
     "reason": "",
     "items": [
      {
-      "title": "New York Yankees Star Spencer Jones Reacts To Ben Rice News - Heavy.com",
-      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQUVY2QU9NazlLVGVsdUdmS19VV29KYjlnTE04dzg0QjFod3hPbDBvRjF5SjFWR0FSUnJXRzhPWU5xcGpMRzZmdkM1cTkzcXlfOXhSZWMydXRoV2VmblRlN3pCVzk4dHB6SGN2bnFuYkM2THJ6RFJnbVk0OFhfMmNLQ055YS1xMUk?oc=5"
+      "title": "Should Yankees Bring Back Trent Grisham or Trust Spencer Jones? - Sports Illustrated",
+      "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQODc5N0NERDIxYlU0Tzd2RGowZm5taE9qaWZLZEtRYmUwT3NteV9FQ1JfY0RUVmF4V3RPejRSMkx1OE9ZbmtkVEJSZFFHNjd4TUhQTGpoTXA2Q1hRdGNZcmE3MHhuOXBILXF0ak5iTEI4RHUyZ1MtX1l1LWZZSjlJOGREMVg1UHlmUC1yTThkUE5tQXlWNHNFWDdza3AtQ3JFTEFSTi1GeHA1TUIxN3V2aQ?oc=5"
      },
      {
-      "title": "Spencer Jones Reacts To New York Yankees Trade With Mariners - Heavy.com",
-      "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPWTNURU1sZlo0Y1QtQ2xDNWNjOEk5MDhXTXlXTkw5dVlPbE1aTXBvUzRWTzE5LUFiVjd2ODZtemZ3eFdvSVJudk9PZ2VudWdCYmhOeHRxemRzNmw1U2pocHAybWN5b19Za2VsWWdmaW9xZWFLcV9MbkpheTZaVndqd1JxRGJFV0xxRzh1cEU3S0hTQQ?oc=5"
+      "title": "New York Yankees Star Spencer Jones Reacts To Ben Rice News - Heavy.com",
+      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQUVY2QU9NazlLVGVsdUdmS19VV29KYjlnTE04dzg0QjFod3hPbDBvRjF5SjFWR0FSUnJXRzhPWU5xcGpMRzZmdkM1cTkzcXlfOXhSZWMydXRoV2VmblRlN3pCVzk4dHB6SGN2bnFuYkM2THJ6RFJnbVk0OFhfMmNLQ055YS1xMUk?oc=5"
      }
     ]
    },
@@ -221,12 +194,18 @@
     "reason": "",
     "items": [
      {
-      "title": "Grant Taylor or Jesús Luzardo: Who Should I Start? Fantasy Baseball (2026) - RotoBaller",
-      "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPSUF5MWpmMEVUbFBaMlhzZEN4Y3lEdU1JVm81ZHA4SV8xNUhTNklpUTZNcGxCSHcwWXl4ZUtIY3lxNGVkanNySUYwUDRGMGRhR0FrUnF4di1BVzZZeDVhVEkwSmpNaGpwRHRKb3dLMGlGQ2ZSZm40X1YtUXpTYzFwZ2I1SXZncmp3QTg2c2VYOTROUkxwcTZVai0zQllNdU0?oc=5"
-     },
+      "title": "Grant Taylor or Joe Ryan: Who Should I Start? Fantasy Baseball (2026) - RotoBaller",
+      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPM1dhNmFaR0hOUkdTejBMSTVZV2Rfay1lXy1UY0tQMW9HdFRiWTM0alBNbk9CQUN6bWk0R0RETWRYSXpTZTAzZnRiU0IwSm4wZHRZdmdmT1hmU1FibjNpYzJTSVdzbThKSmFfTUxoX2FaU1lpSUh5UUdxMm9DNHhxMk1WSUtTTU13SnpvSGVSMVZIeFU0QndKVQ?oc=5"
+     }
+    ]
+   },
+   {
+    "name": "Pedro Ramirez",
+    "reason": "",
+    "items": [
      {
-      "title": "Grant Taylor or Nick Kurtz: Who Should I Start? Fantasy Baseball (2026) - RotoBaller",
-      "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQMFlJalNXelBaR3lfbWFpaExkaWx6aUZzQTYtMmtIb2tPbEFhZjJpa0lJZHZFMnJ1cFFFUXdzZ3dUV3JjSGNuUWQ4aU1SYmVmdWZSNUZ1LURMYXdQNjBPeDc2Y0J5amlSMDNuZnZ5MXJHejNTNV91Vm9Iemx0NXBWbDRpNWVlakZMY01fckNKZWFBazZISko5S05haw?oc=5"
+      "title": "Pedro Ramirez, CubsBaseball2nd Base - CubsHQ",
+      "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE01WjFUZTFLOXJ2WmJzMGw4aUQzTk4yY2RnLS02QWdJX1liYmI5YjYwcmNiOHYzTnY4VUowYXNzMEV3OFcwNHVnMjRFREZiblF5eXYyQVhYemFabE5nQ2NkcTJpS2ZqcjgyWFNBOUxB?oc=5"
      }
     ]
    },
@@ -237,10 +216,6 @@
      {
       "title": "Brewers-Andrew Vaughn Trade Buzz Is a Bad Idea for 2027 - Yahoo Sports",
       "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPU1Jac2FCZU0tNDlpd0NpX2t3RGtzMHhmNDhNNWU2VlJtMWw1cjFTdktldkxRSHVBWUpvY1U0ckdiU0tHMnJzckFBRlJsdXRUSUZ3LWxCZXhPemlxNFd1djBRQlZ6NExwWHRkLXhEcEk4azlqUll2M0txcXpJWlpRMzl6bzh0UHNhbHIxazNR?oc=5"
-     },
-     {
-      "title": "Why Brewers Should Move On From Andrew Vaughn After Next Season - Yahoo Sports",
-      "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPT3VWNUFMaFBfeGhwZ1R3eF9naU50UTVPM1hCT1ExdVF2c2JNajhlcXh4eWYxMkIxZGlKblNzakJ4bVhVVEhQNU9aVlJzLTF3akpJN05MUXNPbXFLNG1MNWlUMXFzOE1QTDdkSXNFYkJwRnhxVEhpMVRKTnlwM04yUENLLUlnaTNsQmVv?oc=5"
      }
     ]
    },
@@ -251,10 +226,6 @@
      {
       "title": "Bryson Stott Shockingly Listed on Third Baseman Tiers - Sports Illustrated",
       "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNUlZma1pnLUpsNE9WZXhOWVpuRVlIa2dZSjh3eElUZEpnVUtnZW9CNDQyZVpQQkd3VklhMWFqUm9KZkQzTHdNOE1WNzNqb0NkQjBaZXdta1pYUjRwMGxjSFhzRUpGNFV3bC1nd1kzQm1fWWtwV3BSQ213djlXNU9mRDluMkRZUUg4elVMQzdNcGFFR2tp?oc=5"
-     },
-     {
-      "title": "Why Bryson Stott Could Be One of the Phillies' Biggest X-Factors in 2027 - Sports Illustrated",
-      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxORVBiRi14aElHekdWeEIyd1ljLVlMdWFJZm5PZ0VYRjJpamNFUGkwVEFFXzM1eDZSN0VpVnVvOTE2RkNVWktRYVN3VnliNmZRYnBCNVMxYTdRUC00OEFPRlZoVzVTTzd6WW5ZaTM3aXZfLTFiZmdac3RmT3dQODI1V1Q0LVJUMXd0WmhjWE9UeVJqOGdEUXR1eW4tMTllOU8xNnhYeHBtWHQ1X1hV?oc=5"
      }
     ]
    },
@@ -267,18 +238,18 @@
       "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQcHZFM1dmTEE4UFR0OFgzcWNUOXgtb3dKSzFrdjVqMjdDMVV0enZkcjROdXVCVVVDMmNRbnU2TDdGbkphY2tCRFltcHVHX2RVdG4xaTB4VzZvTTZnanQ2YllOUVRjamVqQ194UHN5eDZSOG5TVlZ3SF8tNnowdjhHdGwzRTJiQ1pKcXRuLWVYSXkwelBEM256eG1n?oc=5"
      },
      {
-      "title": "Trading Brandon Marsh makes a lot of sense - Yahoo Sports",
-      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOVjVpbGRKNzA2ODgzRGRLOXpCdWo3YUkxY0NfanVzNTdLOWdYSXlxWUxHN3FFQ3dJOEJzbHFEUEJ4bEp6RWhMdld2bTlSTFo3TGdNcWZMRU1xSWZqSHphdEpzMGN5b1h3SEdqbU1qQWFMc01QTXBVLWQ0QXdPRTFLNDhYOVJUWTlMQ2txcA?oc=5"
+      "title": "Why Brandon Marsh Has Become Expendable for the Phillies - Yahoo Sports",
+      "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOVURqeVVxWnlyTHFzU2dFZ0ZCQkRHS2hBZHAtTjNQZ0txN2VhQTdlYTdTVDRTSFZnZ2FaQXo1Nm0wb0VoVk1xVUZXV2R3SXlaRmxISHI5QnByYVp2c1huLXVOSXRRNmJ6enRJQVJlVjJnal9xMHJsY25SM2NYTXVCSVlJbkNXQzhkenJpLThJVFdvdw?oc=5"
      }
     ]
    },
    {
-    "name": "Dylan Lee",
+    "name": "DL Hall",
     "reason": "",
     "items": [
      {
-      "title": "Dylan Lee or Matt Shaw: Who Should I Start? Fantasy Baseball (2026) - RotoBaller",
-      "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPd0kzWHJ3YnVBV2ttUWpFV2YybVFlTm50TnlESG40RlNVYUNnVkE3Zi0xYWVDQ1pBV3FsNlVBOTNQV1YtLXpLcVRPTDFSd2hKb2NScWRRWHZ6NzFNMWJNT2pxckc3aDNZN3IycFpaR1RYVXFWQ3k4YmpGLWRhaFFhMVdSN19jRlNDLVMySWFXVFZfbVFwdnc?oc=5"
+      "title": "Hall locked it down in playoffs | Brewers World Series champion profiles - Milwaukee Journal Sentinel",
+      "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQVDJfVnNuT2h4b1FfLVNZNEVteER4Y1VXNWk4NzVwanVVUjBKSHYyS1Qtd1RYeWhvNUo3T2lCUHRhVzdyWF9ZR0kxejE3S0pHQTRjOHA0YnJMV2xsWWpwM2hkT19UVjlobklPbFFFX1ltMDNzWHhuenZjTERNcWhkTjNLQkg2ck9XS3d2M3o5OE1QTTJkdVBaNnB0WXVWMDFzOHk2eC01MkMtVWZzckdhM2xIdHBjTU9QM0k1ZnBHTzNZSnZnOHhZN2pR?oc=5"
      }
     ]
    },
@@ -291,8 +262,8 @@
       "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQMGJfVUFpMHRlX3JPb1p6U3k3Zk01dXZnbUZuMDBiZEtQcFp2SmVwamQ1eHh0c3hudDRiel9pY2E0NnBSZU94MnB2XzM3c01QLTR3QmRlRTM1OXpPMy14M2tQY1RNbXhKU0pIMnY1ZlQwSjdmNkY3UWFkSXNzbTAzU2lPUzRvVHVw?oc=5"
      },
      {
-      "title": "MLB Mailbag: Detmers, Orioles, Braves, Jax, McClanahan - MLB Trade Rumors",
-      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQOXRRWVRoMERyeHd5amR5cVp1VWl2ZjFnTmIwSnJWcFhRT2g1dC1LVzVqUmVSUHR0dkE2TmRKUEJ4TTJJT3RSQ1haZTdOQmM1R1MyMUNuMjZ6YlVGZW5mX2ZrdVFJc28zcS1YVDFlbXpxVW9nNjhYMVdJZ3JJRnIwWHNUZHJodHJQMUpuTTU4NWU3RDJFY2oySw?oc=5"
+      "title": "Could the Baltimore Orioles Trade For Reid Detmers? - Yahoo Sports",
+      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOaFNuSHhDeGNoY3NWYmFrZmt5LXBMajFHT2lrU215Qy1jSnk2bEp3ZGMyMTNHQzhIRW9JZGRoRUNySDRBZE5JM19QU1Y1Y3pJVjdadXFyd3BxU1pBNnJjZGFaWXNybmRQeHhGNjBReTViZU1WdXh3TEV0N0x5cnV3MmlwazFucFBNUVhvbk81MGI?oc=5"
      }
     ]
    }

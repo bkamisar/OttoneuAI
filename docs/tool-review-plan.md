@@ -120,7 +120,11 @@ What trust does not cover, so the plan still handles it:
 
 - Export our values with `calculateDynastyValues` at the agreed date.
 - **Checked:** our earliest saved projections and rosters are from 2026-05-24 (`audit/cache/snapshots.json`),
-  so we cannot run a preseason 2026 backtest; the earliest is rest-of-season from late May.
+  and (corrected 2026-12-25) that commit's `proj_hitting/pitching.csv` hold FULL-SEASON, PRESEASON 2026 lines
+  with ADP, not rest-of-season: Ponce still has 136 IP and he was hurt on March 30. The projection system is not
+  named in the file. So a preseason 2026 backtest IS possible (`git show 48880ff:data/proj_hitting.csv`);
+  true rest-of-season files start 2026-06-07. Tests that treated 2026-05-24 as rest-of-season
+  (MODEL.md: ZiPS weight, predicted vs realized; audit process grades before June 7) should be re-checked.
 - **Our 2026 results are not a clean test of us:** in December 2026 we tuned the starter curve, the aging
   of hitters 33+ and the middle-team trade weights on 2026 data. Disclose this; it is why the forward 2027
   test should be the one that decides the result.

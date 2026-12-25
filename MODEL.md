@@ -306,6 +306,8 @@ followed; MLB season totals 2013-26; this league's counted stats and transaction
   per-place gap). Hitting converts ~15-20% better than pitching, inside the noise of 27 team-seasons and in
   the direction the market already leans. Slope-per-place denominators are the stdev ones divided by ~2.7 in
   every category, so they change nothing.
+- *(2026-12-25: the 2026-05-24 file is preseason, full-season; the first figure of each pair below is not a
+  clean rest-of-season test. Re-check before relying on it; the 07-15 figures stand.)*
 - **Predicted vs realized rest-of-season SGP** (2026-05-24 and 2026-07-15): hitters returned 0.53 / 0.60 of
   predicted, full-time starters 0.53 / 1.04. No evidence arms are the riskier bet, so no pitcher discount.
 - **The strikeout clamp (invariant #3) is a stand-in, not a truth.** Starters projected under replacement

@@ -292,6 +292,8 @@ const REPO_FILES = [
   { file: 'proj_oopsy_pitching.csv', key: 'ottoneu_proj_oopsy_pitching', parse: parsePitchingProjections, memoryOnly: true },
   // FV+ "soon" tiers from prospects-model/ (only the tier map is kept, not the 600 KB file).
   { file: 'prospect_model.json',     key: 'ottoneu_prospect_soon',       parse: parseProspectSoon },
+  // Chances of a star / solid / bust season (outcomeChances; prospects-model/outcome_chances.py).
+  { file: 'outcome_chances.json',    key: 'ottoneu_outcome_chances',     parse: parseOutcomeChances },
   // Birth dates for the dynasty aging curve (tools/build_ages.js).
   { file: 'ages.csv',                key: 'ottoneu_ages',                parse: parseAges },
 ];
@@ -728,6 +730,57 @@ function leaguePriceCell(lp, buying) {
     + (buying ? (lp.gap <= -LEAGUE_PRICE_GAP_MIN ? 'Likely cheap to get.' : lp.gap >= LEAGUE_PRICE_GAP_MIN ? 'His owner will likely want more than our value.' : '')
               : (lp.gap >= LEAGUE_PRICE_GAP_MIN ? 'Worth shopping before you keep or cut him.' : lp.gap <= -LEAGUE_PRICE_GAP_MIN ? 'Partners will likely offer less than our value.' : ''));
   return td;
+}
+
+// ── CHANCES OF A STAR / SOLID / BUST SEASON (offseason) ─────────────────────
+// How often a player valued at $X next season really delivered at least $Y, from preseason Steamer
+// 2016-26 against real results (prospects-model/outcome_chances.py -> data/outcome_chances.json).
+// Injuries count: a season never played is $0. Next season only; display only, no value uses it.
+const CHANCE_STAR = 30, CHANCE_SOLID = 15, CHANCE_BUST = 5;   // listed $
+const CHANCE_MIN_VALUE = 2;                                   // below this there was nothing to learn from
+function parseOutcomeChances(text) {
+  const d = JSON.parse(text);
+  ['H', 'P'].forEach(function(t) {
+    const names = {};
+    ((d.back && d.back[t]) || []).forEach(function(n) { names[normalizeName(n)] = 1; });
+    d.back[t] = names;
+  });
+  return d;
+}
+// { star, solid, bust, worth, back, season } as 0-1 chances, or null. value: his listed $ next season;
+// worth = chance his season is worth at least his salary ($1 minimum); back = missed most of last season.
+function outcomeChances(p, value, salary) {
+  if (!p || !p.proj || !(value >= CHANCE_MIN_VALUE) || !isOffseason()) return null;
+  const m = loadData('ottoneu_outcome_chances');
+  if (!m || !m.fit || m.season !== prospectSeason()) return null;
+  const role = lineupRole(p), rows = m.fit[role];
+  if (!rows || !rows.length) return null;
+  const name = p.name || normalizeName(p.rawName || ''), back = !!(m.back[p.type] || {})[name];
+  const age = role === 'H' ? ageInSeason((loadData('ottoneu_ages') || {})[name], m.season) : null;
+  const d = Math.max(1, value * (back ? m.returning[role] : 1)), old = age != null && age >= 33 ? 1 : 0;
+  // Log-odds at each fitted dollar bar, never rising with the bar; straight lines between bars.
+  let last = Infinity;
+  const pts = rows.map(function(r) {
+    last = Math.min(last, r[1] + r[2] * Math.log(d) + r[3] * d / 30 + r[4] * old);
+    return [Math.log(r[0]), last];
+  });
+  const atLeast = function(bar) {
+    const x = Math.log(Math.max(1, bar));
+    let i = 1;
+    while (i < pts.length - 1 && pts[i][0] < x) i++;
+    const a = pts[i - 1], b = pts[i];
+    return 1 / (1 + Math.exp(-(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]))));
+  };
+  return { star: atLeast(CHANCE_STAR), solid: atLeast(CHANCE_SOLID), bust: 1 - atLeast(CHANCE_BUST),
+    worth: atLeast(salary || 0), back: back, season: m.season };
+}
+function chancePct(x) { return x < 0.01 ? '<1%' : x > 0.99 ? '>99%' : Math.round(x * 100) + '%'; }
+function chanceClass(x) { return x >= 0.6 ? 'surplus-pos' : x < 0.4 ? 'surplus-neg' : ''; }
+function chancesNote(season) {
+  return 'Chances for ' + season + ', from how players with the same projected value really did in 2016-26, injuries included. '
+    + 'Star = a $' + CHANCE_STAR + '+ season, solid = $' + CHANCE_SOLID + '+, bust = under $' + CHANCE_BUST + '. '
+    + '"Worth his salary" = his season is worth at least what he is paid; it says how safe the contract is, not who helps you win more. '
+    + 'Two players at the same position type and value get the same chances, except hitters 33+ and players back from a missed year (*), who are marked down. — = projected around $1, too low to judge.';
 }
 
 function projFlagLabel(f) {

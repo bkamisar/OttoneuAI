@@ -516,3 +516,58 @@ test('mixSecondOpinion: averages OOPSY into Steamer rates at Steamer\'s level; p
   assert.strictEqual(p.ip, 100);
   assert.ok(Math.abs(p.era - 3.5) < 1e-9 && Math.abs(p.er - 3.5 * 100 / 9) < 1e-9 && Math.abs(p.hr9 - p.hr * 9 / 100) < 1e-9);
 });
+
+// ── Chances of a star / solid / bust season (outcomeChances) ──
+function chancesEngine(date) {
+  const e = loadEngine();
+  e.setDate(date || '2026-12-25');
+  const text = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'data', 'outcome_chances.json'), 'utf8');
+  e.localStorage.setItem('ottoneu_outcome_chances', JSON.stringify(e.call('parseOutcomeChances', text)));
+  return e;
+}
+const chHit = name => ({ name, type: 'H', proj: { pa: 600 } });
+const chArm = name => ({ name, type: 'P', proj: { ip: 150, role: 'SP' } });
+
+test('outcomeChances: star, solid, bust and worth-his-salary, in the right order', () => {
+  const e = chancesEngine();
+  const c = e.call('outcomeChances', chHit('someone'), 58, 27);
+  assert.ok(c.star > 0.7 && c.star < 0.9, 'star ' + c.star);
+  assert.ok(c.solid > c.star && c.bust < 0.1);
+  assert.ok(c.worth > c.star && c.worth < c.solid);                     // $27 sits between the $15 and $30 bars
+  const cheap = e.call('outcomeChances', chHit('someone'), 12, 6);
+  assert.ok(cheap.star < c.star && cheap.bust > c.bust);
+  assert.strictEqual(e.call('outcomeChances', chHit('someone'), 58, 30).worth, c.star);
+});
+
+test('outcomeChances: a higher salary never raises the chance; $0 salary reads as $1', () => {
+  const e = chancesEngine();
+  for (const p of [chHit('a'), chArm('a'), { name: 'a', type: 'P', proj: { ip: 60, role: 'RP' } }]) for (const v of [2, 5, 12, 30, 70, 90]) {
+    let last = 1;
+    for (let s = 0; s <= 100; s++) {
+      const w = e.call('outcomeChances', p, v, s).worth;
+      assert.ok(w >= 0 && w <= last + 1e-12, p.type + ' $' + v + ' salary ' + s); last = w;
+    }
+    assert.strictEqual(e.call('outcomeChances', p, v, 0).worth, e.call('outcomeChances', p, v, 1).worth);
+  }
+});
+
+test('outcomeChances: hitters 33+ and players back from a missed year are marked down', () => {
+  const e = chancesEngine();
+  e.localStorage.setItem('ottoneu_ages', JSON.stringify({ 'old bat': '1990-01-15', 'young bat': '2001-01-15', 'old arm': '1990-01-15' }));
+  assert.ok(e.call('outcomeChances', chHit('old bat'), 20, 10).solid < e.call('outcomeChances', chHit('young bat'), 20, 10).solid);
+  assert.strictEqual(e.call('outcomeChances', chArm('old arm'), 20, 10).solid, e.call('outcomeChances', chArm('nobody'), 20, 10).solid);
+  const m = JSON.parse(e.localStorage.getItem('ottoneu_outcome_chances')), back = Object.keys(m.back.P);
+  assert.ok(back.includes('garrett crochet'));
+  const r = e.call('outcomeChances', chArm('garrett crochet'), 25, 10), n = e.call('outcomeChances', chArm('nobody'), 25, 10);
+  assert.ok(r.star < n.star && r.bust > n.bust && r.back === true && !n.back);
+});
+
+test('outcomeChances: nothing without a projection, for ~$1 players, in season, or for another season', () => {
+  const e = chancesEngine();
+  assert.strictEqual(e.call('outcomeChances', { name: 'x', type: 'H' }, 20, 5), null);
+  assert.strictEqual(e.call('outcomeChances', chHit('x'), 1.4, 5), null);
+  assert.strictEqual(e.call('outcomeChances', chHit('x'), undefined, 5), null);
+  assert.strictEqual(chancesEngine('2026-07-01').call('outcomeChances', chHit('x'), 20, 5), null);
+  assert.strictEqual(chancesEngine('2027-12-01').call('outcomeChances', chHit('x'), 20, 5), null);
+  assert.strictEqual(loadEngine().call('outcomeChances', chHit('x'), 20, 5), null);
+});

@@ -554,7 +554,49 @@
 
       vexGrid.appendChild(buildVexCol(teamA + ' gives', givePlayers));
       vexGrid.appendChild(buildVexCol(teamB + ' gives', recvPlayers));
+      var chBox = buildChancesBox(teamA, teamB);
+      if (chBox) vexGrid.appendChild(chBox);
       if (isOffseason()) vexGrid.appendChild(buildOffseasonBox(teamA, teamB));
+    }
+
+    // Offseason: how likely each traded player is to be a star, solid or a bust next season, and
+    // to be worth his salary (outcomeChances in shared.js). null when there is nothing to show.
+    function buildChancesBox(teamA, teamB) {
+      var season = null;
+      var box = el('div', 'vex-col');
+      box.style.gridColumn = '1 / -1';
+      var h4 = el('h4'); box.appendChild(h4);
+      var wrap = el('div'); wrap.style.overflowX = 'auto';
+      var tbl = el('table', 'vex-tbl');
+      var htr = el('tr');
+      ['Player', 'Given by', 'Value', 'Star', 'Solid', 'Bust', 'Contract'].forEach(function (h) {
+        var th = el('th'); th.textContent = h; htr.appendChild(th);
+      });
+      tbl.appendChild(htr);
+      [[teamA, givePlayers], [teamB, recvPlayers]].forEach(function (side) {
+        side[1].forEach(function (p) {
+          var vm = valueMap[p.fgId || p.name] || {};
+          var c = vm.noProj ? null : outcomeChances(p, vm.projectedValue, p.salary);
+          if (c) season = c.season;
+          var tr = el('tr');
+          [(p.rawName || p.name) + (c && c.back ? ' *' : ''), side[0],
+            vm.noProj ? '—' : '$' + Math.round(vm.projectedValue || 0),
+            c ? chancePct(c.star) : '—', c ? chancePct(c.solid) : '—', c ? chancePct(c.bust) : '—',
+            c ? 'Worth his $' + (p.salary || 0) + ': ' + chancePct(c.worth) : '—'].forEach(function (t, i) {
+            var td = el('td'); td.textContent = t;
+            if (i === 6 && c) td.className = chanceClass(c.worth);
+            tr.appendChild(td);
+          });
+          tbl.appendChild(tr);
+        });
+      });
+      if (!season) return null;
+      h4.textContent = 'How likely is each player to deliver in ' + season + '?';
+      wrap.appendChild(tbl); box.appendChild(wrap);
+      var note = el('p'); note.style.fontSize = '12px'; note.style.color = '#666';
+      note.textContent = chancesNote(season);
+      box.appendChild(note);
+      return box;
     }
 
     // Offseason: cuts are free until the January deadline, so a player is worth

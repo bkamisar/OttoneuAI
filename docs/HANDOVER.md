@@ -75,7 +75,7 @@ tier is the one to watch: 2027 is its first true holdout.
    natural first task** (Marcel was built once before for the star test, in the old session's temporary scratchpad, which may be cleared, so plan to rebuild it in the repo;
    the MLB season totals it used are first-party Stats API data).
 3. **ZiPS 2027** (probably January): rerun `node tools/build_proj_flags.js` and
-   `node tools/build_market_2026.js`; update `FROZEN_ZIPS` each fall. Ideally before the cut deadline.
+   `node tools/build_market_2026.js`, then `python outcome_chances.py --write` in prospects-model/; update `FROZEN_ZIPS` each fall. Ideally before the cut deadline.
    - Before Opening Day, decide how the later-season correction carries into the season (it is offseason-only;
      MODEL.md "Projection intake and later seasons", item 4), and add FanGraphs player ids to the projection CSVs
      (`hitRow` / `pitRow` in updaters.gs, column `fgId`): the engine already matches on them first.

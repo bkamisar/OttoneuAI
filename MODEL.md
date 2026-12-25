@@ -183,6 +183,15 @@ ZiPS 2024 hitters missing; 2020 left out of the playing-time tests.
   period changed, which makes the total jump; judge those by surplus. Agreement with the RotoGraphs dynasty list
   (salary-free) 0.68 -> 0.70, hitters 0.61 -> 0.68.
 
+**Star / solid / bust chances** (`outcomeChances`, roster and trade pages, offseason only, display only: no value or
+trade verdict uses them). Chance that a player's next season is worth at least $X given his listed $: star $30+, solid
+$15+, bust under $5, and "worth his salary". `prospects-model/outcome_chances.py --write` learns it from preseason Steamer
+2016-26 against real results, dollars matched by rank to today's values, and writes `data/outcome_chances.json` (fitted
+numbers and names only, no projections). Seasons held out, said / real: hitters $20-30 star 29/27%, bust 22/24%; starters
+star 41/38%, bust 17/17%. Hitters 33+ and players back from a missed year are marked down. Tried and left out: the 20-80
+dollar range (right, but too wide to use) and the 2027 Steamer percentiles (82-86% explained by playing time and level;
+not gradable before the 2027 season ends). **Rerun each fall (`SEASON` in the script) and after changes that move values a lot.**
+
 Known, not changed: starters 1-15 keep ~0.70-0.75 of their value a year later (`SEASON_KEEP` allows 0.80-0.91);
 starters who missed most of last year throw 0.68 of projected innings (others 0.84); bust risk differs by tier.
 
@@ -646,6 +655,7 @@ Odds panel on standings.html. Spec:
 | dynasty weights | Data Hub UI | 0.90 / 0.81 | future-year discounts |
 | `PROSPECT_RANK_CURVE`, `FV_DYNASTY_FLOORS` | shared.js | §2 Wholesale review | measured prospect values, arriving now |
 | `PROSPECT_PITCHER_MULT` | shared.js | 0.6 ranked / 0.9 unranked | pitching prospects vs hitters |
+| `CHANCE_STAR`, `CHANCE_SOLID`, `CHANCE_BUST` | shared.js | $30 / $15 / $5 | labels for the chances on roster and trade |
 | `CAP_DOLLAR_VALUE`, `CAP_DOLLAR_BASE` | shared.js | 0.6 (lineup $) / 0.25 (listed $) | salary charge: your side / partners' view |
 | `LINEUP_SHARE`, `LINEUP_SPOT_COST`, `SP_SHARE`, `SP_SPOT_COST`, `PROSPECT_LINEUP_SHARE` | shared.js | 0.87 / $5.50 / 1.0 / $4 / 0.65 | listed $ -> what a player adds to a real lineup |
 | `RP_REPL_RANK`, `FA_COHORT_H_FUTURE` | shared.js | 61-75 / 24 | reliever line / future-year and offseason hitter cohort |

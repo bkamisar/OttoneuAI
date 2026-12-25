@@ -184,6 +184,14 @@ against his team's innings budget (a few dollars).
    **Before Opening Day:** the correction stops when the offseason ends (rest-of-season values break the ratio),
    so 2028 hitter values would step up ~9%. Decide how to carry it into the season.
 
+5. **OOPSY is averaged into Steamer's rates** (`mixSecondOpinion`, offseason, before the ZiPS blend). Hitters become
+   1/4 Steamer, 1/4 OOPSY, 1/2 ZiPS; pitchers 1/2 Steamer, 1/2 OOPSY while ZiPS is frozen. Playing time stays
+   Steamer's. OOPSY is shifted to Steamer's average level first. Files `data/proj_oopsy_*.csv`: one download on
+   2026-12-25 from `fangraphs.com/api/projections?type=oopsy` (the Steamer script's address), so they are a
+   SNAPSHOT until a script updates them. 17 players moved $3+. Reason: averaging good systems, above all for
+   pitchers, who had one source. Not proven on our own data (two past OOPSY seasons, none on hand). ZiPS keeps
+   its tested half for hitters: OOPSY is too close to Steamer (r ~0.95) to replace it; dropping ZiPS moves 83.
+
 Outside agreement barely moved, so it is not the evidence for these: RotoGraphs dynasty (salary-free) 0.69 ->
 0.69, FanGraphs 2027 0.84 -> 0.85. Evidence: `prospects-model/value_kept_by_role.py`. The PA cap below was
 re-tested without selection bias: right for ages 24-27, lenient from 30 on.

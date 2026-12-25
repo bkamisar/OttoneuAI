@@ -491,3 +491,21 @@ test('offseason: this season\'s replacement hitter averages 24 boundary bats, as
   const want = pool.slice(40, 64).reduce((s, p) => s + p.proj.obp, 0) / 24;
   assert.ok(Math.abs(e.get('FA_BASELINES').proj.H.obp - want) < 1e-9);
 });
+
+test('mixSecondOpinion: averages OOPSY into Steamer rates at Steamer\'s level; playing time stays; once', () => {
+  const e = loadEngine();
+  // OOPSY reads everyone .010 OBP lower: a level gap, not an opinion about any one player.
+  const st = [bat('up', 600, 0.340, 30), bat('down', 600, 0.340, 30), bat('alone', 600, 0.340, 30), { ...bat('fill', 600, 0.34, 30), filled: true }, bat('tiny', 5, 0.3, 0)];
+  const oo = [bat('up', 700, 0.350, 35), bat('down', 700, 0.310, 35), bat('fill', 700, 0.2, 1), bat('tiny', 500, 0.2, 1)];
+  const out = e.call('mixSecondOpinion', st, oo, 'H');
+  assert.ok(Math.abs(out[0].proj.obp - 0.350) < 1e-9);            // (.340 + .350 + .010) / 2
+  assert.ok(Math.abs(out[1].proj.obp - 0.330) < 1e-9);
+  assert.strictEqual(out[0].proj.pa, 600);
+  assert.ok(Math.abs(out[0].proj.hr - 30) < 1e-9);                // same HR rate once levelled
+  for (const i of [2, 3, 4]) assert.strictEqual(out[i], st[i]);   // no OOPSY row, a ZiPS fill, a placeholder
+  assert.strictEqual(e.call('mixSecondOpinion', out, oo, 'H')[0], out[0]);
+  assert.strictEqual(e.call('mixSecondOpinion', st, null, 'H'), st);
+  const p = e.call('mixSecondOpinion', [pit('a', 100, 4, 100), pit('b', 100, 4, 100)], [pit('a', 150, 3, 150), pit('b', 150, 5, 150)], 'P')[0].proj;
+  assert.strictEqual(p.ip, 100);
+  assert.ok(Math.abs(p.era - 3.5) < 1e-9 && Math.abs(p.er - 3.5 * 100 / 9) < 1e-9 && Math.abs(p.hr9 - p.hr * 9 / 100) < 1e-9);
+});

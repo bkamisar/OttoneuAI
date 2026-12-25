@@ -79,6 +79,8 @@ tier is the one to watch: 2027 is its first true holdout.
    - Before Opening Day, decide how the later-season correction carries into the season (it is offseason-only;
      MODEL.md "Projection intake and later seasons", item 4), and add FanGraphs player ids to the projection CSVs
      (`hitRow` / `pitRow` in updaters.gs, column `fgId`): the engine already matches on them first.
+   - `data/proj_oopsy_*.csv` is a one-time snapshot (2026-12-25). Ask the user before adding it to the daily script
+     or downloading it again; until then it ages while Steamer updates.
 4. **Refresh `data/avg_salaries.csv`** before trade season / the auction. Ottoneu blocks scripted
    downloads of `averageValues?export=csv&gameType=1` (Cloudflare). Read it through the in-app browser
    instead, which needs the user at the computer to approve ottoneu.fangraphs.com. Fetch the CSV

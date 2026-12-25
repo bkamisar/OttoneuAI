@@ -287,6 +287,9 @@ const REPO_FILES = [
   // a site near 5 MB and these two add ~0.7M characters; storing them made the mobile load hang.
   { file: 'proj_zips_hitting.csv',   key: 'ottoneu_proj_zips_hitting',   parse: parseHittingProjections, memoryOnly: true },
   { file: 'proj_zips_pitching.csv',  key: 'ottoneu_proj_zips_pitching',  parse: parsePitchingProjections, memoryOnly: true },
+  // OOPSY for the same season: a second opinion on Steamer's rates (mixSecondOpinion). Offseason only.
+  { file: 'proj_oopsy_hitting.csv',  key: 'ottoneu_proj_oopsy_hitting',  parse: parseHittingProjections, memoryOnly: true },
+  { file: 'proj_oopsy_pitching.csv', key: 'ottoneu_proj_oopsy_pitching', parse: parsePitchingProjections, memoryOnly: true },
   // FV+ "soon" tiers from prospects-model/ (only the tier map is kept, not the 600 KB file).
   { file: 'prospect_model.json',     key: 'ottoneu_prospect_soon',       parse: parseProspectSoon },
   // Birth dates for the dynasty aging curve (tools/build_ages.js).
@@ -418,8 +421,14 @@ async function autoLoadFromRepo() {
       }
     });
 
-  // Offseason: "this season" = Steamer blended 50/50 with ZiPS for the same season.
+  // Offseason: "this season" = Steamer (rates averaged with OOPSY) blended 50/50 with ZiPS.
   if (isOffseason()) {
+    [['ottoneu_proj_hitting', 'ottoneu_proj_oopsy_hitting', 'H'], ['ottoneu_proj_pitching', 'ottoneu_proj_oopsy_pitching', 'P']]
+      .forEach(function(x) {
+        const proj = loadData(x[0]), other = mem[x[1]];
+        if (!Array.isArray(proj) || !Array.isArray(other) || !other.length) return;
+        try { saveData(x[0], mixSecondOpinion(proj, other, x[2])); } catch (e) { console.error('[autoLoad] OOPSY mix failed:', x[0], e); }
+      });
     [['ottoneu_proj_hitting', 'ottoneu_proj_zips_hitting', 'H'], ['ottoneu_proj_pitching', 'ottoneu_proj_zips_pitching', 'P']]
       .forEach(function(x) {
         const proj = loadData(x[0]), alt = mem[x[1]];
@@ -502,6 +511,46 @@ function applyProjectionFills(proj, fills, type) {
   });
   fills.forEach(function(f) { if (!seen[f.name]) out.push(Object.assign({}, f, { filled: true })); });
   return out;
+}
+
+// ── OOPSY AS A SECOND OPINION (offseason) ────────────────────────────────────
+// Averages OOPSY's rates into Steamer's before the ZiPS blend, so Steamer + OOPSY share the
+// half Steamer had. OOPSY tracks Steamer closely (hitter OBP/SLG r ~0.95, old ZiPS 0.81-0.85),
+// so it does not replace ZiPS's separate view. Playing time stays Steamer's: OOPSY's comes from
+// Depth Charts. OOPSY is first moved to Steamer's average level (regulars, volume-weighted), or
+// players it does not cover would gain or lose on the level gap alone. Fills, placeholders and
+// unclear name matches are left alone. Idempotent (mixed:true).
+function mixSecondOpinion(proj, alt, type) {
+  if (!Array.isArray(proj) || !Array.isArray(alt) || !alt.length) return proj;
+  const vol = type === 'P' ? 'ip' : 'pa';
+  const placeholder = type === 'P' ? 5 : 10, regular = type === 'P' ? 60 : 250;
+  const rates = type === 'P' ? ['era', 'whip'] : ['obp', 'slg'];
+  const counting = type === 'P' ? ['so', 'hr'] : ['hr', 'r'];
+  const own = rowsByName(proj), other = rowsByName(alt);
+  const rate = function(b, k) { return counting.indexOf(k) >= 0 ? (b[k] || 0) / b[vol] : (b[k] || 0); };
+  const pairs = proj.map(function(p) {
+    if (p.mixed || p.blended || p.filled || !p.proj || !(p.proj[vol] > placeholder)) return null;
+    const q = pairedRow(p, own, other);
+    return q && q.proj && q.proj[vol] > 0 ? q.proj : null;
+  });
+  const gap = {};
+  rates.concat(counting).forEach(function(k) {
+    let w = 0, d = 0;
+    proj.forEach(function(p, i) {
+      if (!pairs[i] || p.proj[vol] < regular) return;
+      w += p.proj[vol]; d += p.proj[vol] * (rate(p.proj, k) - rate(pairs[i], k));
+    });
+    gap[k] = w ? d / w : 0;
+  });
+  return proj.map(function(p, i) {
+    if (!pairs[i]) return p;
+    const b = Object.assign({}, p.proj), v = b[vol];
+    const avg = function(k) { return Math.max(0, (rate(p.proj, k) + rate(pairs[i], k) + gap[k]) / 2); };
+    rates.forEach(function(k) { b[k] = avg(k); });
+    counting.forEach(function(k) { b[k] = avg(k) * v; });
+    if (type === 'P') { b.hr9 = b.hr * 9 / v; b.er = b.era * v / 9; }
+    return Object.assign({}, p, { proj: b, mixed: true });
+  });
 }
 
 // ── STEAMER + ZIPS BLEND (offseason "this season") ───────────────────────────

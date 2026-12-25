@@ -161,6 +161,33 @@ players worth $15+ cleared at 0.71x (hitters 0.76, n=14; pitchers 0.56, n=4); pl
 aging; season 2 is now aged from season 1 (see "Six seasons with aging" in §4). Ohtani's pitching innings do not count
 against his team's innings budget (a few dollars).
 
+### Projection intake and later seasons (2026-12-25) — four changes
+
+**Supersedes older text where they differ** (duplicate names, hitter PA in the blend, the 8-bat offseason cohort).
+
+1. **Shared names.** Projection files have no player ids and the last row used to win: rostered Max Muncy (LAD)
+   carried the Athletics' Muncy (96 PA, $2; now 404 PA, $16). Rows now carry `mlb`; `rowForPlayer` picks the
+   player's MLB team (else the most playing time) and `pairedRow` pairs files for the blend, carry-forward and PA
+   cap, never guessing. A namesake's 1-PA line no longer triggers a ZiPS fill (Jose Ramirez).
+2. **Hitters keep Steamer's PA while ZiPS is frozen**; rates stay 50/50. The frozen file gives prospects full
+   seasons (De Vries 549 vs 56) and misses 2026 role changes (McGonigle 425 vs 662). Not backtested: no past
+   preseason files on hand. A new ZiPS release restores averaged PA by itself.
+3. **Offseason 2027 hitter replacement averages 24 bats, not 8** (as later seasons already did). With 8, change 2
+   alone moved $168 of the pool between bats and arms; with 24, $72. The line is .314 / .388 / 16.7 HR per 600,
+   against real $1-2 pickups at .311 / .381 / 15.3.
+4. **Later seasons held to what players really keep** (`laterSeasonFactors`, `SEASON_KEEP`; offseason only). Each
+   season splits the same $4,800 among today's players, leaving no room for newcomers. Real MLB value kept one
+   season later: hitters 0.86 (90% range 0.83-0.90), starters 0.86 (0.80-0.91), relievers 0.81 (0.73-0.90). Ours
+   was hitters ~0.98, starters ~0.74. A role outside its range is pulled to the nearest edge. Needs 20 players
+   worth $5+: relievers fall short today, so they are uncorrected (1.02).
+   After: hitters 24-25 1.14 (real 1.18), 28-29 0.93 (0.86), 34+ 0.63 (0.59).
+   **Before Opening Day:** the correction stops when the offseason ends (rest-of-season values break the ratio),
+   so 2028 hitter values would step up ~9%. Decide how to carry it into the season.
+
+Outside agreement barely moved, so it is not the evidence for these: RotoGraphs dynasty (salary-free) 0.69 ->
+0.69, FanGraphs 2027 0.84 -> 0.85. Evidence: `prospects-model/value_kept_by_role.py`. The PA cap below was
+re-tested without selection bias: right for ages 24-27, lenient from 30 on.
+
 ### Next-year playing-time cap for hitters (2026-12-24)
 
 The year-after ZiPS file gave hitters aged 23–27 20–30% more PA than this season. Real regulars (300+ PA, MLB
@@ -586,7 +613,8 @@ Odds panel on standings.html. Spec:
 | `PROSPECT_PITCHER_MULT` | shared.js | 0.6 ranked / 0.9 unranked | pitching prospects vs hitters |
 | `CAP_DOLLAR_VALUE`, `CAP_DOLLAR_BASE` | shared.js | 0.6 (lineup $) / 0.25 (listed $) | salary charge: your side / partners' view |
 | `LINEUP_SHARE`, `LINEUP_SPOT_COST`, `SP_SHARE`, `SP_SPOT_COST`, `PROSPECT_LINEUP_SHARE` | shared.js | 0.87 / $5.50 / 1.0 / $4 / 0.65 | listed $ -> what a player adds to a real lineup |
-| `RP_REPL_RANK`, `FA_COHORT_H_FUTURE` | shared.js | 61-75 / 24 | reliever line / future-year hitter cohort |
+| `RP_REPL_RANK`, `FA_COHORT_H_FUTURE` | shared.js | 61-75 / 24 | reliever line / future-year and offseason hitter cohort |
+| `SEASON_KEEP` | shared.js | see code | share of value kept 1 / 2 seasons later, by role (offseason) |
 | `FROZEN_ZIPS` | shared.js | 4 fingerprints | stale in-season ZiPS files; update each fall |
 | `PTS_DOLLARS`, `PTS_WEIGHT`, `FUTURE_WEIGHT`, `MIN_UTILITY` | targets.html | 15 / table / table / 1 | trade acceptance |
 | `tradeTol`, `CONSOL_PREM` | targets.html | 30% / 15% | fairness window |

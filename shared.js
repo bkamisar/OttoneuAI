@@ -452,6 +452,34 @@ async function autoLoadFromRepo() {
   return status;
 }
 
+// ── SAME-NAMED PLAYERS ───────────────────────────────────────────────────────
+// The projection files carry no player ids, so rows are matched by name. Two players can
+// share one (Max Muncy LAD / ATH); the MLB team tells them apart.
+function rowsByName(rows) {
+  const m = {};
+  (rows || []).forEach(function(p) { if (p.name) (m[p.name] = m[p.name] || []).push(p); });
+  return m;
+}
+// The projection row for a roster player: his MLB team's, else the one with the most playing time.
+function rowForPlayer(index, player) {
+  const rows = index[player.name];
+  if (!rows) return null;
+  if (rows.length === 1) return rows[0];
+  const same = player.mlb ? rows.filter(function(p) { return p.mlb === player.mlb; }) : [];
+  const vol = function(p) { return (p.proj && (p.proj.pa || p.proj.ip)) || 0; };
+  return (same.length ? same : rows).reduce(function(a, b) { return vol(b) > vol(a) ? b : a; });
+}
+// The same player's row in another file. A shared name needs a team that is unique in both
+// files; otherwise null (never guess).
+function pairedRow(p, own, other) {
+  const a = own[p.name] || [], b = other[p.name] || [];
+  if (a.length === 1 && b.length === 1) return b[0];
+  if (!p.mlb) return null;
+  const same = function(q) { return q.mlb === p.mlb; };
+  const bs = b.filter(same);
+  return a.filter(same).length === 1 && bs.length === 1 ? bs[0] : null;
+}
+
 // ── PROJECTION FILLS + SHAKY-VALUE FLAGS ─────────────────────────────────────
 // Steamer gives some established players a placeholder line (1 PA / 1 IP). For
 // rostered ones, tools/build_proj_flags.js writes the ZiPS season as a fill; it
@@ -465,10 +493,11 @@ function applyProjectionFills(proj, fills, type) {
     return type === 'P' ? (p.proj && (p.proj.ip || 0) <= 5) : (p.proj && (p.proj.pa || 0) <= 10);
   };
   const seen = {};
+  // A namesake's placeholder is not this player's: leave it when the name has a real line too.
+  proj.forEach(function(p) { if (byName[p.name] && !isPlaceholder(p)) { seen[p.name] = true; delete byName[p.name]; } });
   const out = proj.map(function(p) {
     const f = byName[p.name];
     if (f && isPlaceholder(p)) { seen[p.name] = true; return Object.assign({}, f, { filled: true }); }
-    if (f) seen[p.name] = true;
     return p;
   });
   fills.forEach(function(f) { if (!seen[f.name]) out.push(Object.assign({}, f, { filled: true })); });
@@ -482,30 +511,31 @@ function applyProjectionFills(proj, fills, type) {
 // 50/50 blend of Steamer and ZiPS for the same season: playing time averaged,
 // rates averaged, counting stats = blended rate x blended playing time.
 // alt = ZiPS rows for the SAME season (data/proj_zips_*.csv, written by
-// tools/build_proj_flags.js). Matched by name (the files carry no ids); a name
-// that appears twice in either file is left alone rather than risk blending two
-// different players. Steamer placeholders and ZiPS-filled rows are left alone.
+// tools/build_proj_flags.js). Matched by name (the files carry no ids), and by MLB team
+// for a shared name; with no clear match the row is left alone (pairedRow). Steamer placeholders and ZiPS-filled rows are left alone.
 // Idempotent: blended rows carry blended:true.
 // PITCHER RATES: ZiPS's year-ahead files never change during a season, so until the new
 // preseason ZiPS lands they know nothing about the season just played. Scored against real
 // 2026 results that still earned about half the weight for hitters, and none for pitchers.
 // While the ZiPS file is the frozen one, pitchers keep Steamer's rates and blend innings
 // only (Steamer's workloads run high; ZiPS's are about right). See MODEL.md "Wholesale review".
+// HITTER PLAYING TIME: the frozen ZiPS file predates every job won or lost since, and gives
+// prospects full seasons (Dec 2026: De Vries 549 PA vs Steamer 56; McGonigle 425 vs 662).
+// While it is frozen hitters keep Steamer's PA and blend rates only.
 function blendProjections(proj, alt, type) {
   if (!Array.isArray(proj) || !Array.isArray(alt) || !alt.length) return proj;
-  const count = function(rows) { const c = {}; rows.forEach(function(p) { c[p.name] = (c[p.name] || 0) + 1; }); return c; };
-  const nProj = count(proj), nAlt = count(alt), byName = {};
-  alt.forEach(function(p) { byName[p.name] = p.proj; });
+  const own = rowsByName(proj), other = rowsByName(alt);
   const vol = type === 'P' ? 'ip' : 'pa';
   const minVol = type === 'P' ? 5 : 10;
   const counting = type === 'P' ? ['hr', 'h', 'bb', 'so'] : ['ab', 'h', 'bb', 'hbp', 'hr', 'r'];
   const rates = type === 'P' ? ['era', 'whip', 'hr9'] : ['obp', 'slg'];
   const wz = type === 'P' && isFrozenZips(alt, 'P0') ? 0 : 0.5;   // ZiPS weight on rates
+  const wv = type === 'H' && isFrozenZips(alt, 'H0') ? 0 : 0.5;   // ... and on playing time
   return proj.map(function(p) {
-    const s = p.proj, z = byName[p.name];
-    if (!s || !z || p.blended || p.filled || nProj[p.name] > 1 || nAlt[p.name] > 1) return p;
+    const s = p.proj, pair = pairedRow(p, own, other), z = pair && pair.proj;
+    if (!s || !z || p.blended || p.filled) return p;
     if ((s[vol] || 0) <= minVol || (z[vol] || 0) <= 0) return p;
-    const v = (s[vol] + z[vol]) / 2;
+    const v = s[vol] * (1 - wv) + z[vol] * wv;
     const b = Object.assign({}, s);
     b[vol] = v;
     counting.forEach(function(k) { b[k] = ((s[k] || 0) / s[vol] * (1 - wz) + (z[k] || 0) / z[vol] * wz) * v; });
@@ -539,16 +569,10 @@ function carryForwardYear(next, now, zipsNow, type) {
   const vol = type === 'P' ? 'ip' : 'pa';
   const rates = type === 'P' ? ['era', 'whip', 'hr9'] : ['obp', 'slg'];
   const counting = type === 'P' ? ['so', 'hr'] : ['hr', 'r'];
-  const uniq = function(rows) {
-    const m = {}, dup = {};
-    rows.forEach(function(p) { if (m[p.name]) dup[p.name] = true; m[p.name] = p; });
-    Object.keys(dup).forEach(function(k) { delete m[k]; });
-    return m;
-  };
-  const N = uniq(now), Z = uniq(zipsNow), X = uniq(next);
+  const N = rowsByName(now), Z = rowsByName(zipsNow), X = rowsByName(next);
   return next.map(function(p) {
-    const n = N[p.name], z = Z[p.name], y = p.proj;
-    if (p.carried || !X[p.name] || !n || !n.blended || !z || !y || !(y[vol] > 0) || !(z.proj[vol] > 0)) return p;
+    const n = pairedRow(p, X, N), z = pairedRow(p, X, Z), y = p.proj;
+    if (p.carried || !n || !n.blended || !z || !y || !(y[vol] > 0) || !(z.proj[vol] > 0)) return p;
     const b = Object.assign({}, y);
     rates.forEach(function(k) { b[k] = Math.max(0, (y[k] || 0) + (n.proj[k] || 0) - (z.proj[k] || 0)); });
     counting.forEach(function(k) {
@@ -570,11 +594,10 @@ const NEXT_YEAR_PA_RATIO = { 22: 1.16, 23: 1.08, 24: 0.99, 25: 1.00, 26: 0.96, 2
   29: 0.91, 30: 0.94, 31: 0.89, 32: 0.83, 33: 0.84, 34: 0.90, 35: 0.82 };
 function capNextYearPlayingTime(next, now, ages, season) {
   if (!Array.isArray(next) || !Array.isArray(now) || !ages) return next;
-  const m = {}, dup = {};
-  now.forEach(function(p) { if (m[p.name]) dup[p.name] = true; m[p.name] = p; });
+  const own = rowsByName(next), other = rowsByName(now);
   return next.map(function(q) {
-    const p = m[q.name];
-    if (q.paCapped || !p || dup[q.name] || !p.proj || !q.proj || !(p.proj.pa >= 300)) return q;
+    const p = pairedRow(q, own, other);
+    if (q.paCapped || !p || !p.proj || !q.proj || !(p.proj.pa >= 300)) return q;
     const age = ageInSeason(ages[normalizeName(q.name)] || ages[q.name], season);
     if (age == null) return q;
     const cap = p.proj.pa * NEXT_YEAR_PA_RATIO[Math.min(Math.max(age, 22), 35)];
@@ -906,6 +929,7 @@ const ROSTER_COLS = {
   positions: 'Position(s)',        // e.g. "SS/2B" or "OF" or "SP"
   salary:    'Salary',             // e.g. "$60"
   team:      'Team Name',          // fantasy team name
+  mlb:       'MLB Team',
 };
 
 function parseRosterCSV(text) {
@@ -913,6 +937,7 @@ function parseRosterCSV(text) {
     fgId:      (row[ROSTER_COLS.fgId]      || '').trim(),
     name:      normalizeName(row[ROSTER_COLS.name] || ''),
     rawName:   (row[ROSTER_COLS.name]      || '').trim(),
+    mlb:       (row[ROSTER_COLS.mlb]       || '').trim(),   // tells same-named players apart
     positions: parsePositions(row[ROSTER_COLS.positions] || ''),
     salary:    parseSalary(row[ROSTER_COLS.salary]  || '0'),
     team:      (row[ROSTER_COLS.team]      || '').trim() || 'Free Agent',
@@ -975,6 +1000,7 @@ function parseHittingProjections(text) {
         fgId:    (row[HITTING_PROJ_COLS.fgId] || '').trim(),
         name:    normalizeName(row[HITTING_PROJ_COLS.name] || ''),
         rawName: (row[HITTING_PROJ_COLS.name] || '').trim(),
+        mlb:     (row[HITTING_PROJ_COLS.team] || '').trim(),
         type:    'H',
         proj: {
           pa, ab: n('ab'), h: n('h'),
@@ -1012,6 +1038,7 @@ function parsePitchingProjections(text) {
         fgId:    (row[PITCHING_PROJ_COLS.fgId] || '').trim(),
         name:    normalizeName(row[PITCHING_PROJ_COLS.name] || ''),
         rawName: (row[PITCHING_PROJ_COLS.name] || '').trim(),
+        mlb:     (row[PITCHING_PROJ_COLS.team] || '').trim(),
         type:    'P',
         proj: {
           ip, hr, hr9, h: n('h'), bb: n('bb'), so: n('so'),
@@ -1032,15 +1059,13 @@ function matchPlayers(rosterPlayers, hittingProj, pitchingProj) {
   // projection when both files share the same playerid or name.
   const projByIdH = {};
   const projByIdP = {};
-  const projByNameH = {};
-  const projByNameP = {};
+  const projByNameH = rowsByName(hittingProj);
+  const projByNameP = rowsByName(pitchingProj);
   (hittingProj  || []).forEach(p => {
     if (p.fgId) projByIdH[p.fgId] = p;
-    if (p.name)  projByNameH[p.name]  = p;
   });
   (pitchingProj || []).forEach(p => {
     if (p.fgId) projByIdP[p.fgId] = p;
-    if (p.name)  projByNameP[p.name]  = p;
   });
 
   const matched = rosterPlayers.map(rp => {
@@ -1049,7 +1074,7 @@ function matchPlayers(rosterPlayers, hittingProj, pitchingProj) {
     let projMatch = (rp.fgId && idLookup[rp.fgId]) || null;
     // 2. Type-aware name match fallback
     if (!projMatch) {
-      projMatch = rp.type === 'P' ? projByNameP[rp.name] : projByNameH[rp.name];
+      projMatch = rowForPlayer(rp.type === 'P' ? projByNameP : projByNameH, rp);
     }
 
     // 3. Two-way check: a type='H' player with pitching eligibility (SP/RP) who
@@ -1060,7 +1085,7 @@ function matchPlayers(rosterPlayers, hittingProj, pitchingProj) {
     if (rp.type === 'H') {
       const hasPitchPos = (rp.positions || []).some(p => p === 'sp' || p === 'rp' || p === 'p');
       if (hasPitchPos) {
-        const ppMatch = (rp.fgId && projByIdP[rp.fgId]) || projByNameP[rp.name] || null;
+        const ppMatch = (rp.fgId && projByIdP[rp.fgId]) || rowForPlayer(projByNameP, rp);
         if (ppMatch && ppMatch.proj && (ppMatch.proj.ip || 0) >= TWO_WAY_IP_MIN) {
           projP = ppMatch.proj;
         }
@@ -1176,7 +1201,8 @@ function computeFABaselines(hittingProj, pitchingProj, rosterPlayers, yearKey) {
   let faH, faP;
   if (offseasonY0) {
     const nH = hPool.filter(p => !isFA(p)).length;   // rostered bats with a real role
-    faH = hPool.slice(nH, nH + FA_COHORT_H);
+    // 24 bats, not 8: with 8, one playing-time change moved $168 of the pool between bats and arms.
+    faH = hPool.slice(nH, nH + FA_COHORT_H_FUTURE);
     faP = pPool.filter(isFA).slice(0, FA_COHORT_P);
   } else if (future) {
     // FUTURE YEARS: "unrostered today" is NOT "freely available next season."
@@ -1228,25 +1254,24 @@ function avgCohortStats(projs, fields) {
 }
 
 // Attaches a future-year projection to already-matched roster players.
-// projKey: 'proj_y1' or 'proj_y2'. Matched by normalized name only
-// (projection CSVs have no player ID column).
+// projKey: 'proj_y1' or 'proj_y2'. Matched by normalized name,
+// then MLB team for a shared name (projection CSVs have no player ID column).
 function attachYearProjections(matchedPlayers, hittingProj, pitchingProj, projKey) {
   if (!hittingProj && !pitchingProj) return matchedPlayers;
   computeFABaselines(hittingProj, pitchingProj, matchedPlayers, projKey);
   // Type-separated lookups — same reason as matchPlayers: prevents Ohtani's
   // pitching projection from overwriting his hitting projection for the same name.
-  const byNameH = {};
-  const byNameP = {};
-  (hittingProj  || []).forEach(p => { if (p.name) byNameH[p.name] = p.proj; });
-  (pitchingProj || []).forEach(p => { if (p.name) byNameP[p.name] = p.proj; });
+  const byNameH = rowsByName(hittingProj);
+  const byNameP = rowsByName(pitchingProj);
+  const projFor = (index, p) => (rowForPlayer(index, p) || {}).proj;
 
   return matchedPlayers.map(p => {
-    const yearProj = p.type === 'P' ? byNameP[p.name] : byNameH[p.name];
+    const yearProj = projFor(p.type === 'P' ? byNameP : byNameH, p);
     const result = { ...p, [projKey]: yearProj || null };
     // Two-way players: also store the year-specific pitching projection so
     // cloneForYear can set projP correctly for that year's valuation pass.
     if (p.type === 'H' && p.projP !== undefined) {
-      const yearPitchProj = byNameP[p.name];
+      const yearPitchProj = projFor(byNameP, p);
       result[projKey + '_P'] = (yearPitchProj && (yearPitchProj.ip || 0) >= TWO_WAY_IP_MIN)
         ? yearPitchProj : null;
     }
@@ -1359,6 +1384,37 @@ function cloneForYear(rosters, yearKey, fbKey) {
   })));
 }
 
+// ── LATER-SEASON CALIBRATION (offseason) ─────────────────────────────────────
+// Every season's values split the same $4,800 among TODAY's rostered players, which leaves no
+// room for newcomers: Dec 2026, hitters kept 99% of their value the next year, starters 74%.
+// Real MLB players (2015-26, picked a year earlier, busts counted as 0) kept what is below, as
+// 90% ranges: [1] = one season later, [2] = two (prospects-model/value_kept_by_role.py).
+// A role outside its range is pulled to the nearest edge, not the middle: the league's rostered
+// pool and the measured one are picked differently. Prospect floors are measured separately.
+const SEASON_KEEP = {
+  1: { H: [0.83, 0.90], SP: [0.80, 0.91], RP: [0.73, 0.90] },
+  2: { H: [0.70, 0.78], SP: [0.65, 0.79], RP: [0.50, 0.71] },
+};
+const SEASON_KEEP_MIN_VALUE = 5;    // $ this season to count toward the ratio
+const SEASON_KEEP_MIN_N = 20;       // players per role, else no correction
+function laterSeasonFactors(vm0, vmLater, metaByKey, lag) {
+  const sum = { H: [0, 0, 0], SP: [0, 0, 0], RP: [0, 0, 0] };
+  Object.keys(metaByKey).forEach(function(k) {
+    const a = vm0[k] && vm0[k].projectedValue, v = vmLater[k];
+    if (!(a >= SEASON_KEEP_MIN_VALUE) || !v || v.projectedValue == null) return;
+    const s = sum[lineupRole(metaByKey[k])];
+    s[0]++; s[1] += a - 1; s[2] += Math.max(0, v.projectedValue - 1);
+  });
+  const out = {};
+  Object.keys(sum).forEach(function(role) {
+    const s = sum[role], range = SEASON_KEEP[lag][role], kept = s[2] / s[1];
+    out[role] = s[0] < SEASON_KEEP_MIN_N || !(kept > 0) ? 1
+      : Math.min(Math.max(kept, range[0]), range[1]) / kept;
+  });
+  return out;
+}
+function laterSeasonValue(v, f) { return v > 1 ? 1 + (v - 1) * f : (v || 0); }
+
 // Computes dynasty value by running the SGP model across up to three projection
 // years and combining with weighted discounting.
 // weights: { y1: 0.90, y2: 0.81 }  (defaults; pass null to use Y0 only)
@@ -1425,6 +1481,19 @@ function calculateDynastyValues(allRosters, weights, extraPlayers) {
     };
     allRosters.flat().forEach(collect);
     (extraPlayers || []).forEach(collect);
+  }
+
+  if (isOffseason()) {
+    const rostered = {};
+    allRosters.flat().forEach(p => { rostered[p.fgId || p.name] = p; });
+    [[vmY1, 1], [allRosters.flat().some(p => p.proj_y2) ? vmY2 : null, 2]].forEach(([vm, lag]) => {
+      if (!vm) return;
+      const f = laterSeasonFactors(vmY0, vm, rostered, lag);
+      console.log('[dynasty] season +' + lag + ' value scaled: ' + Object.keys(f).map(r => r + ' x' + f[r].toFixed(2)).join(', '));
+      Object.keys(vm).forEach(k => {
+        if (keyMeta[k]) vm[k].projectedValue = laterSeasonValue(vm[k].projectedValue, f[lineupRole(keyMeta[k])]);
+      });
+    });
   }
 
   // Merge into a single map: all Y0 keys, enriched with dynasty values.

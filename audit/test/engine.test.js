@@ -242,8 +242,8 @@ test('offseason: hitter replacement is the post-auction boundary, not a cut star
   const e = loadEngine();
   const H = (name, obp) => ({ name, fgId: '', type: 'H', proj: { pa: 600, hr: 20, r: 80, obp, slg: obp + 0.1 } });
   const P = (name, era) => ({ name, fgId: '', type: 'P', proj: { ip: 150, so: 140, era, whip: 1.2, hr9: 1 } });
-  // 20 hitters best to worst; the best one ("star") is unrostered, #2-#11 are rostered.
-  const hit = Array.from({ length: 20 }, (_, i) => H(i === 0 ? 'star' : 'h' + i, 0.40 - i * 0.005));
+  // 40 hitters best to worst; the best one ("star") is unrostered, #2-#11 are rostered.
+  const hit = Array.from({ length: 40 }, (_, i) => H(i === 0 ? 'star' : 'h' + i, 0.40 - i * 0.004));
   const pit = Array.from({ length: 14 }, (_, i) => P('p' + i, 3 + i * 0.1));
   const roster = hit.slice(1, 11).map(p => ({ ...p, positions: ['of'], salary: 5, team: 't' }));
   e.setDate('2026-11-15');
@@ -253,7 +253,7 @@ test('offseason: hitter replacement is the post-auction boundary, not a cut star
   e.call('matchPlayers', roster, hit, pit);
   const inSeason = e.get('FA_BASELINES').proj.H.obp;
   const avg = a => a.reduce((s, p) => s + p.proj.obp, 0) / a.length;
-  assert.ok(Math.abs(off - avg(hit.slice(10, 18))) < 1e-9, 'offseason: the 8 bats after the 10 the league rosters (star gets bought)');
+  assert.ok(Math.abs(off - avg(hit.slice(10, 34))) < 1e-9, 'offseason: the 24 bats after the 10 the league rosters (star gets bought)');
   const fa = hit.filter(p => !roster.some(r => r.name === p.name));
   assert.ok(Math.abs(inSeason - avg(fa.slice(0, 8))) < 1e-9, 'in season: the best actual free agents, star included');
   assert.ok(off < inSeason);
@@ -415,4 +415,79 @@ test('capNextYearPlayingTime: a regular\'s next-year PA is capped at what real r
   assert.strictEqual(out[2], next[2]);                                        // already below the cap: never raised
   assert.strictEqual(out[3], next[3]);                                        // no birth date: left alone
   assert.strictEqual(e.call('capNextYearPlayingTime', out, now, ages, 2028)[0], out[0]);   // idempotent
+});
+
+const withTeam = (p, mlb, fgId) => ({ ...p, mlb, ...(fgId ? { fgId } : {}) });
+test('shared names: a roster player gets the projection from his own MLB team, this year and next', () => {
+  const e = loadEngine();
+  const lad = withTeam(bat('max muncy', 404, 0.34, 19), 'LAD'), ath = withTeam(bat('max muncy', 96, 0.30, 4), 'ATH');
+  const roster = [{ name: 'max muncy', fgId: '13301', mlb: 'LAD', type: 'H', positions: ['3b'], salary: 11 },
+                  { name: 'max muncy', fgId: '99', mlb: 'FA', type: 'H', positions: ['ss'], salary: 1 }];
+  for (const rows of [[lad, ath], [ath, lad]]) {
+    const m = e.call('matchPlayers', roster, rows, []);
+    assert.strictEqual(m[0].proj.pa, 404);
+    assert.strictEqual(m[1].proj.pa, 404);                          // team unknown: the row with the most playing time
+    assert.strictEqual(e.call('attachYearProjections', m, rows, [], 'proj_y1')[0].proj_y1.pa, 404);
+  }
+  const csv = 'Name,Team,PA,AB,H,HR,R,BB,HBP,OBP,SLG\nMax Muncy,LAD,404,342,79,19,51,52,5,.34,.44\n';
+  assert.strictEqual(e.call('parseHittingProjections', csv)[0].mlb, 'LAD');
+  assert.strictEqual(e.call('parseRosterCSV', '"Team Name","MLB Team",Name,Position(s),Salary\nX,LAD,"Max Muncy",3B,$11\n')[0].mlb, 'LAD');
+});
+
+test('shared names: blended with the ZiPS row of the same team, never guessed without one', () => {
+  const e = loadEngine();
+  const st = [withTeam(pit('miller', 68, 2, 100), 'SDP'), withTeam(pit('miller', 60, 5, 20), 'BAL')];
+  const out = e.call('blendProjections', st, [withTeam(pit('miller', 60, 3, 90), 'SDP')], 'P');
+  assert.strictEqual(out[0].proj.ip, 64);
+  assert.strictEqual(out[1], st[1]);
+});
+
+test('a placeholder namesake does not trigger a fill when the real player has a real line', () => {
+  const e = loadEngine();
+  const star = withTeam(bat('jose ramirez', 590, 0.35, 28), 'CLE'), other = withTeam(bat('jose ramirez', 1, 0.18, 0), 'DET');
+  const fill = [withTeam(bat('jose ramirez', 600, 0.34, 23), 'CLE')];
+  const out = e.call('applyProjectionFills', [star, other], fill, 'H');
+  assert.strictEqual(out.length, 2);
+  assert.strictEqual(out[0], star); assert.strictEqual(out[1], other);
+  assert.strictEqual(e.call('applyProjectionFills', [other], fill, 'H')[0].proj.pa, 600);
+});
+
+test('frozen ZiPS: hitters keep Steamer playing time with 50/50 rates; a new file restores averaged PA', () => {
+  const e = loadEngine();
+  const z = [bat('kid', 549, 0.30, 11)];
+  const f = e.call('blendProjections', [bat('kid', 56, 0.32, 2)], frozenRows(e, 'H0', z), 'H')[0].proj;
+  assert.strictEqual(f.pa, 56);
+  assert.ok(Math.abs(f.obp - 0.31) < 1e-9);
+  assert.ok(Math.abs(f.hr - (2 / 56 + 11 / 549) / 2 * 56) < 1e-9);
+  assert.strictEqual(e.call('blendProjections', [bat('kid', 56, 0.32, 2)], z, 'H')[0].proj.pa, 302.5);
+});
+
+test('laterSeasonFactors: each role is pulled only to the edge of what MLB players really kept', () => {
+  const e = loadEngine();
+  const run = (kept, n = 30) => {
+    const v0 = {}, v1 = {}, meta = {};
+    for (const role of ['H', 'SP', 'RP']) for (let i = 0; i < n; i++) {
+      const k = role + i;
+      v0[k] = { projectedValue: 21 }; v1[k] = { projectedValue: 1 + 20 * kept[role] };
+      meta[k] = { type: role === 'H' ? 'H' : 'P', proj: { role } };
+    }
+    return e.call('laterSeasonFactors', v0, v1, meta, 1);
+  };
+  const K = e.get('SEASON_KEEP')[1];
+  const f = run({ H: 1.0, SP: 0.7, RP: 0.8 });
+  assert.ok(Math.abs(f.H - K.H[1]) < 1e-9);                    // too high: down to the top of the range
+  assert.ok(Math.abs(f.SP - K.SP[0] / 0.7) < 1e-9);            // too low: up to the bottom
+  assert.strictEqual(f.RP, 1);                                 // inside: untouched
+  assert.strictEqual(run({ H: 1.0, SP: 1, RP: 1 }, 5).H, 1);   // too few players to judge
+  assert.strictEqual(e.call('laterSeasonValue', 21, 0.9), 19); // the $1 roster floor is not scaled
+  assert.strictEqual(e.call('laterSeasonValue', 0.5, 0.9), 0.5);
+});
+
+test('offseason: this season\'s replacement hitter averages 24 boundary bats, as later seasons do', () => {
+  const e = loadEngine(); e.setDate('2026-12-25');
+  const pool = Array.from({ length: 80 }, (_, i) => bat('h' + i, 600, 0.400 - i * 0.001, 20));
+  const roster = pool.slice(0, 40).map(p => ({ name: p.name, type: 'H', positions: ['of'], salary: 1 }));
+  e.call('matchPlayers', roster, pool, []);
+  const want = pool.slice(40, 64).reduce((s, p) => s + p.proj.obp, 0) / 24;
+  assert.ok(Math.abs(e.get('FA_BASELINES').proj.H.obp - want) < 1e-9);
 });

@@ -76,6 +76,9 @@ tier is the one to watch: 2027 is its first true holdout.
    the MLB season totals it used are first-party Stats API data).
 3. **ZiPS 2027** (probably January): rerun `node tools/build_proj_flags.js` and
    `node tools/build_market_2026.js`; update `FROZEN_ZIPS` each fall. Ideally before the cut deadline.
+   - Before Opening Day, decide how the later-season correction carries into the season (it is offseason-only;
+     MODEL.md "Projection intake and later seasons", item 4), and add FanGraphs player ids to the projection CSVs
+     (`hitRow` / `pitRow` in updaters.gs, column `fgId`): the engine already matches on them first.
 4. **Refresh `data/avg_salaries.csv`** before trade season / the auction. Ottoneu blocks scripted
    downloads of `averageValues?export=csv&gameType=1` (Cloudflare). Read it through the in-app browser
    instead, which needs the user at the computer to approve ottoneu.fangraphs.com. Fetch the CSV

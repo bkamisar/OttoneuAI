@@ -150,6 +150,8 @@
   </div>
 
   <script src="shared.js"></script>
+  <script src="standingsim.js"></script>
+  <script src="tradejudge.js"></script>
   <script>
   (async function () {
     document.getElementById('loading').style.display = '';
@@ -552,11 +554,11 @@
         return col;
       }
 
+      if (isOffseason()) renderScorecard(vexGrid, teamA, teamB);
       vexGrid.appendChild(buildVexCol(teamA + ' gives', givePlayers));
       vexGrid.appendChild(buildVexCol(teamB + ' gives', recvPlayers));
       var chBox = buildChancesBox(teamA, teamB);
       if (chBox) vexGrid.appendChild(chBox);
-      if (isOffseason()) vexGrid.appendChild(buildOffseasonBox(teamA, teamB));
     }
 
     // Offseason: how likely each traded player is to be a star, solid or a bust next season, and
@@ -599,71 +601,75 @@
       return box;
     }
 
-    // Offseason: cuts are free until the January deadline, so a player is worth
-    // what he beats his salary by (never below $0), and cap room is money at the
-    // March auction (teamCapPlan / CAP_DOLLAR_VALUE in shared.js).
-    function buildOffseasonBox(teamA, teamB) {
-      var surpOf = function (p) {
-        var vm = valueMap[p.fgId || p.name] || {};
-        return hasDynasty ? (vm.dynastySurplus || 0) : (vm.surplus || 0);
-      };
-      var sumSal = function (arr) { return arr.reduce(function (s, p) { return s + (p.salary || 0); }, 0); };
-      // What the player adds to THIS team's lineup as it would field it (rosterLineupValues),
-      // minus what the salary would buy, floored at $0 (ownTradeValue).
-      var lineupVals = {};
-      [[teamA, recvPlayers], [teamB, givePlayers]].forEach(function (r) {
-        try { lineupVals[r[0]] = rosterLineupValues(fieldedRoster(teamMap[r[0]] || [], valueMap, r[0] === myTeam ? loadRosterPlan(myTeam) : null), r[1]); }
-        catch (e) { lineupVals[r[0]] = {}; }
+    // Offseason scorecard (tradejudge.js): win odds, long-term value, market price and cap room kept
+    // apart, with a verdict for each team. The odds take a second or two, so the rest of the page
+    // shows first; scoreRun drops a result that a newer Evaluate has replaced.
+    var scoreRun = 0;
+    function renderScorecard(vexGrid, teamA, teamB) {
+      var run = ++scoreRun, give = givePlayers.slice(), get = recvPlayers.slice();
+      var boxes = [teamA, teamB].map(function (name) {
+        var box = el('div', 'vex-col');
+        var h4 = el('h4'); h4.textContent = name; box.appendChild(h4);
+        var wait = el('p'); wait.textContent = 'Working out the odds…'; box.appendChild(wait);
+        vexGrid.appendChild(box);
+        return box;
       });
-      var offVal = function (p, team) {
-        var k = p.fgId || p.name;
-        return ownTradeValue(p, valueMap[k], hasDynasty, 0, team ? (lineupVals[team] || {})[k] : undefined);
-      };
-      var sumOff = function (arr, team) { return arr.reduce(function (s, p) { return s + offVal(p, team); }, 0); };
-      var planOf = function (name) {
-        return teamCapPlan((teamMap[name] || []).map(function (p) { return { salary: p.salary || 0, surplus: surpOf(p), own: offVal(p, name) }; }));
-      };
-      var box = el('div', 'vex-col');
-      box.style.gridColumn = '1 / -1';
-      var h4 = el('h4'); h4.textContent = 'Offseason view (what each side adds to its lineup, minus what the salary buys; bad contracts = $0)'; box.appendChild(h4);
+      var noteBox = el('div', 'vex-col'); noteBox.style.gridColumn = '1 / -1';
+      vexGrid.appendChild(noteBox);
+      var note = el('p'); note.style.fontSize = '12px'; note.style.color = '#666'; note.style.margin = '0';
+      note.textContent = 'Each team is trimmed to its best $400 of players'
+        + (teamA === myTeam || teamB === myTeam ? ' (yours follows the keep and cut choices on your roster page)' : '')
+        + ', and empty spots go to free agents. "If spent" adds what the cap room has bought on average at the auction.'
+        + ' Changes of a point or two in the odds are a tie. Market value = what similar leagues pay, minus his salary; a bad contract counts as $0 because he can be cut free.';
+      noteBox.appendChild(note);
+      setTimeout(function () {
+        if (run !== scoreRun) return;
+        var plans = {}; plans[myTeam] = loadRosterPlan(myTeam);
+        var res = null;
+        try { res = tradeScorecard({ teamMap: teamMap, valueMap: valueMap, teamA: teamA, teamB: teamB, give: give, get: get, plans: plans }); }
+        catch (e) { console.error('[scorecard]', e); }
+        boxes.forEach(function (box, i) {
+          box.removeChild(box.children[1]);
+          if (!res) { var bad = el('p'); bad.textContent = 'Could not work out the scorecard.'; box.appendChild(bad); return; }
+          fillScorecard(box, i ? res.b : res.a);
+        });
+      }, 50);
+    }
+
+    function fillScorecard(box, r) {
+      var usd = function (n) { return '$' + Math.round(n); };
+      var pct = function (n) { return Math.round(100 * n) + '%'; };
+      var odds = function (w) { return pct(w[0]) + ' (' + pct(w[1]) + ' if spent)'; };
+      var v = el('p'); v.style.margin = '4px 0 8px';
+      var b = el('strong', r.verdict.tone === 'good' ? 'surplus-pos' : r.verdict.tone === 'bad' ? 'surplus-neg' : '');
+      b.textContent = r.verdict.label + '. '; v.appendChild(b); v.appendChild(txt(r.verdict.text)); box.appendChild(v);
+      var wrap = el('div'); wrap.style.overflowX = 'auto';
       var tbl = el('table', 'vex-tbl');
-      var htr = el('tr');
-      ['Team', 'Value in', 'Value out', 'Cap room', '(of which salary charge)', 'Net', 'Payroll after'].forEach(function (h) {
-        var th = el('th'); th.textContent = h; htr.appendChild(th);
-      });
-      tbl.appendChild(htr);
-      [[teamA, recvPlayers, givePlayers], [teamB, givePlayers, recvPlayers]].forEach(function (row) {
-        var name = row[0], inP = row[1], outP = row[2];
-        var plan = planOf(name);
-        var freed = sumSal(outP) - sumSal(inP);
-        var capVal = freed * plan.ownRate;
-        var net = sumOff(inP, name) - sumOff(outP, name);   // salary already charged inside each value
-        var after = plan.payroll - freed;
+      var better = function (d, tie) { return d >= tie ? 'surplus-pos' : d <= -tie ? 'surplus-neg' : ''; };
+      [
+        ['', 'Without the trade', 'With the trade', ''],
+        ['Odds of finishing 1st', odds(r.win.before), odds(r.win.after),
+          better((r.win.after[0] + r.win.after[1] - r.win.before[0] - r.win.before[1]) / 2, TJ_ODDS_TIE)],
+        ['Cap room', usd(r.room.before), usd(r.room.after), ''],
+        ['', 'Gives up', 'Gets', ''],
+        ['Long-term value over salary', usd(r.long.give), usd(r.long.get), better(r.long.get - r.long.give, TJ_LONG_TIE)],
+        ['Market value over salary', usd(r.market.give), usd(r.market.get), better(r.market.get - r.market.give, TJ_MARKET_GAP)],
+        ['Salary', usd(r.salary.give), usd(r.salary.get), ''],
+      ].forEach(function (row) {
         var tr = el('tr');
-        var cells = [
-          name,
-          '$' + Math.round(sumOff(inP, name)),
-          '$' + Math.round(sumOff(outP, name)),
-          (freed >= 0 ? '+$' : '-$') + Math.abs(Math.round(freed)),
-          (capVal >= 0 ? '+$' : '-$') + Math.abs(Math.round(capVal)) + ' (@' + plan.ownRate.toFixed(2) + ')',
-          (net >= 0 ? '+$' : '-$') + Math.abs(Math.round(net)),
-          '$' + Math.round(after) + (after > SALARY_CAP_LIMIT ? ' (cut $' + Math.round(after - SALARY_CAP_LIMIT) + ' by Jan)' : ''),
-        ];
-        cells.forEach(function (c, i) {
-          var td = el('td'); td.textContent = c;
-          if (i === 5) td.className = net >= 0 ? 'surplus-pos' : 'surplus-neg';
-          tr.appendChild(td);
+        [0, 1, 2].forEach(function (i) {
+          var c = el(row[0] ? 'td' : 'th'); c.textContent = row[i];
+          if (i === 0) { c.style.maxWidth = 'none'; c.style.whiteSpace = 'normal'; }
+          if (i === 2 && row[3]) c.className = row[3];
+          tr.appendChild(c);
         });
         tbl.appendChild(tr);
       });
-      box.appendChild(tbl);
-      var note = el('p'); note.style.fontSize = '12px'; note.style.color = '#666';
-      note.textContent = 'Value = what the player adds to a real lineup' + (hasDynasty ? ' over his best holding period' : '')
-        + ' (hitters about ' + Math.round(LINEUP_SHARE * 100) + '% of value above $' + LINEUP_SPOT_COST.toFixed(2) + ', starters all of it above $' + SP_SPOT_COST + ', relievers all of it), minus $'
-        + CAP_DOLLAR_VALUE.toFixed(2) + ' per salary dollar (the lineup value a dollar has bought at the March auction), floored at $0 because offseason cuts are free.'
-        + ' Cap room shows salary moved and what it is worth; it is already inside Net.';
-      box.appendChild(note);
-      return box;
+      wrap.appendChild(tbl); box.appendChild(wrap);
+      var line = function (t) { var p = el('p'); p.style.fontSize = '12px'; p.style.margin = '6px 0 0'; p.textContent = t; box.appendChild(p); };
+      if (r.cuts.length) line('To fit under $400, would also have to cut: ' + r.cuts.join(', ') + '.');
+      if (r.saved.length) line('Frees room to keep: ' + r.saved.join(', ') + '.');
+      if (r.unpriced.length) line('No market price for ' + r.unpriced.join(', ') + ' (counted as $0).');
     }
 
     // ── Evaluate ──────────────────────────────────────────────────────────────

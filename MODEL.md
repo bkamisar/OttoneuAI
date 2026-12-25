@@ -192,6 +192,16 @@ star 41/38%, bust 17/17%. Hitters 33+ and players back from a missed year are ma
 dollar range (right, but too wide to use) and the 2027 Steamer percentiles (82-86% explained by playing time and level;
 not gradable before the 2027 season ends). **Rerun each fall (`SEASON` in the script) and after changes that move values a lot.**
 
+**Trade scorecard** (`tradejudge.js`, trade page, offseason; replaces the "Offseason view" Net box). The old Net charged
+every saved salary dollar as certain value and ignored market price, so Yamamoto $35 for Ponce $3 read as even. Now four
+questions per team, never summed: (1) odds of finishing 1st next season, with the cap room idle and with it spent at
+`CAP_DOLLAR_VALUE` spread over the 8 categories; (2) long-term $ over salary; (3) similar leagues' average salary minus his
+salary; (4) cap room. (2) and (3) are floored at $0 per player (free cuts). Every team is trimmed to its best $400 (your keep
+and cut marks win; incoming players stay), and unfilled PA and IP go to free agents. Same dice before and after, so
+the change is the trade. `tjVerdict` turns it into words. Checks on 2026-12-25: Yamamoto for Ponce = Ask for more; Hunter
+Brown for Skenes $66 = Pass: bad contract; Yamamoto + Langford for Benge + Made + Rogers = Trade-off. Verdict thresholds are
+judgment calls: there are no past market prices to test them on. The Trade Targets page still uses the old value math.
+
 Known, not changed: starters 1-15 keep ~0.70-0.75 of their value a year later (`SEASON_KEEP` allows 0.80-0.91);
 starters who missed most of last year throw 0.68 of projected innings (others 0.84); bust risk differs by tier.
 
@@ -655,6 +665,7 @@ Odds panel on standings.html. Spec:
 | dynasty weights | Data Hub UI | 0.90 / 0.81 | future-year discounts |
 | `PROSPECT_RANK_CURVE`, `FV_DYNASTY_FLOORS` | shared.js | §2 Wholesale review | measured prospect values, arriving now |
 | `PROSPECT_PITCHER_MULT` | shared.js | 0.6 ranked / 0.9 unranked | pitching prospects vs hitters |
+| `TJ_ODDS_TIE`, `TJ_LONG_TIE`, `TJ_MARKET_GAP` | tradejudge.js | 2 pts / $10 / $5 | smallest change the trade verdict counts |
 | `CHANCE_STAR`, `CHANCE_SOLID`, `CHANCE_BUST` | shared.js | $30 / $15 / $5 | labels for the chances on roster and trade |
 | `CAP_DOLLAR_VALUE`, `CAP_DOLLAR_BASE` | shared.js | 0.6 (lineup $) / 0.25 (listed $) | salary charge: your side / partners' view |
 | `LINEUP_SHARE`, `LINEUP_SPOT_COST`, `SP_SHARE`, `SP_SPOT_COST`, `PROSPECT_LINEUP_SHARE` | shared.js | 0.87 / $5.50 / 1.0 / $4 / 0.65 | listed $ -> what a player adds to a real lineup |

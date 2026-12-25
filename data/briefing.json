@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-24T10:09:01.361Z",
- "dateLabel": "Thursday, December 24",
+ "generatedAt": "2026-12-25T10:09:01.264Z",
+ "dateLabel": "Friday, December 25",
  "teamId": "10759",
  "yesterday": {
   "note": "No games yesterday.",
@@ -8,22 +8,15 @@
   "pitchers": []
  },
  "news": {
-  "transactions": [
-   "12/22 — C Keibert Ruiz assigned to Leones del Caracas."
-  ],
+  "transactions": [],
   "flagged": [
-   {
-    "name": "Keibert Ruiz",
-    "reason": "transaction",
-    "items": []
-   },
    {
     "name": "Juan Soto",
     "reason": "",
     "items": [
      {
-      "title": "Juan Soto Undecided on Joining Vladimir Guerrero Jr. in Dominican League During MLB Lockout - Yahoo Sports",
-      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPUGpMUmdyalItMzVWd19GOGM3bnZTVFN1RzlMVVdoZ3ZVTG1HVllTY0lFZ2RsUjk5RVEzSnpobC1ETnJqT1lwZElRdWN6SWxZQnpwbVloV0Z3TDdNdERVcGh6OVlCN3NQZ2FEc3hqQlNuT2o2TWRRMjNYT3lmOHEtQjd3anRiWGtLNjJoSnBjSVVVSzA?oc=5"
+      "title": "Why Mets Star Juan Soto Must Bring Back His Sneakiest Weapon in 2027 - Heavy.com",
+      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPNFBZYmQwbXlwZTRZN0NxUXdHSjlIOThpajVqN1B4LTY5ZDN0Y3I2SHpnWDRPUGFSSE1HamxfTVQ3eEdGdzFyd0QxUUhseW5wSHNEVlVvajItMzZ4TFV2NzFyeVZ1TXgwbVFaUmUwMHBNTVZJb2ZiYjQ3ZjUzQ0FmTEtGbHBjTzBKOFBmV2hR?oc=5"
      },
      {
       "title": "MLB lockout talks skip owners’ push to hold free agents below Juan Soto’s $51 million a year - Bushwick Daily",
@@ -32,16 +25,12 @@
     ]
    },
    {
-    "name": "Kyle Tucker",
+    "name": "Freddie Freeman",
     "reason": "",
     "items": [
      {
-      "title": "Kyle Tucker's Dodgers Opt-Out Comes After 2027 and the Lockout Threatens That Season - Yahoo Sports",
-      "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNczNNdkx5Q1g0NXl6WVlsLW5GUHNjQmRVWWFDZEp3d3A0N0RralFsSXZfLTZDb0YwUzhJSW82RDdWY25QTXFSNnkzSHQ1ZzNnM2N0WjVQVnQyTmgxVG5IRHBWWklCZTkyM0xzSmd6Nm9peWJ0bUs3UGRPeDU3ZkRYb2JfNTJKNHNlMkZn?oc=5"
-     },
-     {
-      "title": "Top 10 MLB Lockout Money Losers: Shohei Ohtani and Kyle Tucker Lead Stars Facing Biggest Pay Cuts in 2027 - International Business Times Australia",
-      "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE84RWVtaDNmZzdVVTNIYVZtSkFHMF9fNzZjUHVPbmpFQlBnQVVlWExwRWJGSU9hTWlEdzk0SXdXb29MTWNXdFBqZjB4YnZzUFI1OWNzTkYtZmZPc0lxNW1iRm1IakdUTllRYmJ2SnVkQXFOT2luM2RKd25vR0w?oc=5"
+      "title": "MLB Lockout Could Extend Baseball's 3,000-Hit Drought - Sports Illustrated",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQd0FROFl6Rm5JS2F1aldUc19pV1kxWEFfUEZmOXRuQXN6V3N1VVdYajA3QVpoOS1jb3dEU0R1bFB5Q1pMQ3czVjd5Q0R5cjlPM2U1QW5FUVFJQUdQQXZFMTQzN2lwM05hbWdGYmo1SkFLU2l2eFpjRU0xdGdhc1dDSHBUN2kxV2szc2MzZDA3bV9LOU1yNzZCU1hvQTdMaHRSR2NKT1E2VlprVUdC?oc=5"
      }
     ]
    },
@@ -49,10 +38,6 @@
     "name": "Yoshinobu Yamamoto",
     "reason": "",
     "items": [
-     {
-      "title": "Dodgers notes: Yoshinobu Yamamoto, Shohei Ohtani, MLB labor talks - True Blue LA",
-      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPSVlCTXVpeTJ3V19FOUtPejdpc3dxQkVfMDZNUFpJYUZISDYwVjJldFlqU1VlR1M4MnFCWWlTZnRPSndCNXNWcE9yVVRtZUc3alltMFJGR2txbFlEbnVUR0o1OUdZQXR2bElFRVljYVdVSnBYYm0zazlDMzJzLW9lOElKZzVrbjB6RS14ZGRUak05SEI4Skh1U2hpd0V0N1JfbXh6TWRrWUtMWF91YTlldDRwdw?oc=5"
-     },
      {
       "title": "Yoshinobu Yamamoto Facing Loss After Career Decision - Athlon Sports",
       "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQMEc5cjdzQU1ETWVGTEFfblRvN3U5bkFUUTZzWlhTSHdKRFppS3I4X19OTzQxYUVxYk9iS1RHSUQxdl9oVl9RalJnR3dMTFFDQ0thakIxSDJpMHktWXhHQlhBamNmb2hiY0hhdlUzd0FMWnZSQXdPVFM0WkhxWkZydktMU3k4MlVpaUxEcGtNb3R4V2U4cDFoYmV4QW1jeEVtSTBwUkVGbw?oc=5"
@@ -66,6 +51,16 @@
      {
       "title": "Junior Caminero Correctly Ranked as Best Third Baseman in Baseball - Yahoo Sports",
       "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQQzlEMlFoSnNMTk1wYzRZMXJNdVJPcUJKbUlDNERWNmVEWXJpdmV2bjVQXzkzeng1WGxCUnEzQ3JqMlFEN0V2NmJOQjdJV3pwT0w0UURkdXlqMlZxU0hvazllWF9XNFJydUpldUN6OGZhVVVkeGRBRVNjcEYtSG1Ud21mZlBLMzdwcHJnTHpGS3BNcE1H?oc=5"
+     }
+    ]
+   },
+   {
+    "name": "George Springer",
+    "reason": "",
+    "items": [
+     {
+      "title": "Beloved Toronto Blue Jays 6-Year Player Still Undecided on MLB Future - Heavy.com",
+      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPYmdOS21nOFNoZHo3NC1kMTZaZDVnMDBqZ0xFcFhqa0dzeS0wQkUxcjhKblpDTjNiRnR3RkJlRnY3Z2pqck1QcmxoZnN1dnVDVXZiSlVEX2ZQMlNTWmo4RE9NZUVvWVg0bWZCQzVWcFNNdFpDWThCbnowdG1qdjFqYVNVV21RNkgwU2tsS003ekk3M1RxenBpbA?oc=5"
      }
     ]
    },
@@ -98,12 +93,22 @@
     "reason": "",
     "items": [
      {
-      "title": "2026 Topps Chrome Update MLB Debut Patch Tracker: Which 1/1 Cards Have Been Pulled? - Cardlines",
-      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQeWhaZjhPOXZWcXhPODN3VjQwNVpwc3RfQVA3ZnhfYm5GdEVabFN3SEdZcTRBb19ybDNXLTBOa2VILUE3T3M3Nmx2ZmlCZFQ4N2tWN3FtbHJDOXZRMnowUk9idE14dGVVQXVSN2xqWUViUzBQSExvM2Q3aUxaTUdzbjdR?oc=5"
+      "title": "Cam Schlittler Reacts To New York Yankees Losing 5-Year Player To Tigers - Heavy.com",
+      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNZXBwem45ZjZlWW9GUTg3Ym45RkxJZVkxTl9rVEZCSDNQb2FqemYySEpxMUFMbWtaVlloeUZpeTVXSlRFVnJuZEk2LVMwR1JfWVZDLTBUSzFxc2xvWG5MTHdjTlBacTlsZUg4Zm9YNkVNVnhwck5IYlVLdGhTX3c4OU5CQjY?oc=5"
+     }
+    ]
+   },
+   {
+    "name": "Austin Riley",
+    "reason": "",
+    "items": [
+     {
+      "title": "Atlanta Braves Will Owe 29-Year-Old All-Star $22 Million in 2027 - Heavy.com",
+      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQc0RULWNyUk80bVJoci0zRVNXUnV3VlBpanJ1SUxTOWU4NG8ybXBnLWY1X3phMmZzOGkwZWhzaGtwUVkzczJhcll2ZFl4Rk1PVElFT01HbTlwZ1dOOHU4VG1lU3d2NWpIQWFRMTVIY0FNbkx2Wmg0TFNqbmRZMG1EU1lWWFVjdlZFY0RXTnZB?oc=5"
      },
      {
-      "title": "Cam Schlittler Reacts To New York Yankees Signing Former All-Star Pitcher - Heavy.com",
-      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPNUlGaHdiQldCb1lJLUUtQXF6YkxOakZZM1lwQ09jYmhkNXBDLWxsYU9EeWZkSGVmSjFVcjRvdW40Z1R5NjBmTmpGQzMzMDdZQWp3MWxRdm9iMFpfNEh2bjFQVkUtZUZ2dHFER24zaU4zS29vNUJ2am1HemhNSjZOZFNZOEJZTzlFbkdpYWlB?oc=5"
+      "title": "Atlanta Braves Will Owe 29-Year-Old All-Star $22 Million in 2027 - Yahoo Sports",
+      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQQkVhd3lXLU9Ka2hXWU44bTF1TjNIUzF3dDVpZ2JCWktKanNqYVpIQWJ3YktTb1VRQUJVaDI1UlVjV1BoYUpMSUd0S2tFOF96dHJVSTFNeEZxeDZqeEdSMTVHQlNsNlIwcnJYM3NLUzRKLTNiS1VWODFpOFVkTlIzLUYtWk0?oc=5"
      }
     ]
    },
@@ -112,8 +117,8 @@
     "reason": "",
     "items": [
      {
-      "title": "Phillies Land All-Star Closer Jhoan Duran Ahead Of MLB Trade Deadline 👀🔥 #jhoanduran Trophée Calder - Fathom Journal",
-      "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE12YUU2QzAtYnVaZEVXa0NUV0RQX3A4OUpPMF96cEptRl9ZcWh0REFCOVVsV3dtZmJpdDQtRC14QlRCczQ1ZlRFcTRzUng1dFQtQVk1WVlJR2t5UGNB?oc=5"
+      "title": "2026 Phillies Report Card: Jhoan Duran - Yahoo Sports",
+      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNXzJzUlNIU0lCNi15aHZGUGhETTh1NXhQR3Z0SjhhS25xc2RwV3FBeERzajZhU0IyRTdFWVhDSzZRWDNtdzZ3MFpOUUticFBIdEV5czUxMk9jOE4xMzJmazVGQTNvYnJDOW8wNmdPNW8yczc4TmVsN3c4RzZJUkdKVUtuWW1UN0dNZkFhcQ?oc=5"
      }
     ]
    },
@@ -132,12 +137,12 @@
     "reason": "",
     "items": [
      {
-      "title": "Braves News: Elieser Hernandez, Drake Baldwin, more - Yahoo Sports",
-      "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNZkFRc1pTMkdIYklqSUFqU1FNUXlaSEt5ai1OTzFkVTNKZUNUZndDd1V2UG1XcnZsNl9yVmV1Z1h1dnhRdkhOSmlhWjAtM3ptbVVSYUFaWXEzVG9yRXVYWEluSFJQZjg5LVBsd2J0VXAtdGlpVkpDeDZWd3NVTnd1TllZNmF0SzM1bUlkTG01NDdRQQ?oc=5"
-     },
-     {
       "title": "How Drake Baldwin is Becoming the Braves' Most Reliable Bat - Sports Illustrated",
       "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNZThTZnhoVTh5ZVVRTmhlbW1EdjI1dVk4bng0QV9WZzhyN1JoLTZ0TDg3LWQyVmthMTl6T0o1MzY2Wmc3V0Z6WE9NSzRtdWNKLXFyTG14aklpaGY0empMNjBiNjNCZjYtOVE0SnBGMXd2ODJzMGRwNXBFekQwMTBUNHQzcTFYMXAtZ2pkTld2M3QzYzdpYk9pTQ?oc=5"
+     },
+     {
+      "title": "Atlanta Braves All-Star Posts Life Update Amid MLB Lockout - Heavy.com",
+      "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQRC1rbHRPV0YtNi1qV0x2amFoZEJaakxuTTMyd3o4VXBERU1iOWRTaG1YRFRYOXkzS1pmWHpJbnlnaUljdF9NczhDbHBUOXBLOWVkdnZKNThjeWlFM0U4VmppLU5KZ0dYZXRUT2JUOEZGVnc2bVVVdExBM2ZsSk5PVmFiNDNTcTVKeDZrMktJS1R5Y2FNemc?oc=5"
      }
     ]
    },
@@ -166,12 +171,22 @@
     "reason": "",
     "items": [
      {
-      "title": "Blue Jays Facing Loss After Adrian Morejon Decision - Athlon Sports",
-      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPUk5wYklOOEJjNjVrY1k3X1dHaU5OM1VRX0o2UlJfRzQ3ekdTVFFyQWVXWF80dlRDelRVU2phdmEwOEkyUkQ0RzlSZGRWVmtVR25BZkdhbk93UzRxdU1yNkJhTUstWFQzY1JBU0YzMmdYYnJLdHpMWFBYTldSaEY2cExKN1pJdnhYbkIxV3cwOHR4X1YybTNuQjM1bTRUN2ItTVN4NA?oc=5"
+      "title": "Yankees' Adrian Morejon Miss Was a Blessing in Disguise - Yahoo Sports",
+      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPMlFwR2ZnTUExaS1zbkdibXZzcEVQNlBsZG1KM29KLUtmd2dWUHZOWmZ5cmlKbUJBU2ZULTdwNzlXV0FYZk1MSWtoZjh3cl9zZ055OWJvV1A4aHBzaE81bXV2eWkzRm1OLS03SWRlZ3VLcEFrQ0NmU0RPeDNpZnF2WFN0MFZmZjdSMGtNb1pBdnRIeFE?oc=5"
      },
      {
-      "title": "Adrian Morejon Keeps $15 Million From Blue Jays Even if Lockout Wipes Out 2027 - Yahoo Sports",
-      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNNldVWWVHY05XcWlQQVJnbTMtTGR3dURjbngyMzBkam1uZXBXVG4zNnozY0pucS1WcGJ0MVhLeEdKX0NsTkZmX1NVZXJyai04b3FmM3VnZ1FRNFZwbWdENDY4TFBXS0JKZ2x2V3kyWTBDOEpkTW9tbnpBbGRiUkMwdzg5MDVvcDlpS19tQw?oc=5"
+      "title": "Blue Jays Facing Loss After Adrian Morejon Decision - Athlon Sports",
+      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPUk5wYklOOEJjNjVrY1k3X1dHaU5OM1VRX0o2UlJfRzQ3ekdTVFFyQWVXWF80dlRDelRVU2phdmEwOEkyUkQ0RzlSZGRWVmtVR25BZkdhbk93UzRxdU1yNkJhTUstWFQzY1JBU0YzMmdYYnJLdHpMWFBYTldSaEY2cExKN1pJdnhYbkIxV3cwOHR4X1YybTNuQjM1bTRUN2ItTVN4NA?oc=5"
+     }
+    ]
+   },
+   {
+    "name": "Theo Gillen",
+    "reason": "",
+    "items": [
+     {
+      "title": "Here's one stat from each farm system that caught our eye in 2026 - MLB.com",
+      "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1MWUJZenZqSE5lSFQ4eGstcGE1ZVlBQ2pOSFlvOUJaS2pVLUpBd2VNU0U1OEF3NE94SDFrSmxheFdWWXRPRncxZmo2XzhLUV9tRTZsUnZ6cmF3LWlMZ1paTW80a0pfclBrREdtclJSOG9YTVlEcElFMlpQaTE1Z0E?oc=5"
      }
     ]
    },
@@ -194,8 +209,12 @@
     "reason": "",
     "items": [
      {
-      "title": "Grant Taylor or Joe Ryan: Who Should I Start? Fantasy Baseball (2026) - RotoBaller",
-      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPM1dhNmFaR0hOUkdTejBMSTVZV2Rfay1lXy1UY0tQMW9HdFRiWTM0alBNbk9CQUN6bWk0R0RETWRYSXpTZTAzZnRiU0IwSm4wZHRZdmdmT1hmU1FibjNpYzJTSVdzbThKSmFfTUxoX2FaU1lpSUh5UUdxMm9DNHhxMk1WSUtTTU13SnpvSGVSMVZIeFU0QndKVQ?oc=5"
+      "title": "Grant Taylor or Shane Bieber: Who Should I Start? Fantasy Baseball (2026) - RotoBaller",
+      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxORWRmSGtoOEZfUHhlUUNiT1VJbXl2aWp5Z1B2UUtmVEF4NXRQLUtsR1JmSFR1eUxjZTNwQTBGbzNJS3MxVUFrbHh4SHZWLU9OclI4bHFiMV9uNngyTEJ3Q01EdUZJNnJhVjVxMFJEYTNwSVpCQVNjLVBWaG0ySGZWOW9iTnR4QU9YYVZ5d0NOOFVYRHZDa1g1ZnZrUXBKdw?oc=5"
+     },
+     {
+      "title": "Chase Dollander or Grant Taylor: Who Should I Draft? Fantasy Baseball (2026) - RotoBaller",
+      "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNamNuczBIV1hJV1FTRFZuRENDVUpaaGFFNGw0bl8zRjJWcldYM2hqOFlFZ0tiU1pOS1o3cHZLWFR1Y2gxOXFMZlN3bVhtNmx4NDFiWXJ3MjRBbVBHSjlSMjVlZGdUXzJaVnNhQVN5WkctUVM4RXhab09Zb1JiRXRWWkZ3aTBTT05TS2Fva1paSTI4OGVOeUVvQlF2Z3VwMEw3REE?oc=5"
      }
     ]
    },
@@ -210,22 +229,12 @@
     ]
    },
    {
-    "name": "Andrew Vaughn",
+    "name": "Keibert Ruiz",
     "reason": "",
     "items": [
      {
-      "title": "Brewers-Andrew Vaughn Trade Buzz Is a Bad Idea for 2027 - Yahoo Sports",
-      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPU1Jac2FCZU0tNDlpd0NpX2t3RGtzMHhmNDhNNWU2VlJtMWw1cjFTdktldkxRSHVBWUpvY1U0ckdiU0tHMnJzckFBRlJsdXRUSUZ3LWxCZXhPemlxNFd1djBRQlZ6NExwWHRkLXhEcEk4azlqUll2M0txcXpJWlpRMzl6bzh0UHNhbHIxazNR?oc=5"
-     }
-    ]
-   },
-   {
-    "name": "Bryson Stott",
-    "reason": "",
-    "items": [
-     {
-      "title": "Bryson Stott Shockingly Listed on Third Baseman Tiers - Sports Illustrated",
-      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNUlZma1pnLUpsNE9WZXhOWVpuRVlIa2dZSjh3eElUZEpnVUtnZW9CNDQyZVpQQkd3VklhMWFqUm9KZkQzTHdNOE1WNzNqb0NkQjBaZXdta1pYUjRwMGxjSFhzRUpGNFV3bC1nd1kzQm1fWWtwV3BSQ213djlXNU9mRDluMkRZUUg4elVMQzdNcGFFR2tp?oc=5"
+      "title": "Are the Washington Nationals good enough behind the plate? - Yahoo Sports",
+      "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNdDB3OVdCRTdEVUlqLUpBbTJBcHZOTkVlUlBEVzczM19YMms4OGlIMkRlZWdNZlNzSlBFcmZpbGMxNGtYUzBKbTVUZFRNTzZCRnY5ZFpVb3hWUW5RYVJZOFRuT3AxXzViQkNxNC1oV2hOTFZmUXBERExQOERiU1MzX3lZbFpleWc5cjBsaGx6MF9lcTkwc19N?oc=5"
      }
     ]
    },
@@ -234,12 +243,12 @@
     "reason": "",
     "items": [
      {
-      "title": "Phillies Acquire New Outfielder After Brandon Marsh Trade Update - Yahoo Sports",
-      "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQcHZFM1dmTEE4UFR0OFgzcWNUOXgtb3dKSzFrdjVqMjdDMVV0enZkcjROdXVCVVVDMmNRbnU2TDdGbkphY2tCRFltcHVHX2RVdG4xaTB4VzZvTTZnanQ2YllOUVRjamVqQ194UHN5eDZSOG5TVlZ3SF8tNnowdjhHdGwzRTJiQ1pKcXRuLWVYSXkwelBEM256eG1n?oc=5"
-     },
-     {
       "title": "Why Brandon Marsh Has Become Expendable for the Phillies - Yahoo Sports",
       "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOVURqeVVxWnlyTHFzU2dFZ0ZCQkRHS2hBZHAtTjNQZ0txN2VhQTdlYTdTVDRTSFZnZ2FaQXo1Nm0wb0VoVk1xVUZXV2R3SXlaRmxISHI5QnByYVp2c1huLXVOSXRRNmJ6enRJQVJlVjJnal9xMHJsY25SM2NYTXVCSVlJbkNXQzhkenJpLThJVFdvdw?oc=5"
+     },
+     {
+      "title": "Brandon Marsh’s future with Phillies reportedly in doubt once the MLB lockout ends - Bolavip US",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQQ0pqRFI1Rk11M2RFR01RZHlFclQzREUxcEJxeWJJOXZfbHdOM1FabExFWFNXUmtvWFRkS1A1Q29vNkt5Y29JV0NaRHhhVUpQNGJnLVp2d0tmWHJjVTFQcmFWTE1FTklaUkRsM1NlaS1xbmg4N2hCUEYyQllTU0NjSDlZdkpybVd3SWtrZ2hEa2xWUzN0emRoRDN0QnIwWVd4dDJ0Y3lLS0pkcmFm0gGyAUFVX3lxTE9PVDdlVEFna2R1Q0ZEdjlPNVJBVkpRZl92X1lzdUpOUnJQVTBaQ2N6UGItN2NaTTVJdzk0aHpRYmczUjhWSUlIUlhfNU1la09XUHNQTnVQNmhkazN5OGszVnVnQjVUWldNNHNqSmIwU25xZUV4VkhlUUZkbXpqcnFYTjlZLUg3SWk3bGd1dlF1R0hZQmREbVNxX1A1SnNneFR0MHVULWxLMTQzNlczTzJfNVE?oc=5"
      }
     ]
    },
@@ -250,6 +259,20 @@
      {
       "title": "Hall locked it down in playoffs | Brewers World Series champion profiles - Milwaukee Journal Sentinel",
       "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQVDJfVnNuT2h4b1FfLVNZNEVteER4Y1VXNWk4NzVwanVVUjBKSHYyS1Qtd1RYeWhvNUo3T2lCUHRhVzdyWF9ZR0kxejE3S0pHQTRjOHA0YnJMV2xsWWpwM2hkT19UVjlobklPbFFFX1ltMDNzWHhuenZjTERNcWhkTjNLQkg2ck9XS3d2M3o5OE1QTTJkdVBaNnB0WXVWMDFzOHk2eC01MkMtVWZzckdhM2xIdHBjTU9QM0k1ZnBHTzNZSnZnOHhZN2pR?oc=5"
+     }
+    ]
+   },
+   {
+    "name": "Dylan Lee",
+    "reason": "",
+    "items": [
+     {
+      "title": "Dylan Lee or Matt Shaw: Who Should I Start? Fantasy Baseball (2026) - RotoBaller",
+      "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPd0kzWHJ3YnVBV2ttUWpFV2YybVFlTm50TnlESG40RlNVYUNnVkE3Zi0xYWVDQ1pBV3FsNlVBOTNQV1YtLXpLcVRPTDFSd2hKb2NScWRRWHZ6NzFNMWJNT2pxckc3aDNZN3IycFpaR1RYVXFWQ3k4YmpGLWRhaFFhMVdSN19jRlNDLVMySWFXVFZfbVFwdnc?oc=5"
+     },
+     {
+      "title": "Dylan Lee or Willy Adames: Who Should I Draft? Fantasy Baseball (2026) - RotoBaller",
+      "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPSGFXSEEwQXZlcEJDaUJhM2w5VGxzZzlPYmhjbThERVlYdEtoclJyYnFtYWh2VHhaZ0tWM2g1b2p6M0lyZnBCSjRGTlhMXzRseTJtWFNtZmVDRmZxRzByclpCdTloOU9nbzJKWkZmV1RCOWtrbFJWWVF0aHd0WTdWMzBrT1RVbl8yMEdldFlNU1NTX0NOaG5JaWt3?oc=5"
      }
     ]
    },

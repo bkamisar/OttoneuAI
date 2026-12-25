@@ -148,26 +148,32 @@ test('leagueSGPDenoms scales only the counting stats by the share of season left
   assert.strictEqual(e.call('leagueSGPDenoms', 0).SO, full.SO * 0.1);   // floor, never divide by 0
 });
 
-test('blendProjections: 50/50 playing time and rates, skips placeholders, fills, duplicate names; idempotent', () => {
+test('blendProjections with a current ZiPS: rates 20% (pitchers) / 40% (hitters), innings 80% of Steamer; skips placeholders and fills; idempotent', () => {
   const e = loadEngine();
   const P = (name, ip, so, era, extra) => ({ name, type: 'P', proj: { ip, so, era, whip: 1.2, hr9: 1, hr: ip / 9, h: ip, bb: ip / 3, er: era * ip / 9 }, ...extra });
   const steamer = [P('ace', 180, 220, 3.0), P('placeholder', 1, 1, 4), P('filled', 120, 100, 4, { filled: true }), P('twin', 100, 90, 4), P('twin', 60, 50, 5), P('no zips', 150, 150, 4)];
   const zips = [P('ace', 120, 120, 3.6), P('placeholder', 150, 150, 3.5), P('filled', 60, 60, 3), P('twin', 80, 80, 3)];
   const out = e.call('blendProjections', steamer, zips, 'P');
   const ace = out[0].proj;
-  assert.strictEqual(ace.ip, 150);
-  assert.ok(Math.abs(ace.era - 3.3) < 1e-9);
-  assert.ok(Math.abs(ace.so - (220 / 180 + 120 / 120) / 2 * 150) < 1e-9);   // blended K rate x blended innings
-  assert.ok(Math.abs(ace.er - 3.3 * 150 / 9) < 1e-9);
+  assert.strictEqual(ace.ip, 144);
+  assert.ok(Math.abs(ace.era - 3.12) < 1e-9);
+  assert.ok(Math.abs(ace.so - (0.8 * 220 / 180 + 0.2 * 120 / 120) * 144) < 1e-9);   // blended K rate x expected innings
+  assert.ok(Math.abs(ace.er - 3.12 * 144 / 9) < 1e-9);
   assert.strictEqual(out[0].blended, true);
-  for (const i of [1, 2, 3, 4, 5]) assert.strictEqual(out[i], steamer[i], steamer[i].name + ' untouched');
+  for (const i of [1, 2]) assert.strictEqual(out[i], steamer[i], steamer[i].name + ' untouched');
+  for (const i of [3, 4, 5]) {                                              // no clear ZiPS match: same innings cut, Steamer rates
+    assert.ok(Math.abs(out[i].proj.ip - steamer[i].proj.ip * 0.8) < 1e-9);
+    assert.strictEqual(out[i].proj.era, steamer[i].proj.era);
+    assert.ok(Math.abs(out[i].proj.so - steamer[i].proj.so * 0.8) < 1e-9);
+  }
   const again = e.call('blendProjections', out, zips, 'P');
-  assert.strictEqual(again[0].proj.ip, 150);
+  assert.strictEqual(again[0].proj.ip, 144);
+  assert.strictEqual(again[5], out[5]);
   const H = (name, pa, hr, obp) => ({ name, type: 'H', proj: { pa, ab: pa * 0.9, h: pa * 0.25, bb: pa * 0.08, hbp: 0, hr, r: pa / 8, obp, slg: 0.45 } });
   const h = e.call('blendProjections', [H('bat', 600, 30, 0.36)], [H('bat', 400, 16, 0.34)], 'H')[0].proj;
   assert.strictEqual(h.pa, 500);
-  assert.ok(Math.abs(h.hr - (30 / 600 + 16 / 400) / 2 * 500) < 1e-9);
-  assert.ok(Math.abs(h.obp - 0.35) < 1e-9);
+  assert.ok(Math.abs(h.hr - (0.6 * 30 / 600 + 0.4 * 16 / 400) * 500) < 1e-9);
+  assert.ok(Math.abs(h.obp - 0.352) < 1e-9);
 });
 
 // Rows whose content matches a FROZEN_ZIPS fingerprint: named players first, one filler for the rest.
@@ -181,18 +187,19 @@ function frozenRows(e, slot, players) {
 const pit = (name, ip, era, so) => ({ name, type: 'P', proj: { ip, so, hr: ip / 9, hr9: 1, era, whip: 1.2, er: era * ip / 9, role: 'SP' } });
 const bat = (name, pa, obp, hr) => ({ name, type: 'H', proj: { pa, hr, r: pa / 8, obp, slg: 0.45 } });
 
-test('frozen ZiPS: pitchers keep Steamer rates over blended innings; hitters stay 50/50; a new file restores the blend', () => {
+test('frozen ZiPS counts for nothing this season: Steamer rates, 80% innings, hitters unchanged; a new file restores the blend', () => {
   const e = loadEngine();
   const z = frozenRows(e, 'P0', [pit('ace', 120, 4.0, 100)]);
   assert.ok(e.call('isFrozenZips', z, 'P0'));
   const a = e.call('blendProjections', [pit('ace', 180, 3.0, 200)], z, 'P')[0].proj;
-  assert.strictEqual(a.ip, 150);
+  assert.strictEqual(a.ip, 144);
   assert.strictEqual(a.era, 3);
-  assert.ok(Math.abs(a.so - 200 / 180 * 150) < 1e-9);
+  assert.ok(Math.abs(a.so - 160) < 1e-9);
   const fresh = e.call('blendProjections', [pit('ace', 180, 3.0, 200)], [pit('ace', 120, 4.0, 100)], 'P')[0].proj;
-  assert.strictEqual(fresh.era, 3.5);
-  const h = e.call('blendProjections', [bat('b', 600, 0.36, 30)], frozenRows(e, 'H0', [bat('b', 400, 0.34, 16)]), 'H')[0].proj;
-  assert.ok(Math.abs(h.obp - 0.35) < 1e-9);
+  assert.ok(Math.abs(fresh.era - 3.2) < 1e-9);
+  const h = e.call('blendProjections', [bat('b', 600, 0.36, 30)], frozenRows(e, 'H0', [bat('b', 400, 0.34, 16)]), 'H')[0];
+  assert.strictEqual(h.blended, true);                                      // carryForwardYear needs the mark
+  for (const [k, v] of [['pa', 600], ['obp', 0.36], ['slg', 0.45], ['hr', 30], ['r', 75]]) assert.ok(Math.abs(h.proj[k] - v) < 1e-9, k);
 });
 
 test('carryForwardYear: next year starts from the current read plus ZiPS change; once; only while both files are frozen', () => {
@@ -438,8 +445,8 @@ test('shared names: blended with the ZiPS row of the same team, never guessed wi
   const e = loadEngine();
   const st = [withTeam(pit('miller', 68, 2, 100), 'SDP'), withTeam(pit('miller', 60, 5, 20), 'BAL')];
   const out = e.call('blendProjections', st, [withTeam(pit('miller', 60, 3, 90), 'SDP')], 'P');
-  assert.strictEqual(out[0].proj.ip, 64);
-  assert.strictEqual(out[1], st[1]);
+  assert.ok(Math.abs(out[0].proj.era - 2.2) < 1e-9);
+  assert.strictEqual(out[1].proj.era, 5);
 });
 
 test('a placeholder namesake does not trigger a fill when the real player has a real line', () => {
@@ -452,13 +459,13 @@ test('a placeholder namesake does not trigger a fill when the real player has a 
   assert.strictEqual(e.call('applyProjectionFills', [other], fill, 'H')[0].proj.pa, 600);
 });
 
-test('frozen ZiPS: hitters keep Steamer playing time with 50/50 rates; a new file restores averaged PA', () => {
+test('frozen ZiPS: a prospect keeps his Steamer line; a new file restores averaged PA', () => {
   const e = loadEngine();
   const z = [bat('kid', 549, 0.30, 11)];
   const f = e.call('blendProjections', [bat('kid', 56, 0.32, 2)], frozenRows(e, 'H0', z), 'H')[0].proj;
   assert.strictEqual(f.pa, 56);
-  assert.ok(Math.abs(f.obp - 0.31) < 1e-9);
-  assert.ok(Math.abs(f.hr - (2 / 56 + 11 / 549) / 2 * 56) < 1e-9);
+  assert.ok(Math.abs(f.obp - 0.32) < 1e-9);
+  assert.ok(Math.abs(f.hr - 2) < 1e-9);
   assert.strictEqual(e.call('blendProjections', [bat('kid', 56, 0.32, 2)], z, 'H')[0].proj.pa, 302.5);
 });
 

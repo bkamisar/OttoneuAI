@@ -421,7 +421,7 @@ async function autoLoadFromRepo() {
       }
     });
 
-  // Offseason: "this season" = Steamer (rates averaged with OOPSY) blended 50/50 with ZiPS.
+  // Offseason: "this season" = Steamer (rates averaged with OOPSY), then the blend's innings cut and any current ZiPS.
   if (isOffseason()) {
     [['ottoneu_proj_hitting', 'ottoneu_proj_oopsy_hitting', 'H'], ['ottoneu_proj_pitching', 'ottoneu_proj_oopsy_pitching', 'P']]
       .forEach(function(x) {
@@ -514,9 +514,8 @@ function applyProjectionFills(proj, fills, type) {
 }
 
 // ── OOPSY AS A SECOND OPINION (offseason) ────────────────────────────────────
-// Averages OOPSY's rates into Steamer's before the ZiPS blend, so Steamer + OOPSY share the
-// half Steamer had. OOPSY tracks Steamer closely (hitter OBP/SLG r ~0.95, old ZiPS 0.81-0.85),
-// so it does not replace ZiPS's separate view. Playing time stays Steamer's: OOPSY's comes from
+// Averages OOPSY's rates into Steamer's before the ZiPS blend. While ZiPS is frozen this season's
+// rates are half Steamer, half OOPSY. Playing time stays Steamer's: OOPSY's comes from
 // Depth Charts. OOPSY is first moved to Steamer's average level (regulars, volume-weighted), or
 // players it does not cover would gain or lose on the level gap alone. Fills, placeholders and
 // unclear name matches are left alone. Idempotent (mixed:true).
@@ -554,23 +553,18 @@ function mixSecondOpinion(proj, alt, type) {
 }
 
 // ── STEAMER + ZIPS BLEND (offseason "this season") ───────────────────────────
-// Preseason Steamer hands almost every starter a full workload (Nov 2026: 44
-// rostered SP at 170+ IP; Misiorowski 183 vs ZiPS 116), and one system's rates are
-// noisier than an average of two. In the offseason "this season" is therefore the
-// 50/50 blend of Steamer and ZiPS for the same season: playing time averaged,
-// rates averaged, counting stats = blended rate x blended playing time.
-// alt = ZiPS rows for the SAME season (data/proj_zips_*.csv, written by
-// tools/build_proj_flags.js). Matched by name (the files carry no ids), and by MLB team
-// for a shared name; with no clear match the row is left alone (pairedRow). Steamer placeholders and ZiPS-filled rows are left alone.
-// Idempotent: blended rows carry blended:true.
-// PITCHER RATES: ZiPS's year-ahead files never change during a season, so until the new
-// preseason ZiPS lands they know nothing about the season just played. Scored against real
-// 2026 results that still earned about half the weight for hitters, and none for pitchers.
-// While the ZiPS file is the frozen one, pitchers keep Steamer's rates and blend innings
-// only (Steamer's workloads run high; ZiPS's are about right). See MODEL.md "Wholesale review".
-// HITTER PLAYING TIME: the frozen ZiPS file predates every job won or lost since, and gives
-// prospects full seasons (Dec 2026: De Vries 549 PA vs Steamer 56; McGonigle 425 vs 662).
-// While it is frozen hitters keep Steamer's PA and blend rates only.
+// Weights graded on real results, 2016-26 preseason Steamer and ZiPS (MODEL.md "Projection
+// archive tests"). alt = ZiPS rows for the SAME season (data/proj_zips_*.csv).
+//   RATES: while the ZiPS file is the frozen one (made before the season just played) it counts
+//     for nothing: at 15% it cut hitter error 0.2% and raised starter error, and at the old 50% it was
+//     worse than Steamer alone. A new ZiPS release gets ZIPS_RATE_WEIGHT by itself.
+//   PITCHER INNINGS: Steamer x STEAMER_IP_SHARE, for every pitcher with a real line, matched or
+//     not. Starters and relievers both threw 0.80 of what Steamer said; ZiPS's innings add nothing.
+//   HITTER PLAYING TIME: Steamer's; averaged with ZiPS once the file is current.
+// Matched by name, and by MLB team for a shared name (pairedRow); with no clear match a player
+// keeps Steamer's rates. Placeholders and ZiPS-filled rows are left alone. Idempotent (blended:true).
+const ZIPS_RATE_WEIGHT = { H: 0.4, P: 0.2 };
+const STEAMER_IP_SHARE = 0.8;
 function blendProjections(proj, alt, type) {
   if (!Array.isArray(proj) || !Array.isArray(alt) || !alt.length) return proj;
   const own = rowsByName(proj), other = rowsByName(alt);
@@ -578,17 +572,18 @@ function blendProjections(proj, alt, type) {
   const minVol = type === 'P' ? 5 : 10;
   const counting = type === 'P' ? ['hr', 'h', 'bb', 'so'] : ['ab', 'h', 'bb', 'hbp', 'hr', 'r'];
   const rates = type === 'P' ? ['era', 'whip', 'hr9'] : ['obp', 'slg'];
-  const wz = type === 'P' && isFrozenZips(alt, 'P0') ? 0 : 0.5;   // ZiPS weight on rates
-  const wv = type === 'H' && isFrozenZips(alt, 'H0') ? 0 : 0.5;   // ... and on playing time
+  const frozen = isFrozenZips(alt, type + '0');
   return proj.map(function(p) {
-    const s = p.proj, pair = pairedRow(p, own, other), z = pair && pair.proj;
-    if (!s || !z || p.blended || p.filled) return p;
-    if ((s[vol] || 0) <= minVol || (z[vol] || 0) <= 0) return p;
-    const v = s[vol] * (1 - wv) + z[vol] * wv;
+    const s = p.proj;
+    if (!s || p.blended || p.filled || (s[vol] || 0) <= minVol) return p;
+    const pair = pairedRow(p, own, other), z = pair && pair.proj && pair.proj[vol] > 0 ? pair.proj : null;
+    if (!z && type === 'H') return p;
+    const w = z && !frozen ? ZIPS_RATE_WEIGHT[type] : 0;
+    const v = type === 'P' ? s.ip * STEAMER_IP_SHARE : frozen ? s.pa : (s.pa + z.pa) / 2;
     const b = Object.assign({}, s);
     b[vol] = v;
-    counting.forEach(function(k) { b[k] = ((s[k] || 0) / s[vol] * (1 - wz) + (z[k] || 0) / z[vol] * wz) * v; });
-    rates.forEach(function(k) { b[k] = (s[k] || 0) * (1 - wz) + (z[k] || 0) * wz; });
+    counting.forEach(function(k) { b[k] = ((s[k] || 0) / s[vol] * (1 - w) + (w ? (z[k] || 0) / z[vol] * w : 0)) * v; });
+    rates.forEach(function(k) { b[k] = (s[k] || 0) * (1 - w) + (w ? (z[k] || 0) * w : 0); });
     if (type === 'P') b.er = b.era * v / 9;
     return Object.assign({}, p, { proj: b, blended: true });
   });
@@ -596,7 +591,7 @@ function blendProjections(proj, alt, type) {
 
 // The frozen ZiPS files (last pulled 2026-10-28, unchanged since at least 2026-05-24),
 // recognized by content: 'row count|total playing time'. The moment a new ZiPS release
-// replaces a file its fingerprint stops matching, and the normal 50/50 blend (and no
+// replaces a file its fingerprint stops matching, and the normal blend (and no
 // carry-forward) returns by itself. H0/P0 = this season, H1/P1 = the year after.
 const FROZEN_ZIPS = { H0: '1900|767623', P0: '1838|130231', H1: '1899|765395', P1: '1824|129727' };
 function zipsFingerprint(rows, type) {
@@ -611,8 +606,7 @@ function isFrozenZips(rows, slot) {
 // The frozen year-after file ignores the season just played. Keep what it is good for --
 // how ZiPS expects a player to change from one year to the next -- and start from our
 // CURRENT read of him: next = ZiPS next + (our this-season line - ZiPS this season), on
-// rates; playing time stays ZiPS's. Hitters move halfway (their this-season line is half
-// ZiPS), pitchers all the way. now = the blended this-season rows. Idempotent (carried:true).
+// rates; playing time stays ZiPS's. now = the blended this-season rows. Idempotent (carried:true).
 function carryForwardYear(next, now, zipsNow, type) {
   if (!isFrozenZips(next, type + '1') || !isFrozenZips(zipsNow, type + '0') || !Array.isArray(now)) return next;
   const vol = type === 'P' ? 'ip' : 'pa';

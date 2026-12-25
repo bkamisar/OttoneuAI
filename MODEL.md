@@ -138,7 +138,7 @@ targets, roster, bid, fa); hover for the numbers. Re-run when Steamer moves or Z
    Y0 hitter cohort from the 8 bats ranked just after the N the league rosters (N = rostered bats with
    100+ PA). Pitchers keep the free-agent cohort: the boundary cohort for arms is reliever-heavy (77 IP)
    and, through the K workload scaling, crushed starters (top arm $31 when tried).
-3. **Offseason "this season" = 50/50 Steamer + ZiPS** (`blendProjections`, applied in `autoLoadFromRepo`
+3. **(Changed 2026-12-25, see "Projection archive tests")** **Offseason "this season" = 50/50 Steamer + ZiPS** (`blendProjections`, applied in `autoLoadFromRepo`
    while `isOffseason()`). Preseason Steamer had 44 rostered SP at 170+ IP (Misiorowski 183 vs ZiPS 116).
    ZiPS rows come from `data/proj_zips_*.csv`, written by `tools/build_proj_flags.js` (today: the last
    pre-rollover ZiPS 2027, 2026-10-28; point `ZIPS_SOURCE` at the preseason release when it lands and
@@ -161,6 +161,31 @@ players worth $15+ cleared at 0.71x (hitters 0.76, n=14; pitchers 0.56, n=4); pl
 aging; season 2 is now aged from season 1 (see "Six seasons with aging" in §4). Ohtani's pitching innings do not count
 against his team's innings budget (a few dollars).
 
+### Projection archive tests (2026-12-25): old ZiPS dropped, innings cut
+
+**Supersedes older text on the ZiPS mix and pitcher innings.** Preseason Steamer and ZiPS files 2016-26 (paid exports in
+the git-ignored `private/`, never commit) graded on real MLB results, one season held out at a time.
+ZiPS 2024 hitters missing; 2020 left out of the playing-time tests.
+
+- **This season's rates = half Steamer, half OOPSY, for hitters and pitchers.** The frozen ZiPS counts for nothing
+  (`blendProjections`). Tested with the previous year's ZiPS file as stand-in, on overall value: 50% was worse than
+  Steamer alone (hitters +1.3% error, starters +2.7%); 15% helped hitters 0.2% and not starters. The earlier 0.5-0.65
+  weight came from 2026 alone. OOPSY could not be graded (no past files).
+- **Last year's actual stats on top of Steamer: not added.** 5% changed hitter error by -0.1%, 20% made it worse; Steamer
+  already uses them. Runs alone would take ~20% (about 1% less error on that stat).
+- **Pitcher innings = 80% of Steamer** (`STEAMER_IP_SHARE`), every pitcher with a real line, starters and relievers alike.
+  Both threw 0.80 of projected; ZiPS innings added nothing for starters. Hitters got 0.91 of Steamer PA, much the same
+  across tiers, so hitter PA is not scaled.
+- **A new ZiPS release** switches itself on at `ZIPS_RATE_WEIGHT`: hitters 40%, pitchers 20% (best by stat: hitters
+  0.30-0.50, starters 0.10-0.30, relievers 0-0.30), and hitter PA averages the two.
+- **2028 still rests on the frozen ZiPS** for the year-to-year change and playing time: no other 2028 source yet.
+- Effect: 87 players moved $3+ in 2027. 107 long-term values moved $5+, 71 of them because the assumed holding
+  period changed, which makes the total jump; judge those by surplus. Agreement with the RotoGraphs dynasty list
+  (salary-free) 0.68 -> 0.70, hitters 0.61 -> 0.68.
+
+Known, not changed: starters 1-15 keep ~0.70-0.75 of their value a year later (`SEASON_KEEP` allows 0.80-0.91);
+starters who missed most of last year throw 0.68 of projected innings (others 0.84); bust risk differs by tier.
+
 ### Projection intake and later seasons (2026-12-25) — four changes
 
 **Supersedes older text where they differ** (duplicate names, hitter PA in the blend, the 8-bat offseason cohort).
@@ -169,7 +194,7 @@ against his team's innings budget (a few dollars).
    carried the Athletics' Muncy (96 PA, $2; now 404 PA, $16). Rows now carry `mlb`; `rowForPlayer` picks the
    player's MLB team (else the most playing time) and `pairedRow` pairs files for the blend, carry-forward and PA
    cap, never guessing. A namesake's 1-PA line no longer triggers a ZiPS fill (Jose Ramirez).
-2. **Hitters keep Steamer's PA while ZiPS is frozen**; rates stay 50/50. The frozen file gives prospects full
+2. **Hitters keep Steamer's PA while ZiPS is frozen** (rates: see "Projection archive tests"). The frozen file gives prospects full
    seasons (De Vries 549 vs 56) and misses 2026 role changes (McGonigle 425 vs 662). Not backtested: no past
    preseason files on hand. A new ZiPS release restores averaged PA by itself.
 3. **Offseason 2027 hitter replacement averages 24 bats, not 8** (as later seasons already did). With 8, change 2
@@ -184,13 +209,13 @@ against his team's innings budget (a few dollars).
    **Before Opening Day:** the correction stops when the offseason ends (rest-of-season values break the ratio),
    so 2028 hitter values would step up ~9%. Decide how to carry it into the season.
 
-5. **OOPSY is averaged into Steamer's rates** (`mixSecondOpinion`, offseason, before the ZiPS blend). Hitters become
-   1/4 Steamer, 1/4 OOPSY, 1/2 ZiPS; pitchers 1/2 Steamer, 1/2 OOPSY while ZiPS is frozen. Playing time stays
+5. **OOPSY is averaged into Steamer's rates** (`mixSecondOpinion`, offseason, before the ZiPS blend): half and half
+   for hitters and pitchers while ZiPS is frozen. Playing time stays
    Steamer's. OOPSY is shifted to Steamer's average level first. Files `data/proj_oopsy_*.csv`: one download on
    2026-12-25 from `fangraphs.com/api/projections?type=oopsy` (the Steamer script's address), so they are a
    SNAPSHOT until a script updates them. 17 players moved $3+. Reason: averaging good systems, above all for
-   pitchers, who had one source. Not proven on our own data (two past OOPSY seasons, none on hand). ZiPS keeps
-   its tested half for hitters: OOPSY is too close to Steamer (r ~0.95) to replace it; dropping ZiPS moves 83.
+   pitchers, who had one source. Not proven on our own data (two past OOPSY seasons, none on hand). Old
+   ZiPS kept half of hitters' rates until the archive tests above removed it.
 
 Outside agreement barely moved, so it is not the evidence for these: RotoGraphs dynasty (salary-free) 0.69 ->
 0.69, FanGraphs 2027 0.84 -> 0.85. Evidence: `prospects-model/value_kept_by_role.py`. The PA cap below was
@@ -227,7 +252,7 @@ followed; MLB season totals 2013-26; this league's counted stats and transaction
    stay 50/50 for both (180+ IP starters average 144 the next year; Steamer said 186, ZiPS 136).
 2. **2028 carried forward** (`carryForwardYear`): ZiPS 2028 + (our 2027 line - ZiPS 2027), on rates.
    1 and 2 switch on only while the files match `FROZEN_ZIPS` (row count | total playing time). A new ZiPS
-   release stops matching and the plain 50/50 returns by itself. **Each fall, if the frozen in-season files
+   release stops matching and the normal blend returns by itself. **Each fall, if the frozen in-season files
    are reused, update the four fingerprints.**
 3. **Pitchers compared per inning within their role** (`relieverBaseline`, `P.rp`): relievers vs relievers
    #61-75 by rate, starters vs free-agent starters. The K clamp's bar had drifted from ~105 to 148 IP / 128 K.
@@ -625,6 +650,7 @@ Odds panel on standings.html. Spec:
 | `LINEUP_SHARE`, `LINEUP_SPOT_COST`, `SP_SHARE`, `SP_SPOT_COST`, `PROSPECT_LINEUP_SHARE` | shared.js | 0.87 / $5.50 / 1.0 / $4 / 0.65 | listed $ -> what a player adds to a real lineup |
 | `RP_REPL_RANK`, `FA_COHORT_H_FUTURE` | shared.js | 61-75 / 24 | reliever line / future-year and offseason hitter cohort |
 | `SEASON_KEEP` | shared.js | see code | share of value kept 1 / 2 seasons later, by role (offseason) |
+| `STEAMER_IP_SHARE`, `ZIPS_RATE_WEIGHT` | shared.js | 0.8; H 0.4, P 0.2 | graded on 2016-26 preseason files |
 | `FROZEN_ZIPS` | shared.js | 4 fingerprints | stale in-season ZiPS files; update each fall |
 | `PTS_DOLLARS`, `PTS_WEIGHT`, `FUTURE_WEIGHT`, `MIN_UTILITY` | targets.html | 15 / table / table / 1 | trade acceptance |
 | `tradeTol`, `CONSOL_PREM` | targets.html | 30% / 15% | fairness window |

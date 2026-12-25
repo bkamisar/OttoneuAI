@@ -3,3 +3,6 @@
 
 # Decision audit pipeline cache (MLB daily stats, phase checkpoints)
 audit/cache/
+
+# Paid FanGraphs exports: for private analysis only, never commit or publish
+private/
